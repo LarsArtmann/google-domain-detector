@@ -64,3 +64,11 @@ against what was actually recorded.
   google.com itself.
 - **Suffix matches need label boundaries** — `isSubdomainOf` exists so
   `evil.google.com.evil.example` never matches.
+
+## Anti-Language (words this repo deliberately does NOT use)
+
+| Banned | Say instead | Why |
+| ------ | ----------- | --- |
+| stored verdict / cached verdict | derived verdict | Verdict row: "The DERIVED classification of a domain — never stored, always computed from evidence"; split brain: "Verdicts are derived, never stored — payloads carry evidence only" |
+| dead (errored domain) | unknown | ErrorKind row: "An errored domain is an unknown, never a dead domain"; split brain "Unknown ≠ dead" — "NXDOMAIN-dead" stays legitimate for names that truly do not exist |
+| upgrade | derive (from strong evidence) | Verdict row: "Free-Gmail 'send as' produces weak evidence only — it can never upgrade a Workspace verdict" |
