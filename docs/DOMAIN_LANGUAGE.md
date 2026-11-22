@@ -47,7 +47,7 @@ against what was actually recorded.
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Single-flight      | Exactly ONE `gdd scan` at a time — concurrent scans share the forwarder and poison each other's measurements.                                       |
 | Forwarder          | The user-scoped unbound caching resolver (UDP client hop 127.0.0.1:5353 / TCP-upstream 5354) all bulk scans go through — never the system resolver. |
-| Gate               | The post-wave pass/fail check (`census-gate.sh`) on a wave's unknown rate against its manifest (`--expect-skip`).                                   |
+| Gate               | The post-wave pass/fail check (`scripts/census-gate.sh`) on a wave's unknown rate against its manifest (`--expect-skip`).                            |
 | Cleanup loop (T14) | The per-wave retry pass for unknowns, armed on a gate FAIL, target < 0.5%.                                                                          |
 | Snapshot           | A WAL-consistent copy of the journal (`sqlite3 .backup`), tarred + sha256'd after each wave; restore-verified before trusted.                       |
 | Diagnostic store   | A THROWAWAY event store for falsification experiments — a diagnostic that might record lies never writes to the production journal.                 |
