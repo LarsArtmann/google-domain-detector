@@ -41,8 +41,9 @@
           treefmt.programs.goimports.excludes = [ "**/*_templ.go" ];
 
           # `nix run .#ui` serves the web UI to the LAN: `serve` binds all
-          # interfaces on :8080 by default (the host trusts its LAN NIC
-          # wholesale, so no firewall rule is needed). Args after `--`
+          # interfaces on :8118 by default (the host trusts its LAN NIC
+          # wholesale, so no firewall rule is needed; :8080 was avoided
+          # because this host already runs signoz there). Args after `--`
           # reach `serve` unchanged, e.g.
           #   nix run .#ui -- --auth lars:s3cret --census-store scans.db
           apps.ui = {
@@ -55,7 +56,7 @@
                 '';
               }
             );
-            meta.description = "Serve the web UI on all interfaces, port 8080 (LAN-reachable; args after -- reach serve)";
+            meta.description = "Serve the web UI on all interfaces, port 8118 (LAN-reachable; args after -- reach serve)";
           };
         };
 

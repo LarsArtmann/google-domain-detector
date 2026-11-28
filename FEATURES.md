@@ -103,7 +103,8 @@ Last refreshed: 2026-11-21 (wave B complete, post-B bundle landed).
 - `serve`: the detector in a browser — scan form, verdict legend, run
   ledgers — on an appkit service (graceful drain, `/health`,
   `/health/live`, `/health/ready`, `/version`). LAN-reachable by default
-  (`--addr :8080`); optional `--auth USER:PASSWORD` basic auth
+  (`--addr :8118`, all interfaces; `nix run .#ui` is the one-command flake
+  entry point); optional `--auth USER:PASSWORD` basic auth
   (constant-time; doubles as CSRF cover on a shared LAN).
 - Browser scans: paste a list (URLs/ports normalized, dedup, comments
   skipped), tune workers/timeout/ranges/DKIM per scan, single-flight

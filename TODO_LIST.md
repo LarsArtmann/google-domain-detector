@@ -57,11 +57,6 @@ T15 final → closing report.
 
 ### Web UI (`serve`) follow-ups
 
-- [x] Web UI green end-to-end (2026-11-28): `internal/web` +
-      `serve` command + `scripts/web-assets.sh` + flake
-      `enableTemplFreshnessCheck` + store split (web store vs read-only
-      census store) + 15 tests incl. -race; live smoke on :8777 (ledger,
-      replay, health, CSS).
 - [ ] HTMX error-page handling: 401 (when `--auth` set) and 5xx responses
       currently swap raw bodies into `#results`; add `hx-target`/swap
       rules or a response-status guard so failures render as banners.

@@ -22,7 +22,8 @@ go test ./...     # tests (offline: fake resolvers, httptest feeds)
 buildflow         # quality gate (lint/format/test/repair) — covered repo
 nix build         # hermetic build (vendorHash in flake.nix; nix-hash-fix repairs)
 go run ./cmd/google-domain-detector scan --no-ranges example.com
-go run ./cmd/google-domain-detector serve --census-store scans.db   # web UI on :8080
+nix run .#ui                        # web UI on :8118, all interfaces (LAN-reachable)
+go run ./cmd/google-domain-detector serve --census-store scans.db   # same, from source
 ```
 
 Event-sourced scans: `scan --event-store FILE.db` journals every run;

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -29,7 +30,7 @@ import (
 //
 //nolint:golines // fleet golines pads/reorders tags against the project tagalign policy; tags cannot wrap (see .golangci.yml)
 type ServeFlags struct {
-	Addr        string        `default:":8080" flag:"addr" help:"Listen address (all interfaces by default, so the LAN can reach it; use 127.0.0.1:8080 for localhost only)"`
+	Addr        string        `default:":8118" flag:"addr" help:"Listen address; the default binds all interfaces so the LAN reaches it (use --addr 127.0.0.1:8118 for localhost only)"`
 	EventStore  string        `default:"web-scans.db" env:"EVENT_STORE" flag:"event-store" help:"SQLite journal UI scans write to (the UI's own store; empty disables journaling)"`
 	CensusStore string        `env:"CENSUS_STORE" flag:"census-store" help:"Census journal to browse READ-ONLY (ledger + replay); the UI never writes it"`
 	Workers     int           `validate:"min=1,max=64" default:"8" flag:"workers" help:"Initial parallel-lookup count in the scan form"`
@@ -65,8 +66,19 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		return authErr
 	}
 
+	ln, listenErr := (&net.ListenConfig{}).Listen(ctx, "tcp", f.Addr)
+	if listenErr != nil {
+		return fmt.Errorf(
+			"listen on %s: %w (another process may own the port; pick a free one with --addr, e.g. --addr :8119)",
+			f.Addr, listenErr,
+		)
+	}
+
 	svc, svcErr := appkit.NewService(appkit.ServiceConfig{
-		Addr: f.Addr,
+		// The listener is bound here rather than inside Run so a busy
+		// port fails BEFORE the startup notice claims we are serving.
+		Listener: ln,
+		Addr:     f.Addr,
 		// Scans run minutes; a write deadline would cut the response
 		// mid-render (NoTimeout also drops the default stack's per-request
 		// Timeout middleware). ReadHeaderTimeout stays on as slowloris cover.
@@ -74,6 +86,8 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		Version:      version,
 	})
 	if svcErr != nil {
+		_ = ln.Close()
+
 		return fmt.Errorf("create the web UI service: %w", svcErr)
 	}
 
@@ -100,14 +114,30 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		svc.Mux.HandleFunc(rt.Pattern, handler)
 	}
 
-	_, _ = fmt.Fprintf(stderr, "serving the web UI on http://%s (UI scans journal to %s; census store: %s)\n",
-		f.Addr, f.EventStore, displayStore(f.CensusStore))
+	_, _ = fmt.Fprintf(stderr, "serving the web UI on %s (UI scans journal to %s; census store: %s)\n",
+		serveURL(ln.Addr()), f.EventStore, displayStore(f.CensusStore))
 
 	if runErr := svc.Run(ctx); runErr != nil {
 		return fmt.Errorf("serve the web UI: %w", runErr)
 	}
 
 	return nil
+}
+
+// serveURL renders the bound address as a clickable URL: a wildcard bind
+// (all interfaces) names localhost, because the human reading the startup
+// line is on this machine or knows its LAN name.
+func serveURL(addr net.Addr) string {
+	host, port, splitErr := net.SplitHostPort(addr.String())
+	if splitErr != nil {
+		return addr.String()
+	}
+
+	if host == "" || host == "::" || host == "0.0.0.0" {
+		host = "localhost"
+	}
+
+	return "http://" + net.JoinHostPort(host, port) + "/"
 }
 
 // displayStore names a store path for the startup line.

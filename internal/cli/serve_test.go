@@ -1,9 +1,12 @@
 package cli
 
 import (
+	"bytes"
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -69,5 +72,56 @@ func TestBasicAuthWrap(t *testing.T) {
 
 	if rec.Code != http.StatusOK || rec.Body.String() != "ok" {
 		t.Errorf("valid credentials = %d %q, want 200 ok", rec.Code, rec.Body.String())
+	}
+}
+
+func TestServeURL(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		addr net.Addr
+		want string
+	}{
+		{&net.TCPAddr{IP: net.IPv4zero, Port: 8118}, "http://localhost:8118/"},
+		{&net.TCPAddr{IP: net.IPv6unspecified, Port: 8118}, "http://localhost:8118/"},
+		{&net.TCPAddr{IP: net.ParseIP("192.168.1.150"), Port: 8118}, "http://192.168.1.150:8118/"},
+	}
+
+	for _, tc := range tests {
+		if got := serveURL(tc.addr); got != tc.want {
+			t.Errorf("serveURL(%s) = %q, want %q", tc.addr, got, tc.want)
+		}
+	}
+}
+
+// A busy port must fail BEFORE the startup notice claims we are serving:
+// "serving on X" followed by an error is the confusing output this guards.
+func TestRunServeReportsBusyPort(t *testing.T) {
+	t.Parallel()
+
+	busy, listenErr := net.Listen("tcp", "127.0.0.1:0")
+	if listenErr != nil {
+		t.Fatalf("occupy a port: %v", listenErr)
+	}
+
+	defer func() { _ = busy.Close() }()
+
+	var stderr bytes.Buffer
+
+	err := runServe(
+		context.Background(),
+		ServeFlags{Addr: busy.Addr().String()},
+		&stderr, nil, "test",
+	)
+	if err == nil {
+		t.Fatal("runServe on a busy port succeeded, want an error")
+	}
+
+	if !strings.Contains(err.Error(), "listen on") || !strings.Contains(err.Error(), "--addr") {
+		t.Errorf("error = %v, want the busy-port guidance", err)
+	}
+
+	if strings.Contains(stderr.String(), "serving the web UI") {
+		t.Errorf("startup line printed despite the failed bind: %q", stderr.String())
 	}
 }

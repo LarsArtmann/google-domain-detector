@@ -146,9 +146,11 @@ The same detector in a browser — paste a domain list, read the verdicts,
 browse run ledgers:
 
 ```bash
-google-domain-detector serve                          # LAN-reachable on :8080
+google-domain-detector serve                          # LAN-reachable on :8118
 google-domain-detector serve --census-store scans.db  # + read-only census browsing
 google-domain-detector serve --auth lars:s3cret       # + basic auth (recommended on a shared LAN)
+nix run .#ui                                         # same, straight from the flake
+nix run .#ui -- --auth lars:s3cret --census-store scans.db
 ```
 
 - **Scan page**: paste hostnames, tune workers/timeout/ranges/DKIM, watch
@@ -160,8 +162,9 @@ google-domain-detector serve --auth lars:s3cret       # + basic auth (recommende
   Point `--census-store` at your census journal to browse it READ-ONLY
   (`/census`) — the UI never writes it, so census audits and `--resume`
   semantics stay untouched.
-- `--addr 127.0.0.1:8080` binds localhost only; `/health` and `/version`
-  come standard.
+- `--addr 127.0.0.1:8118` binds localhost only; `/health` and `/version`
+  come standard. `--addr :8118` (the default) answers on every interface,
+  so another machine on the LAN can open `http://<this-host>:8118/`.
 
 ## Honest limitations
 
