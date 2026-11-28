@@ -91,7 +91,7 @@ func postForm(m *http.ServeMux, target, body string, htmx bool) *httptest.Respon
 	req := httptest.NewRequest(http.MethodPost, target, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if htmx {
-		req.Header.Set("HX-Request", "true")
+		req.Header.Set("Hx-Request", "true")
 	}
 
 	rec := httptest.NewRecorder()

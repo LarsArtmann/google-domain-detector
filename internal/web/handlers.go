@@ -492,7 +492,7 @@ func (ui *UI) render(w http.ResponseWriter, r *http.Request, status int, view pa
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Vary", "HX-Request")
+	w.Header().Set("Vary", "Hx-Request")
 	w.WriteHeader(status)
 
 	if err := component.Render(r.Context(), w); err != nil {
@@ -502,7 +502,7 @@ func (ui *UI) render(w http.ResponseWriter, r *http.Request, status int, view pa
 
 // isHTMX reports whether the request came from the htmx runtime.
 func isHTMX(r *http.Request) bool {
-	return r.Header.Get("HX-Request") == "true"
+	return r.Header.Get("Hx-Request") == "true"
 }
 
 // scanFormFromRequest validates the submitted controls.
