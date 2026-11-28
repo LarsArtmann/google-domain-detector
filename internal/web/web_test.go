@@ -323,12 +323,17 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 		t.Fatalf("close census store: %v", err)
 	}
 
+	// Read the run's ledger ID back: the journal stores the bare ULID.
+	censusID, err := listSingleRun(ctx, censusPath)
+	if err != nil {
+		t.Fatalf("read census ledger: %v", err)
+	}
+
 	m := mux(newTestUI(googleMX(), webPath, censusPath))
 
 	rec := get(m, "/census")
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), runID.String()[:12]) {
-		t.Fatalf("census ledger must list the census run (status %d, run %s): %.500s",
-			rec.Code, runID.String(), rec.Body.String())
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), censusID) {
+		t.Fatalf("census ledger must list the census run (status %d, run %s)", rec.Code, censusID)
 	}
 
 	rec = postForm(m, "/scan", encodeForm(url.Values{
@@ -342,24 +347,13 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 	}
 
 	// The UI scan must NOT have touched the census journal.
-	census2, err := scanstore.Open(ctx, censusPath)
+	finalRuns, err := listRuns(ctx, censusPath)
 	if err != nil {
-		t.Fatalf("reopen census store: %v", err)
+		t.Fatalf("relist census ledger: %v", err)
 	}
 
-	defer func() { _ = census2.Close() }()
-
-	if err := scanstore.WaitProjectionsSettled(ctx, census2); err != nil {
-		t.Fatalf("settle census projections: %v", err)
-	}
-
-	runs, err := scanstore.ListRuns(ctx, census2)
-	if err != nil {
-		t.Fatalf("list census runs: %v", err)
-	}
-
-	if len(runs) != 1 || runs[0].RunID != runID.String() {
-		t.Fatalf("census journal changed by a UI scan: %+v", runs)
+	if len(finalRuns) != 1 || finalRuns[0].RunID != censusID {
+		t.Fatalf("census journal changed by a UI scan: %+v (want only %s)", finalRuns, censusID)
 	}
 
 	// Both ledgers render independently.
@@ -368,10 +362,40 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 		t.Error("web ledger page missing")
 	}
 
-	rec = get(m, "/census/"+runID.String())
+	rec = get(m, "/census/"+censusID)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "census.example") {
 		t.Fatalf("census replay missing the seeded domain (status %d)", rec.Code)
 	}
+}
+
+// listSingleRun lists a journal and asserts exactly one run, returning its ID.
+func listSingleRun(ctx context.Context, path string) (string, error) {
+	runs, err := listRuns(ctx, path)
+	if err != nil {
+		return "", err
+	}
+
+	if len(runs) != 1 {
+		return "", fmt.Errorf("runs = %d, want 1", len(runs))
+	}
+
+	return runs[0].RunID, nil
+}
+
+// listRuns opens a journal read-style, settles projections, and lists runs.
+func listRuns(ctx context.Context, path string) ([]scanstore.RunView, error) {
+	sys, err := scanstore.Open(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = sys.Close() }()
+
+	if err := scanstore.WaitProjectionsSettled(ctx, sys); err != nil {
+		return nil, err
+	}
+
+	return scanstore.ListRuns(ctx, sys)
 }
 
 func TestRunDetailReplaysFromJournal(t *testing.T) {
