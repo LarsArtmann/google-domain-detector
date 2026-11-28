@@ -667,8 +667,12 @@ func trimEcho(invalid []string) []string {
 	return invalid[:maxInvalidEcho]
 }
 
-// joinWarning appends a warning to an existing one.
+// joinWarning appends a warning to an existing one; empty additions vanish.
 func joinWarning(existing, next string) string {
+	if next == "" {
+		return existing
+	}
+
 	if existing == "" {
 		return next
 	}
