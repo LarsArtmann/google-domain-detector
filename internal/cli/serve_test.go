@@ -99,7 +99,7 @@ func TestServeURL(t *testing.T) {
 func TestRunServeReportsBusyPort(t *testing.T) {
 	t.Parallel()
 
-	busy, listenErr := net.Listen("tcp", "127.0.0.1:0")
+	busy, listenErr := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if listenErr != nil {
 		t.Fatalf("occupy a port: %v", listenErr)
 	}
