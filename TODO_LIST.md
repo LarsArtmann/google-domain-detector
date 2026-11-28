@@ -55,6 +55,26 @@ T15 final → closing report.
 
 ## Code & library
 
+### Web UI (`serve`) follow-ups
+
+- [x] Web UI green end-to-end (2026-11-28): `internal/web` +
+      `serve` command + `scripts/web-assets.sh` + flake
+      `enableTemplFreshnessCheck` + store split (web store vs read-only
+      census store) + 15 tests incl. -race; live smoke on :8777 (ledger,
+      replay, health, CSS).
+- [ ] HTMX error-page handling: 401 (when `--auth` set) and 5xx responses
+      currently swap raw bodies into `#results`; add `hx-target`/swap
+      rules or a response-status guard so failures render as banners.
+- [ ] Second-device LAN smoke: phone or another host hitting
+      `serve --auth` over the LAN (DNS form flow + dark mode on a real
+      browser; localhost-only so far).
+- [ ] CSP decision: appkit's default SecurityHeaders ship WITHOUT a CSP;
+      templ-components inline scripts (theme toggle) need a nonce if one
+      is added — coordinate with httputil's nonce support before
+      enabling.
+- [ ] systemd unit / supervision for `serve` on the LAN host (owner
+      decision: run persistently vs on-demand).
+
 - [ ] M365 ruleset provenance + surface (owner decisions): DECISION
       PACKAGE READY — analysis + execution plan in
       docs/review/2026-11-14_02-18-ruleset-v2-m365-provenance-decision.md

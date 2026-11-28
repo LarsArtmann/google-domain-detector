@@ -125,6 +125,14 @@ dep set changes or a new first-party lib is considered.
   not `*v5.EnumError`/`*ExitError` structs — `errors.As` for the structs
   finds nothing. `internal/cli.Run` maps that sentinel family to usageError
   (exit 2) via `isFlagValueError`; new flag-level usage classes join it.
+- **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
+  import block** — the generator's header already provides it; a duplicate
+  import breaks the build (`templ redeclared in this block`). The
+  templ-components .templ sources are the reference pattern. Related: the
+  PATH `templ` CLI can be NEWER than the go.mod pin (1123 vs 1118 happened)
+  — regenerate only via the version-guarded `scripts/web-assets.sh`;
+  `go run github.com/a-h/templ/cmd/templ` needs CLI-only deps
+  (github.com/cli/browser etc.) that must NOT enter go.mod.
 - Library sharp edges: `net.ParseIP` returns 16-byte v4-in-6 form
   (`ranges.Set.Contains` unmaps, or v4 lookups silently check the v6
   list); cmdguard battery commands (`version`, `doctor`, `describe`) print
