@@ -34,6 +34,7 @@ templ pageView(view page) {
 			Links: []navigation.NavLinkProps{
 				{Href: "/", Text: "Scan"},
 				{Href: "/runs", Text: "Runs"},
+				{Href: "/census", Text: "Census"},
 			},
 			RightItems:  layout.ThemeToggle("Toggle theme", ""),
 			CurrentPath: view.Path,
@@ -42,7 +43,7 @@ templ pageView(view page) {
 			@layout.Stack(layout.StackProps{Gap: layout.StackGapLG}) {
 				if view.Detail != nil {
 					@runDetailSection(view)
-				} else if view.Path == "/runs" {
+				} else if view.Scope != "" {
 					@runsSection(view)
 				} else {
 					@scanSection(view)
@@ -310,8 +311,8 @@ templ noteCell(row domainRow) {
 
 templ runsSection(view page) {
 	@display.PageHeader(display.PageHeaderProps{
-		Title:    "Recorded runs",
-		Subtitle: "Every scan journaled to the event store, newest first. Open one to replay its verdicts without DNS.",
+		Title:    view.Scope.title(),
+		Subtitle: view.Scope.subtitle(),
 	})
 	if view.ErrorMsg != "" {
 		@feedback.Alert(feedback.AlertProps{Title: "Could not read the journal", Message: view.ErrorMsg, Type: feedback.FeedbackError})
@@ -327,16 +328,16 @@ templ runsSection(view page) {
 			Bordered:    true,
 			CellPadding: display.TableCellPaddingCompact,
 			Headers:     []string{"Run", "Started", "Status", "Domains", "Workspace certain", "Workspace likely", "GCP", "Unknowns", "Wave"},
-			Body:        runRowsBody(view.Runs),
+			Body:        runRowsBody(view.Runs, view.Scope.basePath()),
 		})
 	}
 }
 
-templ runRowsBody(rows []runRow) {
+templ runRowsBody(rows []runRow, base string) {
 	for _, row := range rows {
 		<tr>
 			<td class="px-4 py-2 font-mono text-xs">
-				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ "/runs/" + row.ID }>{ row.ID }</a>
+				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ base + "/" + row.ID }>{ row.ID }</a>
 			</td>
 			<td class="px-4 py-2 text-sm">{ row.Started }</td>
 			<td class="px-4 py-2">@runStatusBadge(row.Status)</td>
@@ -362,7 +363,7 @@ templ runDetailSection(view page) {
 	@display.PageHeader(display.PageHeaderProps{
 		Title:    "Run " + shortID(view.Detail.RunID),
 		Subtitle: "Replayed from the event journal alone: no DNS, no read models.",
-		Action:   display.Button(display.ButtonProps{Text: "All runs", Href: "/runs", Variant: display.ButtonSecondary}),
+		Action:   display.Button(display.ButtonProps{Text: "All runs", Href: view.Scope.basePath(), Variant: display.ButtonSecondary}),
 	})
 	if view.ErrorMsg != "" {
 		@feedback.Alert(feedback.AlertProps{Title: "Could not replay the run", Message: view.ErrorMsg, Type: feedback.FeedbackError})
