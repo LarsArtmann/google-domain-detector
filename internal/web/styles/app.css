@@ -25,8 +25,11 @@
  * Without scanning .go files, classes defined only in Go produce
  * silently-missing CSS.
  */
-@source "**/*.templ";
-@source "**/*.go";
+/* Paths are relative to this file (internal/web/styles/): "../" is the
+ * web package itself — the only place UI classes live. The library's own
+ * classes arrive through the committed corpus below (ADR-0045). */
+@source "../**/*.templ";
+@source "../**/*.go";
 
 /*
  * templ-components class names (ADR-0045): the library ships a generated
