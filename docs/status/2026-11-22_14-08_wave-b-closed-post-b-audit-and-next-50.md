@@ -208,6 +208,7 @@ including the self-audit (what was forgotten, what could be better).
 ## f) NEXT 50 (ordered: census chain first, then tooling, then fleet)
 
 **Census chain (1–12):**
+
 1. Owner: Wave C GO/NO-GO + chain composition (C only / C + poisonfix /
    C + zone-ch batch 1).
 2. Owner: RulesetV2 stamp GO — MUST land before wave C's binary build.
@@ -228,7 +229,7 @@ including the self-audit (what was forgotten, what could be better).
 **Owner asks (13–19):**
 13. Owner: §g1 multi-run skip-union authorization.
 14. Prework (if §g1 likely): skip-union design note (journal-side union
-    of N runs' observed streams; resume CLI shape).
+of N runs' observed streams; resume CLI shape).
 15. Owner: README GIF embed decision (§g3).
 16. Owner: Nominet .uk email send + MiTek ID verification.
 17. Owner: GPG signing setup decision (8-ask #5).
@@ -237,67 +238,67 @@ including the self-audit (what was forgotten, what could be better).
 
 **Zone/TLD work (20–23):**
 20. Verify the crt.sh daily timer's in-repo landing (the 04:37 fire —
-    provenance fix was pending "next 04:37"; check it stuck).
+provenance fix was pending "next 04:37"; check it stuck).
 21. zone-ch batch 1 launch (post-C slot; prep done, re-verify manifest
-    sha before launch).
+sha before launch).
 22. zone-ch batches 2–6 scheduling (~8 days total).
 23. .uk scan setup once Files.com credentials arrive.
 
 **Tooling/code (24–33):**
 24. census-gate.sh: harden arg parsing (flags-after-positional hazard
-    found live this session) + a pinning test.
+found live this session) + a pinning test.
 25. PSI launch gate formalization in census-wave.sh (14-37 §e2 row).
 26. scripts/census-relaunch.sh ritual encoder (14-37 §e3 row) —
-    encodes the env prefix so the 07:48-class drop cannot recur.
+encodes the env prefix so the 07:48-class drop cannot recur.
 27. NOTES.md backup ritual (14-37 §e5 row; reports/ is gitignored).
 28. Demo tape: replace `Sleep 25s` with a poll-for-scan-completion.
 29. tmp-staging law: document in AGENTS.md gotchas (staged fixes live
-    in the worktree, never /tmp).
+in the worktree, never /tmp).
 30. Host clock/NTP check (metadata future-timestamps + date jumps).
 31. Manifest hygiene: decide the 11-unparseable-entries policy (§e7).
 32. Snapshot restore-verify promoted to a named census.md exit step.
 33. Wrapper poller note: steady-state unknown ~1.5% (R2) documented at
-    the GDD_WARN_PCT site.
+the GDD_WARN_PCT site.
 
 **Library/ecosystem (34–36):**
 34. File the projectionhost settled-API issue (draft ready; owner-
-    gated filing) — post-census library work.
+gated filing) — post-census library work.
 35. Next go-cqrs-lite bump: foldByEvent last-fold-wins re-verify
-    obligation (AGENTS.md pinned; post-census).
+obligation (AGENTS.md pinned; post-census).
 36. go mod tidy / toolchain floor re-check on the next Go change
-    (floor stays 1.27.2; BuildFlow#56 interacts).
+(floor stays 1.27.2; BuildFlow#56 interacts).
 
 **Docs hygiene (37–42):**
 37. TODO_LIST harvest of THIS report's §f (same push; freshness gate).
 38. Status-README archive pass: reports whose items are all resolved
-    (2026-11-10/11-11 era) move to archived/ (cadence threshold 15 is
-    near: 14 unarchived now).
+(2026-11-10/11-11 era) move to archived/ (cadence threshold 15 is
+near: 14 unarchived now).
 39. DOMAIN_LANGUAGE.md: add "unparseable input" as a distinct term
-    (never an unknown, never a domain verdict).
+(never an unknown, never a domain verdict).
 40. ROADMAP.md refresh: wave-B-complete reality, C/zone-ch/.uk slots.
 41. census.md: link the R2 calibration block from the calibration
-    ladder section (one pointer line, no duplication).
+ladder section (one pointer line, no duplication).
 42. AGENTS.md: 2-line addition — census single-flight law now includes
-    "demo recorder counts as a scan" (it has its own guard, but the
-    law should name it).
+"demo recorder counts as a scan" (it has its own guard, but the
+law should name it).
 
 **Verification debt (43–46):**
 43. Full `buildflow` run on the next session that touches Go (this
-    session was bash/docs only; CI covered the Go suite on every push).
+session was bash/docs only; CI covered the Go suite on every push).
 44. `go test -race ./...` on the next code-change session.
 45. Demo GIF tail frames verified post-final-render (done ad hoc this
-    session at frame 840) — note the check into the script's comments.
+session at frame 840) — note the check into the script's comments.
 46.crm tier CSV refresh from final wave data (downstream consumer,
-    AGENTS.md pointer; after wave C).
+AGENTS.md pointer; after wave C).
 
 **Bigger swings (47–50):**
 47. Skip-union implementation (post-design, post-§g1).
 48. Wave C rank-band live poller: per-band unknown display (R2 says
-    flat — likely NOT worth it; decide with data in hand).
+flat — likely NOT worth it; decide with data in hand).
 49. Census provenance page: PROVENANCE.md pattern extended to every
-    wave's binary stamp (B has it; C should inherit the ritual).
+wave's binary stamp (B has it; C should inherit the ritual).
 50. Post-census sales handoff package: tier CSVs + TLD breakdowns +
-    workspace/GCP/M365 classes as the CRM consumer's final input.
+workspace/GCP/M365 classes as the CRM consumer's final input.
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 

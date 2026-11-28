@@ -49,7 +49,7 @@ the B chapter and records the post-B bundle.
 - **T15 wave-B sections** (reports/census/REPORT.md, gitignored by
   design): run inventory completed (all four attempt run IDs, full
   ULIDs), wave tallies updated to CLOSED, rank-band distribution table
-  + calibration read added.
+  - calibration read added.
 - **C6 baseline supersession audit** (read-only journal walk): exactly
   **25 poisoned** (c4 10 + c5 15, pilot/soak 0) and the audit findings'
   domain set is byte-identical to
