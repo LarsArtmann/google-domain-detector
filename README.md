@@ -140,6 +140,29 @@ stamped with it). Findings are data, not failure: exit 0 either way, the
 stderr count is what a gate asserts. Unknown run IDs or wave names fail
 the audit instead of silently reporting clean.
 
+### Web UI (`serve`)
+
+The same detector in a browser — paste a domain list, read the verdicts,
+browse run ledgers:
+
+```bash
+google-domain-detector serve                          # LAN-reachable on :8080
+google-domain-detector serve --census-store scans.db  # + read-only census browsing
+google-domain-detector serve --auth lars:s3cret       # + basic auth (recommended on a shared LAN)
+```
+
+- **Scan page**: paste hostnames, tune workers/timeout/ranges/DKIM, watch
+  the same certain/likely/unknown verdicts the CLI prints — derived live
+  from DNS evidence, never stored. One scan at a time (a concurrent submit
+  is refused), 1000 domains per scan — bulk census runs stay with the CLI.
+- **Run ledgers**: UI scans journal to their own store (`--event-store`,
+  default `web-scans.db`; `/runs` lists them, each replayable without DNS).
+  Point `--census-store` at your census journal to browse it READ-ONLY
+  (`/census`) — the UI never writes it, so census audits and `--resume`
+  semantics stay untouched.
+- `--addr 127.0.0.1:8080` binds localhost only; `/health` and `/version`
+  come standard.
+
 ## Honest limitations
 
 - **Only externally visible services are detectable.** A backend on Cloud Run
