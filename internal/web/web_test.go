@@ -327,7 +327,8 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 
 	rec := get(m, "/census")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), runID.String()[:12]) {
-		t.Fatalf("census ledger must list the census run (status %d)", rec.Code)
+		t.Fatalf("census ledger must list the census run (status %d, run %s): %.500s",
+			rec.Code, runID.String(), rec.Body.String())
 	}
 
 	rec = postForm(m, "/scan", encodeForm(url.Values{
