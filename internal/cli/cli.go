@@ -189,12 +189,23 @@ func BuildCLI(
 		v5.WithShort("Append workspace/gcp verdict columns to a CSV, joined from the event store (no DNS)"),
 	)
 
+	serveCmd, serveErr := v5.NewCommand("serve", ServeFlags{},
+		func(ctx context.Context, _ *RootConfig, f ServeFlags) error {
+			return runServe(ctx, f, stderr, res, version)
+		},
+		v5.WithShort("Serve the web UI: scan form, verdicts, and the run ledgers"),
+		v5.WithExample(
+			"  # Serve on the LAN, browsing the census journal read-only\n  google-domain-detector serve --census-store scans.db\n\n  # Serve behind basic auth with a specific resolver\n  google-domain-detector serve --auth lars:s3cret --resolver 127.0.0.1:5353",
+		),
+	)
+
 	b := v5.NewBuilder(cli)
 	v5.Try(b, scanCmd, cmdErr)
 	v5.Try(b, replayCmd, replayErr)
 	v5.Try(b, showCmd, showErr)
 	v5.Try(b, runsCmd, runsErr)
 	v5.Try(b, enrichCmd, enrichErr)
+	v5.Try(b, serveCmd, serveErr)
 
 	// The doctor command replaces cmdguard's battery default so the
 	// domain preflights (dns-resolver, ranges-feed) run alongside the DI
