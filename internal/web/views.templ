@@ -241,16 +241,21 @@ templ resultRowsBody(rows []domainRow) {
 	for _, row := range rows {
 		<tr>
 			<td class="px-4 py-2 font-mono text-sm">{ row.Domain }</td>
-			<td class="px-4 py-2">@workspaceBadge(row)
-</td>
-			<td class="px-4 py-2">@gcpBadge(row)
-</td>
-			<td class="px-4 py-2">@googleBadge(row)
-</td>
-			<td class="px-4 py-2">@evidenceCell(row)
-</td>
-			<td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">@noteCell(row)
-</td>
+			<td class="px-4 py-2">
+				@workspaceBadge(row)
+			</td>
+			<td class="px-4 py-2">
+				@gcpBadge(row)
+			</td>
+			<td class="px-4 py-2">
+				@googleBadge(row)
+			</td>
+			<td class="px-4 py-2">
+				@evidenceCell(row)
+			</td>
+			<td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">
+				@noteCell(row)
+			</td>
 		</tr>
 	}
 }
@@ -345,8 +350,9 @@ templ runRowsBody(rows []runRow, base string) {
 				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ base + "/" + row.ID }>{ row.ID }</a>
 			</td>
 			<td class="px-4 py-2 text-sm">{ row.Started }</td>
-			<td class="px-4 py-2">@runStatusBadge(row.Status)
-</td>
+			<td class="px-4 py-2">
+				@runStatusBadge(row.Status)
+			</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.Domains) }</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.WorkspaceCertain) }</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.WorkspaceLikely) }</td>

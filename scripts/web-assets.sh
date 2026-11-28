@@ -24,6 +24,11 @@ fi
 tc_dir="$(go list -m -f '{{.Dir}}' github.com/larsartmann/templ-components)"
 install -m 644 "$tc_dir/templates/templ-components-classes.txt" internal/web/styles/templ-components-classes.txt
 
+# Format sources BEFORE generating: generate bakes views.templ line
+# numbers into the *_templ.go error positions, so a later treefmt pass on
+# views.templ would silently stale them.
+templ fmt internal/web/views.templ
+
 templ generate
 
 command -v tailwindcss >/dev/null || {
