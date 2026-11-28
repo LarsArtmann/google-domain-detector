@@ -6,22 +6,20 @@ package web
 
 //lint:file-ignore SA4006 This context is only used if a nested component is present.
 
-import "github.com/a-h/templ"
-import templruntime "github.com/a-h/templ/runtime"
-
 import (
 	"strconv"
 	"time"
 
+	"github.com/a-h/templ"
+	templruntime "github.com/a-h/templ/runtime"
+	"github.com/larsartmann/google-domain-detector/internal/classify"
+	"github.com/larsartmann/google-domain-detector/internal/scanstore"
 	"github.com/larsartmann/templ-components/display"
 	"github.com/larsartmann/templ-components/feedback"
 	"github.com/larsartmann/templ-components/forms"
 	"github.com/larsartmann/templ-components/layout"
 	"github.com/larsartmann/templ-components/navigation"
 	"github.com/larsartmann/templ-components/utils/wire"
-
-	"github.com/larsartmann/google-domain-detector/internal/classify"
-	"github.com/larsartmann/google-domain-detector/internal/scanstore"
 )
 
 // baseProps builds the page shell around the templ-components defaults.

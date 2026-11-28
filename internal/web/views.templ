@@ -226,13 +226,13 @@ templ resultsTable(rows []domainRow) {
 		@display.SimpleEmptyState("No results yet. Scan a few domains to see verdicts here.")
 	} else {
 		@display.Table(display.TableProps{
-			Caption:      "DNS evidence and the verdicts it derives",
-			Striped:      true,
-			Hover:        true,
-			Bordered:     true,
-			CellPadding:  display.TableCellPaddingCompact,
-			Headers:      []string{"Domain", "Workspace", "GCP", "Google", "Evidence", "Note"},
-			Body:         resultRowsBody(rows),
+			Caption:     "DNS evidence and the verdicts it derives",
+			Striped:     true,
+			Hover:       true,
+			Bordered:    true,
+			CellPadding: display.TableCellPaddingCompact,
+			Headers:     []string{"Domain", "Workspace", "GCP", "Google", "Evidence", "Note"},
+			Body:        resultRowsBody(rows),
 		})
 	}
 }
@@ -241,11 +241,16 @@ templ resultRowsBody(rows []domainRow) {
 	for _, row := range rows {
 		<tr>
 			<td class="px-4 py-2 font-mono text-sm">{ row.Domain }</td>
-			<td class="px-4 py-2">@workspaceBadge(row)</td>
-			<td class="px-4 py-2">@gcpBadge(row)</td>
-			<td class="px-4 py-2">@googleBadge(row)</td>
-			<td class="px-4 py-2">@evidenceCell(row)</td>
-			<td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">@noteCell(row)</td>
+			<td class="px-4 py-2">@workspaceBadge(row)
+</td>
+			<td class="px-4 py-2">@gcpBadge(row)
+</td>
+			<td class="px-4 py-2">@googleBadge(row)
+</td>
+			<td class="px-4 py-2">@evidenceCell(row)
+</td>
+			<td class="px-4 py-2 text-sm text-gray-600 dark:text-gray-400">@noteCell(row)
+</td>
 		</tr>
 	}
 }
@@ -340,7 +345,8 @@ templ runRowsBody(rows []runRow, base string) {
 				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ base + "/" + row.ID }>{ row.ID }</a>
 			</td>
 			<td class="px-4 py-2 text-sm">{ row.Started }</td>
-			<td class="px-4 py-2">@runStatusBadge(row.Status)</td>
+			<td class="px-4 py-2">@runStatusBadge(row.Status)
+</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.Domains) }</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.WorkspaceCertain) }</td>
 			<td class="px-4 py-2 text-sm">{ strconv.Itoa(row.WorkspaceLikely) }</td>
@@ -473,20 +479,20 @@ func unknownLabel(kind classify.ErrorKind) string {
 // evidenceLabel humanizes an evidence kind for the evidence list.
 func evidenceLabel(kind classify.EvidenceKind) string {
 	labels := map[classify.EvidenceKind]string{
-		classify.EvidenceMXGoogle:            "MX → Google Workspace",
-		classify.EvidenceSPFGoogle:           "SPF authorizes Google",
-		classify.EvidenceDKIMGoogle:          "Gmail DKIM selector",
-		classify.EvidenceMXMicrosoft:         "MX → Microsoft 365",
-		classify.EvidenceSPFMicrosoft:        "SPF authorizes Microsoft 365",
-		classify.EvidenceCNAMERunApp:         "CNAME → Cloud Run",
-		classify.EvidenceCNAMEAppspot:        "CNAME → App Engine",
-		classify.EvidenceCNAMEFirebase:       "CNAME → Firebase Hosting",
-		classify.EvidenceCNAMEFunctions:      "CNAME → Cloud Functions",
-		classify.EvidenceCNAMEGoogleHosted:   "CNAME → Google-hosted",
-		classify.EvidenceCNAMEGCS:            "CNAME → Cloud Storage",
-		classify.EvidenceNSCloudDNS:          "NS → Cloud DNS",
-		classify.EvidenceIPGCPRange:          "Address in Google's cloud ranges",
-		classify.EvidenceSiteVerification:    "Google site verification",
+		classify.EvidenceMXGoogle:          "MX → Google Workspace",
+		classify.EvidenceSPFGoogle:         "SPF authorizes Google",
+		classify.EvidenceDKIMGoogle:        "Gmail DKIM selector",
+		classify.EvidenceMXMicrosoft:       "MX → Microsoft 365",
+		classify.EvidenceSPFMicrosoft:      "SPF authorizes Microsoft 365",
+		classify.EvidenceCNAMERunApp:       "CNAME → Cloud Run",
+		classify.EvidenceCNAMEAppspot:      "CNAME → App Engine",
+		classify.EvidenceCNAMEFirebase:     "CNAME → Firebase Hosting",
+		classify.EvidenceCNAMEFunctions:    "CNAME → Cloud Functions",
+		classify.EvidenceCNAMEGoogleHosted: "CNAME → Google-hosted",
+		classify.EvidenceCNAMEGCS:          "CNAME → Cloud Storage",
+		classify.EvidenceNSCloudDNS:        "NS → Cloud DNS",
+		classify.EvidenceIPGCPRange:        "Address in Google's cloud ranges",
+		classify.EvidenceSiteVerification:  "Google site verification",
 	}
 
 	if label, ok := labels[kind]; ok {
