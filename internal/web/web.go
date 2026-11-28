@@ -33,9 +33,16 @@ type Config struct {
 	Resolver resolve.Resolver
 	// Version stamps the page and the range-feed User-Agent.
 	Version string
-	// EventStore is the SQLite journal path. Empty disables the ledger and
-	// leaves UI scans unrecorded.
-	EventStore string
+	// WebStore is the SQLite journal UI scans write to — the UI's own
+	// store, never the census journal (its runs, resume semantics, and
+	// supersession audits assume census runs only). Empty disables
+	// journaling and leaves UI scans unrecorded.
+	WebStore string
+	// CensusStore points at the census journal for READ-ONLY browsing
+	// (run ledger, per-run replay). The UI never writes to it: no scan
+	// events, no commands — the census journal's only writer is the CLI.
+	// Empty hides the census pages.
+	CensusStore string
 	// RangesURL / RangesCache configure the GCP IP-range feed (defaults
 	// from the CLI flags).
 	RangesURL   string
@@ -91,13 +98,23 @@ func (ui *UI) Routes() []Route {
 		},
 		{
 			Pattern: "GET /runs",
-			Summary: "List recorded scan runs from the event store",
+			Summary: "List UI-scan runs from the web event store",
 			Handler: ui.handleRuns,
 		},
 		{
 			Pattern: "GET /runs/{id}",
-			Summary: "Rebuild one recorded run's verdicts from the journal (no DNS)",
+			Summary: "Rebuild one UI-scan run's verdicts from the web journal (no DNS)",
 			Handler: ui.handleRunDetail,
+		},
+		{
+			Pattern: "GET /census",
+			Summary: "Read-only ledger of census runs (requires --census-store)",
+			Handler: ui.handleCensusRuns,
+		},
+		{
+			Pattern: "GET /census/{id}",
+			Summary: "Read-only replay of one census run (no DNS, no writes)",
+			Handler: ui.handleCensusRunDetail,
 		},
 		{
 			Pattern: "GET /assets/app.css",

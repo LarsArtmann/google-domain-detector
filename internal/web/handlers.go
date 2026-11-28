@@ -63,6 +63,7 @@ type scanResult struct {
 type page struct {
 	Title    string
 	Path     string
+	Scope    runScope
 	Form     scanForm
 	Result   *scanResult
 	Runs     []runRow
@@ -70,6 +71,70 @@ type page struct {
 	Notice   string
 	ErrorMsg string
 	Version  string
+}
+
+// runScope distinguishes the UI's own journal from the census journal.
+type runScope string
+
+const (
+	scopeWeb    runScope = "web"
+	scopeCensus runScope = "census"
+)
+
+// basePath is the URL prefix of the scope's ledger and run pages.
+func (scope runScope) basePath() string {
+	if scope == scopeCensus {
+		return "/census"
+	}
+
+	return "/runs"
+}
+
+// title names the scope's ledger page.
+func (scope runScope) title() string {
+	if scope == scopeCensus {
+		return "Census runs"
+	}
+
+	return "Recorded runs"
+}
+
+// subtitle explains what the scope's ledger shows.
+func (scope runScope) subtitle() string {
+	if scope == scopeCensus {
+		return "Read-only view of the census journal: UI scans never write here, the census journal's only writer is the CLI."
+	}
+
+	return "Every scan started from this UI, newest first. Open one to replay its verdicts without DNS."
+}
+
+// storeFor returns the journal path a scope reads. The census scope never
+// receives writes: scans journal into the web store alone.
+func (ui *UI) storeFor(scope runScope) string {
+	if scope == scopeCensus {
+		return ui.cfg.CensusStore
+	}
+
+	return ui.cfg.WebStore
+}
+
+// missingStoreNotice explains why a scope's ledger is empty.
+func (scope runScope) missingStoreNotice() string {
+	if scope == scopeCensus {
+		return "No census journal is configured. Start the server with --census-store FILE.db to browse census runs read-only."
+	}
+
+	return "No event store is configured, so UI scans are not journaled. " +
+		"Start the server with --event-store FILE.db to record runs."
+}
+
+// emptyStoreNotice explains a configured journal without runs.
+func (scope runScope) emptyStoreNotice() string {
+	if scope == scopeCensus {
+		return "The census journal holds no runs yet."
+	}
+
+	return "The journal holds no runs yet. Run a scan from the home page."
 }
 
 // runRow is one ledger line.
@@ -221,16 +286,16 @@ func (ui *UI) startRecording(
 	inputDomains, workers int,
 	opts *scan.Options,
 ) func(started time.Time, counts classify.Counts) (string, error) {
-	if ui.cfg.EventStore == "" {
+	if ui.cfg.WebStore == "" {
 		return nil
 	}
 
-	sys, err := scanstore.Open(r.Context(), ui.cfg.EventStore)
+	sys, err := scanstore.Open(r.Context(), ui.cfg.WebStore)
 	if err != nil {
-		ui.log.Warn("open event store for web scan", "error", err)
+		ui.log.Warn("open web event store for scan", "error", err)
 
 		return func(time.Time, classify.Counts) (string, error) {
-			return "", fmt.Errorf("open event store %s: %w", ui.cfg.EventStore, err)
+			return "", fmt.Errorf("open event store %s: %w", ui.cfg.WebStore, err)
 		}
 	}
 
@@ -285,26 +350,38 @@ func (ui *UI) loadRanges(ctx context.Context) (*ranges.Set, error) {
 	return set, nil
 }
 
-// handleRuns renders the run ledger from the read model.
+// handleRuns renders the UI-scan ledger from the web store's read model.
 func (ui *UI) handleRuns(w http.ResponseWriter, r *http.Request) {
+	ui.renderRuns(w, r, scopeWeb)
+}
+
+// handleCensusRuns renders the census ledger read-only.
+func (ui *UI) handleCensusRuns(w http.ResponseWriter, r *http.Request) {
+	ui.renderRuns(w, r, scopeCensus)
+}
+
+// renderRuns lists one scope's runs. The census scope is a pure reader:
+// nothing on this path journals or mutates the census journal.
+func (ui *UI) renderRuns(w http.ResponseWriter, r *http.Request, scope runScope) {
 	view := page{
-		Title:   "Recorded runs",
-		Path:    "/runs",
+		Title:   scope.title(),
+		Path:    scope.basePath(),
+		Scope:   scope,
 		Form:    ui.defaultForm(),
 		Version: ui.cfg.Version,
 	}
 
-	if ui.cfg.EventStore == "" {
-		view.Notice = "No event store is configured, so nothing is journaled. " +
-			"Start the server with --event-store FILE.db to record runs."
+	store := ui.storeFor(scope)
+	if store == "" {
+		view.Notice = scope.missingStoreNotice()
 		ui.render(w, r, http.StatusOK, view)
 
 		return
 	}
 
-	sys, err := scanstore.Open(r.Context(), ui.cfg.EventStore)
+	sys, err := scanstore.Open(r.Context(), store)
 	if err != nil {
-		view.ErrorMsg = fmt.Sprintf("open event store %s: %v", ui.cfg.EventStore, err)
+		view.ErrorMsg = fmt.Sprintf("open event store %s: %v", store, err)
 		ui.render(w, r, http.StatusInternalServerError, view)
 
 		return
@@ -313,7 +390,7 @@ func (ui *UI) handleRuns(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = sys.Close() }()
 
 	if err := scanstore.WaitProjectionsSettled(r.Context(), sys); err != nil {
-		view.ErrorMsg = fmt.Sprintf("read models in %s: %v", ui.cfg.EventStore, err)
+		view.ErrorMsg = fmt.Sprintf("read models in %s: %v", store, err)
 		ui.render(w, r, http.StatusInternalServerError, view)
 
 		return
@@ -328,24 +405,37 @@ func (ui *UI) handleRuns(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(runs) == 0 {
-		view.Notice = "The journal holds no runs yet. Run a scan from the home page."
+		view.Notice = scope.emptyStoreNotice()
 	}
 
 	view.Runs = runRows(runs)
 	ui.render(w, r, http.StatusOK, view)
 }
 
-// handleRunDetail replays one run from the journal: no DNS, no projections.
+// handleRunDetail replays one UI-scan run from the web journal.
 func (ui *UI) handleRunDetail(w http.ResponseWriter, r *http.Request) {
+	ui.renderRunDetail(w, r, scopeWeb)
+}
+
+// handleCensusRunDetail replays one census run read-only: no DNS, no
+// projections, no writes to the census journal.
+func (ui *UI) handleCensusRunDetail(w http.ResponseWriter, r *http.Request) {
+	ui.renderRunDetail(w, r, scopeCensus)
+}
+
+// renderRunDetail rebuilds one run from its journal alone.
+func (ui *UI) renderRunDetail(w http.ResponseWriter, r *http.Request, scope runScope) {
 	view := page{
 		Title:   "Run detail",
-		Path:    "/runs",
+		Path:    scope.basePath(),
+		Scope:   scope,
 		Form:    ui.defaultForm(),
 		Version: ui.cfg.Version,
 	}
 
-	if ui.cfg.EventStore == "" {
-		view.Notice = "No event store is configured; there is no journal to replay."
+	store := ui.storeFor(scope)
+	if store == "" {
+		view.Notice = scope.missingStoreNotice()
 		ui.render(w, r, http.StatusOK, view)
 
 		return
@@ -353,9 +443,9 @@ func (ui *UI) handleRunDetail(w http.ResponseWriter, r *http.Request) {
 
 	runID := r.PathValue("id")
 
-	sys, err := scanstore.Boot(r.Context(), ui.cfg.EventStore)
+	sys, err := scanstore.Boot(r.Context(), store)
 	if err != nil {
-		view.ErrorMsg = fmt.Sprintf("open event store %s: %v", ui.cfg.EventStore, err)
+		view.ErrorMsg = fmt.Sprintf("open event store %s: %v", store, err)
 		ui.render(w, r, http.StatusInternalServerError, view)
 
 		return
