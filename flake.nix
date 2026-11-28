@@ -30,6 +30,15 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.go-nix-helpers.flakeModules.go-standard ];
 
+      perSystem = _: {
+        # Generated files are the RAW templ-generator output: the
+        # templ-freshness check diffs generate output against what is
+        # committed, so the Go formatters must never touch *_templ.go.
+        # views.templ itself stays in templ fmt's hands.
+        treefmt.programs.gofumpt.excludes = [ "**/*_templ.go" ];
+        treefmt.programs.goimports.excludes = [ "**/*_templ.go" ];
+      };
+
       go-standard = {
         pname = "google-domain-detector";
         description = "Detect Google Workspace and Google Cloud usage for a list of domains, from public DNS alone";
