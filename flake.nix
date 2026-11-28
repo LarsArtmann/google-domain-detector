@@ -40,7 +40,14 @@
         ];
         src = packageSrc;
         subPackages = [ "cmd/google-domain-detector" ];
-        vendorHash = "sha256-HxH+biKAdxH1cXRiBK8ZHZtctOV7QgD6EnXSgp3YL48=";
+        vendorHash = "sha256-ui4Gl1i0D+zujLT7ESDcWeJJSSnGP/mhDpP3/Ho1caU=";
+        enableTempl = true;
+        # Committed *_templ.go (default policy) + regenerate-and-diff gate.
+        # Generated with the go.mod-pinned CLI (a-h/templ v0.3.1118), which
+        # matches nixpkgs' templ — the freshness oracle reproduces it byte
+        # for byte. Bump go.mod's templ pin and re-run `templ generate`
+        # together, or this check fails until regeneration is committed.
+        enableTemplFreshnessCheck = true;
       };
     };
 }
