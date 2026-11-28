@@ -22,7 +22,7 @@ if [[ "$have" != "$want" ]]; then
 fi
 
 tc_dir="$(go list -m -f '{{.Dir}}' github.com/larsartmann/templ-components)"
-cp "$tc_dir/templates/templ-components-classes.txt" internal/web/styles/templ-components-classes.txt
+install -m 644 "$tc_dir/templates/templ-components-classes.txt" internal/web/styles/templ-components-classes.txt
 
 templ generate
 

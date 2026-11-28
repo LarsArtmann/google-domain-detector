@@ -43,11 +43,23 @@
         vendorHash = "sha256-ui4Gl1i0D+zujLT7ESDcWeJJSSnGP/mhDpP3/Ho1caU=";
         enableTempl = true;
         # Committed *_templ.go (default policy) + regenerate-and-diff gate.
-        # Generated with the go.mod-pinned CLI (a-h/templ v0.3.1118), which
-        # matches nixpkgs' templ — the freshness oracle reproduces it byte
-        # for byte. Bump go.mod's templ pin and re-run `templ generate`
-        # together, or this check fails until regeneration is committed.
+        # Generated with the go.mod-pinned CLI (a-h/templ v0.3.1118), pinned
+        # HERE too: the flake's locked nixpkgs carries templ v0.3.1020, whose
+        # generator output differs from the committed files — the pin makes
+        # the freshness oracle byte-reproducible. Bump go.mod's templ pin,
+        # this override, and re-run `scripts/web-assets.sh` TOGETHER, or the
+        # check fails until regeneration is committed.
         enableTemplFreshnessCheck = true;
+        templCliPackage = pkgs: pkgs.templ.overrideAttrs (_: {
+          version = "0.3.1118";
+          src = pkgs.fetchFromGitHub {
+            owner = "a-h";
+            repo = "templ";
+            rev = "ef1c37563fe7795843f17f79cb1cf82820edfa1b";
+            hash = "sha256-4ARBfwLD37FSCC3pgYWomsXRThl8NkHLte8awD0/Ddo=";
+          };
+          vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+        });
       };
     };
 }
