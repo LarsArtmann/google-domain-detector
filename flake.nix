@@ -30,14 +30,34 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.go-nix-helpers.flakeModules.go-standard ];
 
-      perSystem = _: {
-        # Generated files are the RAW templ-generator output: the
-        # templ-freshness check diffs generate output against what is
-        # committed, so the Go formatters must never touch *_templ.go.
-        # views.templ itself stays in templ fmt's hands.
-        treefmt.programs.gofumpt.excludes = [ "**/*_templ.go" ];
-        treefmt.programs.goimports.excludes = [ "**/*_templ.go" ];
-      };
+      perSystem =
+        { config, pkgs, ... }:
+        {
+          # Generated files are the RAW templ-generator output: the
+          # templ-freshness check diffs generate output against what is
+          # committed, so the Go formatters must never touch *_templ.go.
+          # views.templ itself stays in templ fmt's hands.
+          treefmt.programs.gofumpt.excludes = [ "**/*_templ.go" ];
+          treefmt.programs.goimports.excludes = [ "**/*_templ.go" ];
+
+          # `nix run .#ui` serves the web UI to the LAN: `serve` binds all
+          # interfaces on :8080 by default (the host trusts its LAN NIC
+          # wholesale, so no firewall rule is needed). Args after `--`
+          # reach `serve` unchanged, e.g.
+          #   nix run .#ui -- --auth lars:s3cret --census-store scans.db
+          apps.ui = {
+            type = "app";
+            program = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "google-domain-detector-ui";
+                text = ''
+                  exec ${lib.getExe config.packages.default} serve "$@"
+                '';
+              }
+            );
+            meta.description = "Serve the web UI on all interfaces, port 8080 (LAN-reachable; args after -- reach serve)";
+          };
+        };
 
       go-standard = {
         pname = "google-domain-detector";
