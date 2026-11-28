@@ -224,8 +224,14 @@ func (ui *UI) runScan(r *http.Request, form scanForm) *scanResult {
 		)}
 	}
 
+	var truncated string
 	if len(domains) > maxDomainsPerScan {
+		dropped := len(domains) - maxDomainsPerScan
 		domains = domains[:maxDomainsPerScan]
+		truncated = fmt.Sprintf(
+			"%d domain(s) beyond the %d-domain browser limit were not scanned; use the CLI for bulk runs",
+			dropped, maxDomainsPerScan,
+		)
 	}
 
 	result := &scanResult{Invalid: trimEcho(invalid), RangesUsed: form.Ranges, DKIMUsed: form.DKIM}
@@ -274,6 +280,8 @@ func (ui *UI) runScan(r *http.Request, form scanForm) *scanResult {
 			"%d duplicate line(s) were scanned once", duplicates,
 		))
 	}
+
+	result.Warning = joinWarning(result.Warning, truncated)
 
 	return result
 }
