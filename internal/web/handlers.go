@@ -9,8 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a-h/templ"
-
 	"github.com/larsartmann/google-domain-detector/internal/classify"
 	"github.com/larsartmann/google-domain-detector/internal/domain"
 	"github.com/larsartmann/google-domain-detector/internal/ranges"
@@ -328,7 +326,7 @@ func (ui *UI) startRecording(
 		}
 	}
 
-	sink := scanstore.NewSink(recorder, runID, sinkDepth) //nolint:contextcheck // OnResult(result) carries no ctx by design; the sink buffers into the recorder
+	sink := scanstore.NewSink(recorder, runID, sinkDepth) //nolint:contextcheck // OnResult takes no ctx
 	opts.OnResult = sink.OnResult
 
 	return func(started time.Time, counts classify.Counts) (string, error) { //nolint:contextcheck // the closer builds its own shutdown ctx from the request's
@@ -495,7 +493,7 @@ func (ui *UI) renderRunDetail(w http.ResponseWriter, r *http.Request, scope runS
 // render writes a page, or just the results panel for an HTMX request
 // (fragments swap into #results; a plain form post gets the whole page).
 func (ui *UI) render(w http.ResponseWriter, r *http.Request, status int, view page) {
-	var component templ.Component = pageView(view) //nolint:contextcheck // templ components are ctx-free until Render(r.Context(), w)
+	component := pageView(view) //nolint:contextcheck // templ components are ctx-free until Render
 
 	if isHTMX(r) {
 		component = resultsPanel(view) //nolint:contextcheck // same: ctx arrives at Render, not at construction

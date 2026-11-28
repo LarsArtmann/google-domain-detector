@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -37,8 +38,11 @@ func TestBasicAuthWrap(t *testing.T) {
 	guard := &basicAuthGuard{user: "lars", pass: "s3cret"}
 	handler := guard.wrap(basicSentinel)
 
+	ctx := context.Background()
+
 	rec := httptest.NewRecorder()
-	handler(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	handler(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil))
+
 	if rec.Code != http.StatusUnauthorized {
 		t.Errorf("no credentials = %d, want 401", rec.Code)
 	}
@@ -47,20 +51,22 @@ func TestBasicAuthWrap(t *testing.T) {
 		t.Error("401 must carry WWW-Authenticate")
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil)
 	req.SetBasicAuth("lars", "wrong")
 
 	rec = httptest.NewRecorder()
 	handler(rec, req)
+
 	if rec.Code != http.StatusUnauthorized {
 		t.Errorf("wrong password = %d, want 401", rec.Code)
 	}
 
-	req = httptest.NewRequest(http.MethodGet, "/", nil)
+	req = httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil)
 	req.SetBasicAuth("lars", "s3cret")
 
 	rec = httptest.NewRecorder()
 	handler(rec, req)
+
 	if rec.Code != http.StatusOK || rec.Body.String() != "ok" {
 		t.Errorf("valid credentials = %d %q, want 200 ok", rec.Code, rec.Body.String())
 	}
