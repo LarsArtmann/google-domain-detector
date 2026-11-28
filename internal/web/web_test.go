@@ -79,7 +79,7 @@ func mux(ui *UI) *http.ServeMux {
 }
 
 func get(m *http.ServeMux, target string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodGet, target, nil)
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, target, nil)
 
 	rec := httptest.NewRecorder()
 	m.ServeHTTP(rec, req)
@@ -87,9 +87,12 @@ func get(m *http.ServeMux, target string) *httptest.ResponseRecorder {
 	return rec
 }
 
-func postForm(m *http.ServeMux, target, body string, htmx bool) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodPost, target, strings.NewReader(body))
+func postForm(m *http.ServeMux, body string, htmx bool) *httptest.ResponseRecorder {
+	req := httptest.NewRequestWithContext(
+		context.Background(), http.MethodPost, "/scan", strings.NewReader(body),
+	)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
 	if htmx {
 		req.Header.Set("Hx-Request", "true")
 	}
@@ -153,7 +156,7 @@ func TestScanPostRendersVerdictsFullPage(t *testing.T) {
 		"timeout": {"2"},
 	})
 
-	rec := postForm(m, "/scan", body, false)
+	rec := postForm(m, body, false)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
 	}
@@ -182,7 +185,7 @@ func TestScanPostHTMXReturnsFragmentOnly(t *testing.T) {
 		"timeout": {"2"},
 	})
 
-	rec := postForm(m, "/scan", body, true)
+	rec := postForm(m, body, true)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -202,7 +205,7 @@ func TestScanRefusesConcurrentRun(t *testing.T) {
 	ui := newTestUI(googleMX(), "", "")
 	ui.scanning.Store(true)
 
-	rec := postForm(mux(ui), "/scan", encodeForm(url.Values{"domains": {"example.com"}}), true)
+	rec := postForm(mux(ui), encodeForm(url.Values{"domains": {"example.com"}}), true)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (refusal swaps as a banner)", rec.Code)
 	}
@@ -217,7 +220,7 @@ func TestScanEmptyAndInvalidInput(t *testing.T) {
 
 	m := mux(newTestUI(googleMX(), "", ""))
 
-	rec := postForm(m, "/scan", encodeForm(url.Values{"domains": {"!!"}}), true)
+	rec := postForm(m, encodeForm(url.Values{"domains": {"!!"}}), true)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -237,7 +240,7 @@ func TestScanTruncatesWithWarning(t *testing.T) {
 	}
 
 	m := mux(newTestUI(googleMX(), "", ""))
-	rec := postForm(m, "/scan", encodeForm(url.Values{
+	rec := postForm(m, encodeForm(url.Values{
 		"domains": {list.String()},
 		"workers": {"32"},
 		"timeout": {"2"},
@@ -258,7 +261,7 @@ func TestScanJournalsToWebStore(t *testing.T) {
 	store := filepath.Join(t.TempDir(), "web.db")
 	m := mux(newTestUI(googleMX(), store, ""))
 
-	rec := postForm(m, "/scan", encodeForm(url.Values{
+	rec := postForm(m, encodeForm(url.Values{
 		"domains": {"example.com"},
 		"workers": {"4"},
 		"timeout": {"2"},
@@ -269,6 +272,7 @@ func TestScanJournalsToWebStore(t *testing.T) {
 	}
 
 	ctx := context.Background()
+
 	sys, err := scanstore.Open(ctx, store)
 	if err != nil {
 		t.Fatalf("open store: %v", err)
@@ -336,7 +340,7 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 		t.Fatalf("census ledger must list the census run (status %d, run %s)", rec.Code, censusID)
 	}
 
-	rec = postForm(m, "/scan", encodeForm(url.Values{
+	rec = postForm(m, encodeForm(url.Values{
 		"domains": {"example.com"},
 		"workers": {"4"},
 		"timeout": {"2"},
@@ -405,7 +409,7 @@ func TestRunDetailReplaysFromJournal(t *testing.T) {
 	store := filepath.Join(t.TempDir(), "web.db")
 
 	m := mux(newTestUI(googleMX(), store, ""))
-	rec := postForm(m, "/scan", encodeForm(url.Values{
+	rec := postForm(m, encodeForm(url.Values{
 		"domains": {"example.com"},
 		"workers": {"4"},
 		"timeout": {"2"},
@@ -497,7 +501,7 @@ func TestFormValidationBounds(t *testing.T) {
 	ui := newTestUI(googleMX(), "", "")
 
 	for _, bad := range []string{"0", "65", "abc", ""} {
-		req := httptest.NewRequest(http.MethodPost, "/scan", strings.NewReader(
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/scan", strings.NewReader(
 			encodeForm(url.Values{"domains": {"example.com"}, "workers": {bad}}),
 		))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -507,7 +511,7 @@ func TestFormValidationBounds(t *testing.T) {
 		}
 	}
 
-	req := httptest.NewRequest(http.MethodPost, "/scan", strings.NewReader(
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/scan", strings.NewReader(
 		encodeForm(url.Values{"domains": {"example.com"}, "timeout": {"61"}}),
 	))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")

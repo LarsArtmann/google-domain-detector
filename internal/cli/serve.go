@@ -22,11 +22,10 @@ import (
 // resume semantics, and supersession audits assume census runs only, so no
 // browser click may ever land there.
 
-// defaultWebStore is where UI scans journal unless told otherwise: a file of
-// its own, never scans.db.
-const defaultWebStore = "web-scans.db"
-
 // ServeFlags is the serve command's own flag set.
+//
+// --event-store defaults to web-scans.db: the UI journals to a file of its
+// own, never the census scans.db.
 //
 //nolint:golines // fleet golines pads/reorders tags against the project tagalign policy; tags cannot wrap (see .golangci.yml)
 type ServeFlags struct {
@@ -75,7 +74,7 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		Version:      version,
 	})
 	if svcErr != nil {
-		return svcErr
+		return fmt.Errorf("create the web UI service: %w", svcErr)
 	}
 
 	ui := web.New(web.Config{
@@ -104,7 +103,11 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 	_, _ = fmt.Fprintf(stderr, "serving the web UI on http://%s (UI scans journal to %s; census store: %s)\n",
 		f.Addr, f.EventStore, displayStore(f.CensusStore))
 
-	return svc.Run(ctx)
+	if runErr := svc.Run(ctx); runErr != nil {
+		return fmt.Errorf("serve the web UI: %w", runErr)
+	}
+
+	return nil
 }
 
 // displayStore names a store path for the startup line.
@@ -124,6 +127,12 @@ type basicAuthGuard struct {
 	user, pass string
 }
 
+// errBadAuthSpec is the --auth syntax failure: a usage error, shown once at
+// startup instead of a per-request surprise.
+var errBadAuthSpec = errors.New(
+	`--auth must be USER:PASSWORD with both parts non-empty (e.g. --auth lars:s3cret)`,
+)
+
 // parseBasicAuth validates the USER:PASSWORD spec; empty returns nil (no
 // auth, localhost-trusted mode).
 func parseBasicAuth(spec string) (*basicAuthGuard, error) {
@@ -133,7 +142,7 @@ func parseBasicAuth(spec string) (*basicAuthGuard, error) {
 
 	user, pass, found := strings.Cut(spec, ":")
 	if !found || user == "" || pass == "" {
-		return nil, errors.New(`--auth must be USER:PASSWORD with both parts non-empty (e.g. --auth lars:s3cret)`)
+		return nil, errBadAuthSpec
 	}
 
 	return &basicAuthGuard{user: user, pass: pass}, nil

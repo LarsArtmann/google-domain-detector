@@ -26,6 +26,14 @@ const sinkDepth = 64
 // repeats back; the rest still count.
 const maxInvalidEcho = 10
 
+// The form-validation failures are static so callers can tell a bad control
+// apart from a scan failure.
+var (
+	errWorkerBounds  = errors.New("parallel lookups must be a number between 1 and 64")
+	errTimeoutBounds = errors.New("per-domain timeout must be a number of seconds between 1 and 60")
+	errNoDomains     = errors.New("paste at least one domain to scan")
+)
+
 // scanForm is the submitted/echoed form state.
 type scanForm struct {
 	Domains        string
@@ -225,6 +233,7 @@ func (ui *UI) runScan(r *http.Request, form scanForm) *scanResult {
 	}
 
 	var truncated string
+
 	if len(domains) > maxDomainsPerScan {
 		dropped := len(domains) - maxDomainsPerScan
 		domains = domains[:maxDomainsPerScan]
@@ -240,6 +249,7 @@ func (ui *UI) runScan(r *http.Request, form scanForm) *scanResult {
 	defer cancel()
 
 	var gcp *ranges.Set
+
 	if form.Ranges {
 		set, rangesErr := ui.loadRanges(ctx)
 		if rangesErr != nil {
@@ -318,10 +328,10 @@ func (ui *UI) startRecording(
 		}
 	}
 
-	sink := scanstore.NewSink(recorder, runID, sinkDepth)
+	sink := scanstore.NewSink(recorder, runID, sinkDepth) //nolint:contextcheck // OnResult(result) carries no ctx by design; the sink buffers into the recorder
 	opts.OnResult = sink.OnResult
 
-	return func(started time.Time, counts classify.Counts) (string, error) {
+	return func(started time.Time, counts classify.Counts) (string, error) { //nolint:contextcheck // the closer builds its own shutdown ctx from the request's
 		closeCtx := context.WithoutCancel(r.Context())
 
 		sinkErr := sink.Close(closeCtx, time.Since(started), counts)
@@ -485,10 +495,10 @@ func (ui *UI) renderRunDetail(w http.ResponseWriter, r *http.Request, scope runS
 // render writes a page, or just the results panel for an HTMX request
 // (fragments swap into #results; a plain form post gets the whole page).
 func (ui *UI) render(w http.ResponseWriter, r *http.Request, status int, view page) {
-	var component templ.Component = pageView(view)
+	var component templ.Component = pageView(view) //nolint:contextcheck // templ components are ctx-free until Render(r.Context(), w)
 
 	if isHTMX(r) {
-		component = resultsPanel(view)
+		component = resultsPanel(view) //nolint:contextcheck // same: ctx arrives at Render, not at construction
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -515,7 +525,7 @@ func (ui *UI) scanFormFromRequest(r *http.Request) (scanForm, error) {
 
 	workers, err := strconv.Atoi(defaultString(r.PostForm.Get("workers"), strconv.Itoa(ui.cfg.Workers)))
 	if err != nil || workers < 1 || workers > 64 {
-		return form, errors.New("parallel lookups must be a number between 1 and 64")
+		return form, errWorkerBounds
 	}
 
 	timeout, err := strconv.Atoi(defaultString(
@@ -523,14 +533,14 @@ func (ui *UI) scanFormFromRequest(r *http.Request) (scanForm, error) {
 		strconv.Itoa(int(ui.cfg.Timeout.Seconds())),
 	))
 	if err != nil || timeout < 1 || timeout > 60 {
-		return form, errors.New("per-domain timeout must be a number of seconds between 1 and 60")
+		return form, errTimeoutBounds
 	}
 
 	form.Workers = workers
 	form.TimeoutSeconds = timeout
 
 	if form.Domains == "" {
-		return form, errors.New("paste at least one domain to scan")
+		return form, errNoDomains
 	}
 
 	return form, nil
@@ -558,10 +568,16 @@ func (ui *UI) defaultForm() scanForm {
 
 // parseDomainList turns pasted text into normalized domains, reporting the
 // rejected lines and how many duplicates were collapsed.
-func parseDomainList(text string) (domains []domain.Domain, invalid []string, duplicates int) {
+func parseDomainList(text string) ([]domain.Domain, []string, int) {
 	seen := make(map[string]struct{})
 
-	for _, line := range strings.Split(text, "\n") {
+	var (
+		domains    []domain.Domain
+		invalid    []string
+		duplicates int
+	)
+
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
