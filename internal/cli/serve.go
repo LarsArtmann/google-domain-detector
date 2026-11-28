@@ -28,8 +28,6 @@ const defaultWebStore = "web-scans.db"
 
 // ServeFlags is the serve command's own flag set.
 //
-//
-//
 //nolint:golines // fleet golines pads/reorders tags against the project tagalign policy; tags cannot wrap (see .golangci.yml)
 type ServeFlags struct {
 	Addr        string        `default:":8080" flag:"addr" help:"Listen address (all interfaces by default, so the LAN can reach it; use 127.0.0.1:8080 for localhost only)"`
