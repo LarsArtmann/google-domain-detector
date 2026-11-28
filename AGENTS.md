@@ -10,6 +10,8 @@ Detect Google Workspace / GCP usage for a domain list from public DNS alone.
   renderers; DNS: stdlib `net.Resolver` behind `resolve.Resolver`
 - Event sourcing: **go-cqrs-lite** `system/v4` + `metaengine/v4`
   (`internal/scanstore`) — sqlite journal + Map-query projections
+- Web UI: **templ-components** (templ + HTMX + Tailwind v4) on **go-appkit**
+  core (`internal/web`) — UI store split from the census journal (law below)
 - Ranges: gstatic cloud.json, 24 h disk cache, `net/netip` matching
 
 ## Commands
@@ -20,12 +22,18 @@ go test ./...     # tests (offline: fake resolvers, httptest feeds)
 buildflow         # quality gate (lint/format/test/repair) — covered repo
 nix build         # hermetic build (vendorHash in flake.nix; nix-hash-fix repairs)
 go run ./cmd/google-domain-detector scan --no-ranges example.com
+go run ./cmd/google-domain-detector serve --census-store scans.db   # web UI on :8080
 ```
 
 Event-sourced scans: `scan --event-store FILE.db` journals every run;
 `replay --event-store FILE.db [--run ID]` rebuilds the report from the
 journal alone, no DNS. Manual go commands need the cache-env guard:
 `export GOCACHE=$HOME/.cache/go-build-demo GOMODCACHE=$HOME/go/pkg/mod`.
+Web assets are COMMITTED and freshness-gated (`checks.templ-freshness`):
+regenerate via `nix develop -c scripts/web-assets.sh` after editing
+`views.templ` or bumping `templ-components`/`a-h/templ` — the script
+guards the templ CLI version (skewed generators silently change output;
+nixpkgs templ must equal the go.mod pin).
 
 ## Architecture map
 
@@ -39,7 +47,8 @@ journal alone, no DNS. Manual go commands need the cache-env guard:
 | `internal/scan`      | worker pool, per-domain timeout, NXDOMAIN short-circuit, DKIM probe only when MX+SPF silent; `Options.OnResult` streams finished results to sinks (event store)                                                            |
 | `internal/render`    | go-output table formats + compact full-evidence JSON DTO                                                                                                                                                                   |
 | `internal/scanstore` | event-sourced persistence via go-cqrs-lite `system.New` composition root: commands/events/deciders, metaengine projections, journal replay, verdict-flip delta (FlipDiff — errored lookups are unknowns, never departures) |
-| `internal/cli`       | cmdguard wiring; `runScan` takes injected deps (test seam); `domains.go` = streaming chunked input feeder; `show.go` = read-model queries                                                                                  |
+| `internal/cli`       | cmdguard wiring; `runScan` takes injected deps (test seam); `domains.go` = streaming chunked input feeder; `show.go` = read-model queries; `serve.go` = web UI on appkit (LAN default, optional basic auth)                    |
+| `internal/web`       | browser UI: scan form + verdict tables + run ledgers. UI scans journal ONLY into `Config.WebStore`; `Config.CensusStore` is READ-ONLY (ledger + replay). Handlers build view models, `views.templ` renders; verdicts derived per render |
 
 Rule changes go in `classify` (pure, table-tested). Probe orchestration
 changes go in `scan`. Never put record-interpretation logic in `scan`.
@@ -59,6 +68,12 @@ dep set changes or a new first-party lib is considered.
 
 - Workspace verdict: MX (strong) → certain; SPF/DKIM (weak) → likely. Free
   Gmail "send as" produces SPF/DKIM without Workspace — never upgrade them.
+- **UI/census store split (2026-11-28, owner decision):** UI scans journal
+  into their OWN store (serve `--event-store`, default `web-scans.db`); the
+  census journal is browsable READ-ONLY via serve `--census-store` but the
+  UI NEVER writes it — census `runs`, `--resume latest`, and the
+  supersession audit assume census runs only. Never "simplify" the two
+  configs into one.
 - GCP IP matching uses **cloud.json only**, never goog.json: google.com
   itself must NOT flag as GCP by address.
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
