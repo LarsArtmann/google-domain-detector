@@ -59,11 +59,9 @@ events — evolve, never rewrite).
 ## Library audit (2026-11-09, point-in-time — re-verify vs go.mod)
 
 All 22 LarsArtmann libs audited in `docs/review/libs/` (per-lib .md +
-`index.html` dashboard; `scripts/audit-freshness.sh` + the CI
-lib-freshness job flag drift). Durable verdicts: cmdguard 56/100 and
-go-output 31/100 (most gaps since closed — format enum widened, colors,
-SetFooter, atomic-write adopted; re-audit before acting). Refresh when the
-dep set changes or a new first-party lib is considered.
+`index.html` dashboard; `scripts/audit-freshness.sh` + CI lib-freshness flag drift).
+Verdicts then: cmdguard 56/100, go-output 31/100 — most gaps since closed; re-audit
+before acting. Refresh when the dep set changes or a new first-party lib lands.
 
 ## Invariants (deliberate, do not "fix")
 
@@ -71,10 +69,9 @@ dep set changes or a new first-party lib is considered.
   Gmail "send as" produces SPF/DKIM without Workspace — never upgrade them.
 - **UI/census store split (2026-11-28, owner decision):** UI scans journal
   into their OWN store (serve `--event-store`, default `web-scans.db`); the
-  census journal is browsable READ-ONLY via serve `--census-store` but the
-  UI NEVER writes it — census `runs`, `--resume latest`, and the
-  supersession audit assume census runs only. Never "simplify" the two
-  configs into one.
+  census journal is browsable READ-ONLY via `--census-store` but the UI NEVER
+  writes it — census `runs`, `--resume latest`, and the supersession audit
+  assume census runs only. Never "simplify" the two configs into one.
 - GCP IP matching uses **cloud.json only**, never goog.json: google.com
   itself must NOT flag as GCP by address.
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
@@ -108,32 +105,32 @@ dep set changes or a new first-party lib is considered.
   the resolv.conf address even when Dial sent the query to `--resolver`
   (`internal/resolve` discards Go's address) — never diagnose "the scan
   used the system resolver" from the error string.
-- **metaengine dispatches ONE fold per (query, event type) — last
-  registered wins** (`foldByEvent`, metaengine v4.23.0). `views.go`
-  registers insert- AND update-shaped folds for `scan.domain_observed`;
-  only the update fold runs (upsert — pinned, `Observations == 1`). The
-  insert fold declares the Map keyType `QueryKeyType()` reads; never
-  "simplify" it away without the read-model round-trip tests (memory+sqlite).
-- **G4 journal capacity + sink/cancel semantics moved to census.md**
-  (§"G4 journal capacity": 100k-event numbers, sink 3× retry + dropped
-  count, Ctrl-C drain contract, negative-cache persistence lesson).
-- **Host-level outbound UDP:53 outages happen** (2026-11-12: TCP:53 kept
-  working; ~3 450 garbage observations). Waves pre-flight real upstreams
-  (exit 5; a cache-answering forwarder proves nothing); TCP-forwarder
-  waves set `GDD_PREFLIGHT_TRANSPORT=tcp`. Host also runs a resolver on
-  `[::1]:53`.
+- **metaengine dispatches ONE fold per (query, event type) — last registered
+  wins** (`foldByEvent`, metaengine v4.23.0). `views.go` registers insert-
+  AND update-shaped folds for `scan.domain_observed`; only the update fold
+  runs (upsert, pinned `Observations == 1`), and the insert fold declares the
+  Map keyType `QueryKeyType()` reads — keep it or read-model tests (memory+sqlite) break.
+- **Census ops live in `docs/census.md`** — pre-flight (exit 5; TCP waves set
+  `GDD_PREFLIGHT_TRANSPORT=tcp`), single-flight (`pgrep -f 'gdd[^ ]* scan'`,
+  tolerates dated binaries), the detached `census-wave.sh` runner + watchdog,
+  G4 capacity, sink retry/drain, gates, cleanup, `.backup` snapshots, resume
+  hazard, the de ≥100k-row plausibility guard (`GDD_MIN_ROWS`). Host also runs
+  a resolver on `[::1]:53`; UDP:53 outages happen while TCP:53 lives. Binary
+  provenance = embedded VCS stamp (`go version -m`), never `version` ("dev") —
+  record stamp + sha256 in PROVENANCE.md. The crtsh-daily wrong-root bug left
+  `~/projects/reports/census/zone-data` (a REAL sibling project — never delete
+  it); lesson: test the LITERAL embedded path string, not a canonicalized one.
 - cmdguard's flag-binding layer returns `fmt.Errorf`-wrapped SENTINELS,
   not `*v5.EnumError`/`*ExitError` structs — `errors.As` for the structs
   finds nothing. `internal/cli.Run` maps that sentinel family to usageError
   (exit 2) via `isFlagValueError`; new flag-level usage classes join it.
 - **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
   import block** — the generator's header already provides it; a duplicate
-  import breaks the build (`templ redeclared in this block`). The
-  templ-components .templ sources are the reference pattern. Related: the
-  PATH `templ` CLI can be NEWER than the go.mod pin (1123 vs 1118 happened)
-  — regenerate only via the version-guarded `scripts/web-assets.sh`;
-  `go run github.com/a-h/templ/cmd/templ` needs CLI-only deps
-  (github.com/cli/browser etc.) that must NOT enter go.mod.
+  import breaks the build (`templ redeclared in this block`); templ-components
+  .templ sources are the reference pattern. The PATH `templ` CLI can be NEWER
+  than the go.mod pin (1123 vs 1118 happened) — regenerate only via the
+  version-guarded `scripts/web-assets.sh`; `go run .../cmd/templ` needs CLI-only
+  deps (github.com/cli/browser etc.) that must NOT enter go.mod.
 - Library sharp edges: `net.ParseIP` returns 16-byte v4-in-6 form
   (`ranges.Set.Contains` unmaps, or v4 lookups silently check the v6
   list); cmdguard battery commands (`version`, `doctor`, `describe`) print
@@ -142,36 +139,17 @@ dep set changes or a new first-party lib is considered.
   load-bearing); `encoding/json/v2`'s jsontext ERRORS on invalid UTF-8
   strings where v1 coerced (see the hostile-TXT gotcha).
 - **jq on this host is a SHIM**: breaks on relative paths, no auto-iterate
-  (explicit `.[]`); `select(.error_kind)` silently drops null rows — count
-  with `// "none"` defaults or `wc -l`.
-- **Census single-flight law:** ONE `gdd scan` at a time — concurrent
-  scans share the forwarder and poison each other's unknown-rate
-  measurements (proven: pilot+soak collision). Check
-  `pgrep -f 'gdd[^ ]* scan'` first (tolerates dated binaries); waves run
-  via `scripts/census-wave.sh` (detached; gate + cleanup + snapshot built
-  in; watchdog `scripts/census-watchdog.sh` alongside; poller warns above
-  the D3 bar via `GDD_WARN_PCT`).
-- **Census binary provenance = the embedded VCS stamp** (`go version -m`),
-  not `version` ("dev"); builds aren't byte-reproducible across dirs —
-  record stamp + sha256 (`reports/census/unbound/PROVENANCE.md`).
-- **crtsh-daily.sh wrong-root bug (fixed 2026-11-13):** the default data dir
-  resolved OUTSIDE the repo into `/home/lars/projects/reports/census/zone-data`
-  (a REAL sibling project — never delete that tree). Fixed + plausibility guard
-  (de ≥100k rows, `GDD_MIN_ROWS`); real verification = next 04:37 timer in-repo.
-  Lesson: test the LITERAL embedded path string, not a canonicalized equivalent.
-- **Snapshot the journal with `sqlite3 <db> ".backup '<dest>'"`** (census-snapshot.sh)
-  — WAL-consistent mid-run; plain copies miss/stale-read the -wal.
+  (explicit `.[]`); `select(...)` drops null rows — count via `// "none"` or `wc -l`.
 - `DomainObservedPayload` carries evidence only, never verdicts — verdicts
   are derived by `classify.Result` methods (split-brain rule for every
   event payload).
-- **A hostile DNS record can poison journal decodability (2026-11-13,
-  wave B):** invalid-UTF-8 TXT bytes made one event undecodable (breaking
-  every journal fold) and its stdout render line refused — wedging the
-  wave 4.5 h. Defense: encode-side UTF-8 coercion at the scan boundary
-  (`classify.SanitizeEvidence`/`scan.sanitizeResult`, evidence copied not
-  mutated) and before `event.New`; decode-side CBOR repair
-  (`scanstore/cborsanitize.go`, fixture-pinned; journal append-only).
-  Route NEW payload-carrying event types through the repair wrapper.
+- **A hostile DNS record can poison journal decodability (2026-11-13, wave B):**
+  invalid-UTF-8 TXT bytes made one event undecodable (breaking every journal
+  fold) and its stdout render line refused — wedging the wave 4.5 h. Defense:
+  encode-side UTF-8 coercion at the scan boundary (`classify.SanitizeEvidence`
+  /`scan.sanitizeResult`, evidence copied not mutated) and before `event.New`;
+  decode-side CBOR repair (`scanstore/cborsanitize.go`, fixture-pinned; journal
+  append-only). Route NEW payload-carrying types through the wrapper.
 - Observation streams are per-domain (stream ID = domain name); run streams
   hold started/completed only. Replay keeps the LAST observation per domain
   per run and boots WITHOUT the projection host. Scan output preserves INPUT
@@ -180,13 +158,12 @@ dep set changes or a new first-party lib is considered.
 - cqrs-lint: findings dispositioned inline with rationale at their site;
   F005/F007 anchor to the alphabetically FIRST scanstore file.
 - **Read models lag the journal — folds live in projection workers, not
-  dispatch** (2026-11-14, proven): a journal tail recorded without a
-  running host is invisible to read-model queries until the next `Open`'s
-  staggered workers drain (`Open` + immediate `ListRuns` deterministically
-  saw ZERO runs). Every read-model command (runs, show, enrich) MUST call
-  `scanstore.WaitProjectionsSettled` after `Open`, before its first
-  query; recording paths must NOT. `--resume` is immune (journal walk
-  via Boot).
+  dispatch** (2026-11-14, proven): a journal tail recorded without a running
+  host is invisible to read-model queries until the next `Open`'s staggered
+  workers drain (`Open` + immediate `ListRuns` deterministically saw ZERO
+  runs). Every read-model command (runs, show, enrich) MUST call
+  `scanstore.WaitProjectionsSettled` after `Open`, before its first query;
+  recording paths must NOT. `--resume` is immune (journal walk via Boot).
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`
