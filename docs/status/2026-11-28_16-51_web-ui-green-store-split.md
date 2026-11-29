@@ -28,7 +28,7 @@ behavior beyond the 1000-domain cap test. **Pinned: HEAD `2fe0259`
 Direct answers to the three review questions first:
 
 - **What did I forget?** Nothing that breaks the shipped surface, but I
-  shipped no mechanism behind the read-only census *promise* (it is
+  shipped no mechanism behind the read-only census _promise_ (it is
   convention + tests, not a structural guard — see b1), no CSS-freshness
   gate (templ files are gated; the compiled stylesheet is not — b4), and I
   never asked before making `:8080` on all interfaces the DEFAULT (you said
@@ -249,6 +249,7 @@ stumbles happened and were self-caught:
 ## f) NEXT — 50 things to get done (grouped; a brainstorm, not a commitment)
 
 **Harden the invariant (1–5)**
+
 1. `scanstore.OpenReadOnly` / capabilities wrapper for CensusStore paths.
 2. `web-assets.sh --check` mode + flake/CI freshness gate for `app.css`.
 3. Request body-size cap + simple rate limit on `POST /scan`.
@@ -258,11 +259,11 @@ stumbles happened and were self-caught:
 **Verify like a user (6–10)**
 6. Second-device LAN smoke with `--auth` (phone or another host).
 7. One scripted-browser test: HTMX fragment swap, spinner, theme toggle,
-   `<details>` evidence expansion.
+`<details>` evidence expansion.
 8. Dark-mode + keyboard/a11y pass (skip link exists; check focus order).
 9. 1000-domain scan end-to-end against a real resolver (timing + UX).
 10. Push + watch CI green on the exact commit before any release claim
-    (release law).
+(release law).
 
 **Ship the product story (11–16)**
 11. Deltas view: pick two runs → `--since` flip table in the browser.
@@ -283,13 +284,13 @@ stumbles happened and were self-caught:
 **Docs & process (23–27)**
 23. `docs-health` HARVEST: route (f) items into TODO_LIST/ROADMAP.
 24. Update `docs/status/2026-11-28_13-50_web-ui-build-status.md` — append
-    a "SUPERSEDED BY 16-51" note (ANNOTATE, not rewrite).
+a "SUPERSEDED BY 16-51" note (ANNOTATE, not rewrite).
 25. Record the registry-vs-locked-nixpkgs templ lesson in
-    go-nix-helpers docs or lessons.md (cross-project).
+go-nix-helpers docs or lessons.md (cross-project).
 26. Feed the `templCliPackage` pin recipe back to go-nix-helpers README
-    as a worked example (hash-compute rounds).
+as a worked example (hash-compute rounds).
 27. STACK.md: revisit go-appkit row if preset legs (otel/realtime) ever
-    become needed; note core-only consequence (no `/endpoints` registry).
+become needed; note core-only consequence (no `/endpoints` registry).
 
 **UI polish (28–33)**
 28. Scan history panel on the home page (last N web runs, links).
@@ -301,23 +302,23 @@ stumbles happened and were self-caught:
 
 **Detection/UX honesty (34–38)**
 34. Surface ruleset mismatch warnings in the UI when replaying runs from
-    different rulesets (the CLI warns; the UI is silent).
+different rulesets (the CLI warns; the UI is silent).
 35. Show unknown-rate prominently for census runs (gate context).
 36. Link the legend explanations to DOMAIN_LANGUAGE.md anchors.
 37. Label UI runs distinctly in `runs --event-store web-scans.db` (wave
-    column is empty — add "ui" provenance? design decision).
+column is empty — add "ui" provenance? design decision).
 38. DKIM/ranges disabled-state honesty when the feed fails (warning
-    exists; make the stat cards reflect it).
+exists; make the stat cards reflect it).
 
 **Library feedback & upstream (39–42)**
 39. File templ-components issue/PR: `tc css sync` missing from released
-    v1.27.2 (repo main has it) — with verify-before-filing.
+v1.27.2 (repo main has it) — with verify-before-filing.
 40. Report the v0.3.1123 tag anomaly (listed by `go list -m -versions`,
-    rejected by `go get` as unknown revision) upstream if reproducible.
+rejected by `go get` as unknown revision) upstream if reproducible.
 41. go-nix-helpers: consider a `templ-freshness`+treefmt `*_templ.go`
-    exclude bundle so consumers don't hand-wire it (I did it manually).
+exclude bundle so consumers don't hand-wire it (I did it manually).
 42. go-appkit: doc note that core has no route registry/`/endpoints`
-    (preset feature) — I assumed otherwise initially.
+(preset feature) — I assumed otherwise initially.
 
 **Stretch / parked (43–50)**
 43. SSE live progress for long scans (scan.Budget-aware).
@@ -347,7 +348,7 @@ stumbles happened and were self-caught:
 
 ---
 
-*Report ritual: written 2026-11-28 16:51 CET, pinned to `2fe0259`. The
+_Report ritual: written 2026-11-28 16:51 CET, pinned to `2fe0259`. The
 auto-commit daemon sweeps this file; no manual commit per the harness
 contract. (f) is HARVEST input for TODO_LIST — items 1–5 and 23 map to the
-existing Web UI subsection.*
+existing Web UI subsection._

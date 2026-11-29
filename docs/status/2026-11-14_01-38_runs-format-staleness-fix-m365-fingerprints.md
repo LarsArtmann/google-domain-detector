@@ -60,15 +60,16 @@ wave names → the file-size split); lane coordination documented in §e.
 ## b) PARTIALLY DONE
 
 1. ~~**Wave B attempt 2** — 115,791 scanned at 01:23 (~3.7/s sustained,~~ **Superseded — docs/status/2026-11-21_20-28_wave-b-complete-post-b-bundle-closing.md (wave B completed 2026-11-15 20:05).**
-   ~~~38% of the ~304k tail), 0 watchdog alarms all night, runner alive~~
+   ```38% of the ~304k tail), 0 watchdog alarms all night, runner alive~~
    ~~8h42m. ETA ~15:00-16:00 today. The poller's 30-min lines lag under~~
    ~~load (jsonl growth is the live signal); the 01:53 line was pending at~~
    ~~window close — heartbeat/watchdog cover the wedge case.~~
-2. ~~**Sibling's lanes in flight** (their working tree, deliberately~~ done — landed — AuditSupersession plus wave-name expansion are in scanstore, and the focused cli_*_test.go files exist
+   ```
+2. ~~**Sibling's lanes in flight** (their working tree, deliberately~~ done — landed — AuditSupersession plus wave-name expansion are in scanstore, and the focused cli___test.go files exist
    ~~untouched): `--audit-excluded` wave names (replay.go refactor — their~~
    ~~swept snapshots currently fail the lint gate on exactly 2 findings,~~
    ~~runReplayAudit cyclop 15 + ineffassign isWave) and the file-size~~
-   ~~split (cli_test.go → focused cli_*_test.go files appearing untracked).~~
+   ~~split (cli_test.go → focused cli___test.go files appearing untracked).~~
 3. ~~**CI on the branch** — red on exactly the sibling's 2 mid-flight~~ done — closed when the sibling's refactor landed; every pushed HEAD has been green since
    ~~findings; every finding of mine is green. Their session closes it~~
    ~~when their refactor lands.~~

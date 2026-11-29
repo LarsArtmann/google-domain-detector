@@ -16,7 +16,7 @@
    - `github.com/larsartmann/templ-components v1.27.2`
    - `github.com/larsartmann/go-appkit v0.13.1`
    - `github.com/a-h/templ v0.3.1100`
-   `go 1.27.2` / `toolchain go1.27.4` preserved.
+     `go 1.27.2` / `toolchain go1.27.4` preserved.
 3. **Tailwind starter scaffolded** with `tc init` into `internal/web/styles/`: `app.css`, `custom.css`, `safelist.css`, `templ-components-theme.css`. (Committed by the auto-commit daemon.)
 4. **`internal/web/web.go` written**: package doc, `Config`, `Route`, `UI`, `Routes()` (GET `/{$}`, POST `/scan`, GET `/runs`, GET `/runs/{id}`, GET `/assets/app.css`), embedded-stylesheet handler, scan cap constants (`maxDomainsPerScan = 1000`, `scanBudget = 10m`).
 5. **`internal/web/handlers.go` written**: single-flight guard, form parsing/validation, pasted-domain parsing (comments, normalization, dedupe, invalid echo), per-scan range loading, journaling via `scanstore.Open`/`NewRecorder`/`NewSink`, results mapping, run ledger, run replay, HTMX-vs-plain rendering.
@@ -83,7 +83,7 @@
 ## e) WHAT WE SHOULD IMPROVE
 
 1. **Dependency-ordered construction.** Compile in this order and stop at the first red: CSS artifact → embed → templ generation → package build → handler test → CLI wiring → binary. I wrote three files then discovered the embedding hole.
-2. **Read-before-write is not optional.** `git status` + `view` on each target first; untracked files are *more* likely to be someone else's in-progress work, not less.
+2. **Read-before-write is not optional.** `git status` + `view` on each target first; untracked files are _more_ likely to be someone else's in-progress work, not less.
 3. **Verify library facts against the pinned module cache**, never the working repo of the library (the `tc css sync` trap). `go list -m -f '{{.Dir}}'` is the honest source.
 4. **Extract shared plumbing instead of copying it.** `loadRanges`, run recording, and the summary line now exist twice (CLI + web) with slightly different text — a split brain waiting to happen. A small `internal/scanrun` helper package (ranges + recording + counts) would keep both honest.
 5. **One formatting source for run summaries.** `runSummaryLine` in `internal/cli/replay.go` and `resultSummary` in `views.templ` diverge already.
@@ -93,13 +93,14 @@
 9. **Add a CSS drift gate** (`tc css check` / hash of the corpus copy) so a library bump cannot silently unstyle the page.
 10. **Test at the seam the project already trusts**: fake `resolve.Resolver`, `httptest`, temp sqlite store — the codebase is fully offline-testable and the UI should be too.
 11. **Naming pass.** `UI`, `page`, `scanForm`, `scanResult`, `runRow` are acceptable, but `web.Config.RangesEnabled`/`DKIMEnabled` are form defaults masquerading as capability flags; rename to `DefaultRangesOn`/`DefaultDKIMOn`.
-12. **Consistency with CLI vocabulary**: the UI says "Unknowns" where the CLI says "errors"; DOMAIN_LANGUAGE says *unknown*, so the UI is right and the CLI summary line is the odd one out — record that, do not silently pick one.
+12. **Consistency with CLI vocabulary**: the UI says "Unknowns" where the CLI says "errors"; DOMAIN_LANGUAGE says _unknown_, so the UI is right and the CLI summary line is the odd one out — record that, do not silently pick one.
 
 ---
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
 **Make it green (must)**
+
 1. ~~Fix `app.css` `@source` paths to `../../**/*.templ` and `../../**/*.go`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 2. ~~Copy `templates/templ-components-classes.txt` from the resolved module into `internal/web/styles/`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 3. ~~Write `templ-components.css` importer (theme + custom + safelist) or inline the three imports (starter already imports them directly — keep that, delete the dangling reference).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**

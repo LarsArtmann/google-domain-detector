@@ -25,7 +25,6 @@ Third report moved by the same pass, via `docs-gates archive --apply`
 (its §f table already carried per-row done/routed verdicts and zero open
 items): **2026-11-11_17-43 cqrs event-sourcing audit status**.
 
-
 ## 2026-11-13 bulk archive manifest (docs-health pass)
 
 28 reports from 2026-11-10 through 2026-11-13, all classified ARCHIVE:

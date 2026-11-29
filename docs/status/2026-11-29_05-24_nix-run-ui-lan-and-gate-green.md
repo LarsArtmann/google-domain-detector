@@ -47,7 +47,7 @@ are the `.gitignore` rule and the `styles.css` untracking described in (d1)).
 
 3. **Busy-port failure is honest.** `runServe` now binds the listener itself
    and hands it to appkit (`ServiceConfig.Listener`), so a taken port fails
-   *before* the "serving on …" notice. Error text names the fix:
+   _before_ the "serving on …" notice. Error text names the fix:
    `listen on :8118: … (another process may own the port; pick a free one with
    --addr, e.g. --addr :8119)`. New tests: `TestServeURL`,
    `TestRunServeReportsBusyPort` (asserts the startup line is NOT printed).
@@ -71,8 +71,8 @@ are the `.gitignore` rule and the `styles.css` untracking described in (d1)).
    gate, `git mv` used so history follows `handlers.go` → `viewmodel.go`.
 
 7. **`internal/web/web_test.go` (522) split** into `web_test.go` (282: harness
-   + scan-page behaviour) and `web_journal_test.go` (242: journaling, store
-   isolation, replay, ledger) — both under the cap, same tests, green.
+   - scan-page behaviour) and `web_journal_test.go` (242: journaling, store
+     isolation, replay, ledger) — both under the cap, same tests, green.
 
 8. **Living docs updated for the flake entry point and the store law**:
    README (three `serve` examples + `nix run .#ui`, `:8118`, LAN wording),
@@ -130,7 +130,7 @@ are the `.gitignore` rule and the `styles.css` untracking described in (d1)).
    `192.168.1.150`/`192.168.1.200` from this machine, which routes locally and
    never crosses the NIC. The firewall trusts `eno1` wholesale
    (`SystemNix/platforms/nixos/system/networking.nix`), so a phone on wifi
-   (`wlan0`) would hit a *different* interface and may be refused. A real
+   (`wlan0`) would hit a _different_ interface and may be refused. A real
    second device is the only honest proof. Blocker: a device, not code.
 
 2. **`nix run .#ui`'s journal location is cwd-relative** (S). `--event-store
