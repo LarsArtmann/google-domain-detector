@@ -75,12 +75,14 @@ type page struct {
 	Version  string
 }
 
-// runScope distinguishes the UI's own journal from the census journal.
+// runScope names one run ledger: the UI's own journal, the census journal,
+// or the merged page that lists both.
 type runScope string
 
 const (
 	scopeWeb    runScope = "web"
 	scopeCensus runScope = "census"
+	scopeAll    runScope = "all"
 )
 
 // basePath is the URL prefix of the scope's ledger and run pages.
@@ -107,7 +109,7 @@ func (scope runScope) subtitle() string {
 		return "Read-only view of the census journal: UI scans never write here, the census journal's only writer is the CLI."
 	}
 
-	return "Every scan started from this UI, newest first. Open one to replay its verdicts without DNS."
+	return "Every run this UI recorded plus every census run, newest first. Census runs open read-only."
 }
 
 // storeFor returns the journal path a scope reads. The census scope never
@@ -120,29 +122,52 @@ func (ui *UI) storeFor(scope runScope) string {
 	return ui.cfg.WebStore
 }
 
-// missingStoreNotice explains why a scope's ledger is empty.
+// missingStoreNotice explains why the merged ledger has nothing to show.
 func (scope runScope) missingStoreNotice() string {
-	if scope == scopeCensus {
+	switch scope {
+	case scopeWeb:
+		return "No event store is configured, so UI scans are not journaled. " +
+			"Start the server with --event-store FILE.db to record runs."
+	case scopeCensus:
 		return "No census journal is configured. Start the server with --census-store FILE.db to browse census runs read-only."
+	case scopeAll:
+		return "No journal is configured. Start the server with --event-store FILE.db to record UI scans, " +
+			"or --census-store FILE.db to browse the census journal read-only."
 	}
 
-	return "No event store is configured, so UI scans are not journaled. " +
-		"Start the server with --event-store FILE.db to record runs."
+	return ""
 }
 
-// emptyStoreNotice explains a configured journal without runs.
+// emptyStoreNotice explains configured journals without runs.
 func (scope runScope) emptyStoreNotice() string {
-	if scope == scopeCensus {
+	switch scope {
+	case scopeWeb:
+		return "The journal holds no runs yet. Run a scan from the home page."
+	case scopeCensus:
 		return "The census journal holds no runs yet."
+	case scopeAll:
+		return "The configured journals hold no runs yet. Run a scan from the home page, " +
+			"or point --census-store at your census journal."
 	}
 
-	return "The journal holds no runs yet. Run a scan from the home page."
+	return ""
+}
+
+// sourceLabel names the journal a ledger row came from.
+func (scope runScope) sourceLabel() string {
+	if scope == scopeCensus {
+		return "census"
+	}
+
+	return "UI"
 }
 
 // runRow is one ledger line.
 type runRow struct {
 	ID               string
-	Started          string
+	Source           string
+	Href             string
+	StartedAt        time.Time
 	Status           string
 	Domains          int
 	WorkspaceCertain int
@@ -152,9 +177,14 @@ type runRow struct {
 	Wave             string
 }
 
-// runDetail is one replayed run.
+// runDetail is one opened run. Result is nil for census runs: replaying a
+// 100k-domain run into HTML is the CLI's job, so the browser shows the
+// journal summary and the exact CLI command instead.
 type runDetail struct {
-	RunID   string
-	Summary *scanstore.RunSummary
-	Result  *scanResult
+	RunID    string
+	Source   string
+	BackPath string
+	Summary  *scanstore.RunSummary
+	Result   *scanResult
+	CLIHint  string
 }

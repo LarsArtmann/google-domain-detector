@@ -48,7 +48,7 @@ CLI version (skewed generators silently change output; flake pin = go.mod pin).
 | `internal/render`    | go-output table formats + compact full-evidence JSON DTO                                                                                                                                                                   |
 | `internal/scanstore` | event-sourced persistence via go-cqrs-lite `system.New` composition root: commands/events/deciders, metaengine projections, journal replay, verdict-flip delta (FlipDiff — errored lookups are unknowns, never departures) |
 | `internal/cli`       | cmdguard wiring; `runScan` takes injected deps (test seam); `domains.go` = streaming chunked input feeder; `show.go` = read-model queries; `serve.go` = web UI on appkit (LAN default, optional basic auth)                    |
-| `internal/web`       | browser UI: scan form + verdict tables + run ledgers. UI scans journal ONLY into `Config.WebStore`; `Config.CensusStore` is READ-ONLY (ledger + replay). Handlers build view models, `views.templ` renders; verdicts derived per render |
+| `internal/web`       | browser UI: scan form + verdict tables + run ledgers. UI scans journal ONLY into `Config.WebStore`; `Config.CensusStore` is READ-ONLY, read via Boot (no projection host) as read model + per-run stream point reads. `/runs` merges both journals. Handlers build view models, `views.templ` renders; verdicts derived per render |
 
 Rule changes go in `classify` (pure, table-tested). Probe orchestration
 changes go in `scan`. Never put record-interpretation logic in `scan`.
@@ -68,9 +68,17 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   Gmail "send as" produces SPF/DKIM without Workspace — never upgrade them.
 - **UI/census store split (2026-11-28, owner decision):** UI scans journal
   into their OWN store (serve `--event-store`, default `web-scans.db`); the
-  census journal is browsable READ-ONLY via `--census-store` but the UI NEVER
-  writes it — census `runs`, `--resume latest`, and the supersession audit
-  assume census runs only. Never "simplify" the two configs into one.
+  census journal is browsable READ-ONLY via `--census-store` (auto-discovered
+  when absent) but the UI NEVER writes it — census `runs`, `--resume latest`,
+  and the supersession audit assume census runs only. Never "simplify" the
+  two configs into one.
+- **Census pages read the journal WITHOUT the projection host (2026-11-29,
+  measured):** `Boot` + `ListRuns` = persisted read model (~10 ms), `Boot` +
+  `RunByID` = one run stream (~200 µs, ruleset included); browser never
+  replays census verdicts (100k-row tables are the CLI's job). `Open` +
+  `WaitProjectionsSettled` NEVER settles on census scale
+  ("projections=running(processed=0)", 60 s budget, ~3 min wall) — UI store
+  only. One boot per process (`web/census.go`): Boot costs ~12-27 s there.
 - GCP IP matching uses **cloud.json only**, never goog.json: google.com
   itself must NOT flag as GCP by address.
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
@@ -90,20 +98,17 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   `resolve.LookupExistence` (rcode oracle); below Exists, sub-lookup
   IsNotFound is ordinary record absence (`isRecordAbsence`).
 - **NEVER edit a bash script while a detached instance is mid-run** — bash
-  reads by byte offset; an in-place edit shifts the running instance's
-  pending read into garbage (the 2026-11-13 nxfix wedge; the edit/write
-  tools rewrite the SAME inode — mid-wave-B near-miss caught via
-  /proc/<pid>/fd/255). Replace via a NEW inode (`install -m 755 /tmp/new
-  old`). Wedge recovery: drain the scan (SIGINT via `pkill` — `kill` is a
-  no-op builtin here), read run1.stderr for the run id, write `run-id`,
-  re-run the gate with `--manifest`, snapshot, log in monitor.log.
-- **DNS-over-TCP cannot be forced via Go's Dial callback** — overriding
-  udp→tcp sends unprefixed data. TCP needs a hand-rolled wire client (the
-  existence oracle) or `scripts/unbound-tcp.conf` (client hop stays UDP).
-- **Failed-lookup error strings lie about the port**: DNSError.Server shows
-  the resolv.conf address even when Dial sent the query to `--resolver`
-  (`internal/resolve` discards Go's address) — never diagnose "the scan
-  used the system resolver" from the error string.
+  reads by byte offset, so an in-place edit shifts the running instance's
+  pending read into garbage (2026-11-13 nxfix wedge; edit/write rewrite the
+  SAME inode). Replace via a NEW inode (`install -m 755 /tmp/new old`).
+  Wedge recovery: drain via `pkill` (`kill` is a no-op builtin here), read
+  run1.stderr for the run id, write `run-id`, re-run the gate with
+  `--manifest`, snapshot, log in monitor.log.
+- **Resolver lib lies**: DNS-over-TCP cannot be forced through Go's Dial
+  callback (udp→tcp sends unprefixed data — TCP needs the hand-rolled wire
+  client or `scripts/unbound-tcp.conf`), and DNSError.Server shows the
+  resolv.conf address even when Dial sent the query to `--resolver` — never
+  diagnose "the scan used the system resolver" from an error string.
 - **metaengine dispatches ONE fold per (query, event type) — last registered
   wins** (`foldByEvent`, metaengine v4.23.0). `views.go` registers insert-
   AND update-shaped folds for `scan.domain_observed`; only the update fold
@@ -111,58 +116,60 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   Map keyType `QueryKeyType()` reads — keep it or read-model tests (memory+sqlite) break.
 - **Census ops live in `docs/census.md`** — pre-flight (exit 5; TCP waves set
   `GDD_PREFLIGHT_TRANSPORT=tcp`), single-flight (`pgrep -f 'gdd[^ ]* scan'`,
-  tolerates dated binaries), the detached `census-wave.sh` runner + watchdog,
-  G4 capacity, sink retry/drain, gates, cleanup, `.backup` snapshots, resume
-  hazard, the de ≥100k-row plausibility guard (`GDD_MIN_ROWS`). Host also runs
-  a resolver on `[::1]:53`; UDP:53 outages happen while TCP:53 lives. Binary
-  provenance = embedded VCS stamp (`go version -m`), never `version` ("dev") —
-  record stamp + sha256 in PROVENANCE.md. The crtsh-daily wrong-root bug left
-  `~/projects/reports/census/zone-data` (a REAL sibling project — never delete
-  it); lesson: test the LITERAL embedded path string, not a canonicalized one.
+  tolerates dated binaries), detached `census-wave.sh` + watchdog, G4
+  capacity, sink retry/drain, gates, cleanup, `.backup` snapshots, resume
+  hazard, `GDD_MIN_ROWS` plausibility guard. Host also runs a resolver on
+  `[::1]:53`; UDP:53 outages happen while TCP:53 lives. Provenance = embedded
+  VCS stamp (`go version -m`), never `version` ("dev") — record stamp +
+  sha256 in PROVENANCE.md. crtsh's wrong-root bug left
+  `~/projects/reports/census/zone-data` (a REAL sibling project — never
+  delete it); lesson: test the LITERAL embedded path, not a canonicalized one.
 - cmdguard's flag-binding layer returns `fmt.Errorf`-wrapped SENTINELS,
   not `*v5.EnumError`/`*ExitError` structs — `errors.As` for the structs
   finds nothing. `internal/cli.Run` maps that sentinel family to usageError
   (exit 2) via `isFlagValueError`; new flag-level usage classes join it.
 - **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
   import block** — the generator's header already provides it; a duplicate
-  import breaks the build (`templ redeclared in this block`); templ-components
-  .templ sources are the reference pattern. The PATH `templ` CLI can be NEWER
-  than the go.mod pin (1123 vs 1118 happened) — regenerate only via the
-  version-guarded `scripts/web-assets.sh`; `go run .../cmd/templ` needs CLI-only
-  deps (github.com/cli/browser etc.) that must NOT enter go.mod.
+  import breaks the build (`templ redeclared`); templ-components sources are
+  the reference pattern. The PATH `templ` CLI can be NEWER than the go.mod
+  pin (1123 vs 1118) — regenerate ONLY via the version-guarded
+  `scripts/web-assets.sh`; `go run .../cmd/templ` needs CLI-only deps
+  (github.com/cli/browser) that must NOT enter go.mod. templ functions that
+  return values (formatters) are plain Go funcs, never templ components.
 - Library sharp edges: `net.ParseIP` returns 16-byte v4-in-6 form
-  (`ranges.Set.Contains` unmaps, or v4 lookups silently check the v6
-  list); cmdguard battery commands (`version`, `doctor`, `describe`) print
-  to process stdout, not the injected writer; go-output's root module
-  registers NOTHING (the blank imports in `internal/render` are
-  load-bearing); `encoding/json/v2`'s jsontext ERRORS on invalid UTF-8
-  strings where v1 coerced (see the hostile-TXT gotcha).
+  (`ranges.Set.Contains` unmaps); cmdguard battery commands (`version`,
+  `doctor`, `describe`) print to process stdout, not the injected writer;
+  go-output's root module registers NOTHING (the blank imports in
+  `internal/render` are load-bearing); `encoding/json/v2`'s jsontext ERRORS
+  on invalid UTF-8 where v1 coerced (see the hostile-TXT gotcha).
 - **jq on this host is a SHIM**: breaks on relative paths, no auto-iterate
   (explicit `.[]`); `select(...)` drops null rows — count via `// "none"` or `wc -l`.
 - `DomainObservedPayload` carries evidence only, never verdicts — verdicts
   are derived by `classify.Result` methods (split-brain rule for every
   event payload).
-- **A hostile DNS record can poison journal decodability (2026-11-13, wave B):**
-  invalid-UTF-8 TXT bytes made one event undecodable (breaking every journal
-  fold) and its stdout render line refused — wedging the wave 4.5 h. Defense:
-  encode-side UTF-8 coercion at the scan boundary (`classify.SanitizeEvidence`
-  /`scan.sanitizeResult`, evidence copied not mutated) and before `event.New`;
-  decode-side CBOR repair (`scanstore/cborsanitize.go`, fixture-pinned; journal
-  append-only). Route NEW payload-carrying types through the wrapper.
+- **A hostile DNS record can poison journal decodability (2026-11-13, wave
+  B):** invalid-UTF-8 TXT bytes made one event undecodable (breaking every
+  journal fold) and its stdout line refused — wedging the wave 4.5 h. Defense:
+  UTF-8 coercion at the scan boundary (`classify.SanitizeEvidence` /
+  `scan.sanitizeResult`) and before `event.New`; decode-side CBOR repair
+  (`scanstore/cborsanitize.go`, fixture-pinned; journal append-only). Route
+  NEW payload-carrying types through the wrapper.
 - Observation streams are per-domain (stream ID = domain name); run streams
-  hold started/completed only. Replay keeps the LAST observation per domain
-  per run and boots WITHOUT the projection host. Scan output preserves INPUT
-  order, replay journal order — the e2e test compares parsed result SETS,
-  never raw bytes.
+  hold started/completed only — `RunByID` point-reads one run stream. Replay
+  keeps the LAST observation per domain per run and boots WITHOUT the
+  projection host. Scan output preserves INPUT order, replay journal order —
+  the e2e test compares parsed result SETS, never raw bytes.
 - cqrs-lint: findings dispositioned inline with rationale at their site;
   F005/F007 anchor to the alphabetically FIRST scanstore file.
 - **Read models lag the journal — folds live in projection workers, not
-  dispatch** (2026-11-14, proven): a journal tail recorded without a running
-  host is invisible to read-model queries until the next `Open`'s staggered
-  workers drain (`Open` + immediate `ListRuns` deterministically saw ZERO
-  runs). Every read-model command (runs, show, enrich) MUST call
-  `scanstore.WaitProjectionsSettled` after `Open`, before its first query;
-  recording paths must NOT. `--resume` is immune (journal walk via Boot).
+  dispatch** (2026-11-14, proven): a tail recorded without a running host is
+  invisible to read-model queries until the next `Open` drains it (`Open` +
+  immediate `ListRuns` deterministically saw ZERO runs). Read-model commands
+  (runs, show, enrich) MUST call `scanstore.WaitProjectionsSettled` after
+  `Open`; recording paths must NOT. `--resume` is immune (journal walk via
+  Boot). Corollary: the census UI reads the persisted read model with Boot,
+  so it sees a concurrent CLI wave's run after that CLI's next fold; the web
+  store's own ledger is always current.
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`
@@ -180,10 +187,9 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
 - docs-gates verdicts can differ between pre-commit hook and direct run (hook
   runs `--build-mode pre-commit --staged-only`) — diagnose with a direct run.
 - Session start: `gh run list --limit 3` before acting (the v0.1.0 tag
-  sat on red CI unnoticed). Release law: local green gates do NOT
-  substitute for CI green on the exact pushed commit — tag only after
-  the push-triggered CI run completes green; CI race suite uses
-  `-timeout 20m` (runners ~1.5–2× slower than local).
+  sat on red CI unnoticed). Release law: local green gates do NOT substitute
+  for CI green on the exact pushed commit — tag only after the push-triggered
+  CI run completes green; CI race suite uses `-timeout 20m`.
 - gh's Go-resolved DNS dies intermittently on this host (2026-11-10)
   while SSH keeps working: retry later or bypass with the documented
   `curl --resolve api.github.com:443:<IP>` + token pattern; SSH pushes
@@ -213,7 +219,7 @@ explicit approval.
   consumes THIS repo's CLI outputs only: tier CSVs, rescans via `scan`
   (calibrated: forwarder 127.0.0.1:5353, workers 4 / timeout 15s — workers 8
   through the recursive forwarder fabricates a no-evidence class, plan §10
-  erratum), and the reports/2026-11-09-tranco-de-ch-uk CSVs (gitignored).
-- Sales artifacts: crm/docs/research/2026-11-10_google-scan-sales-targets.html
-  and crm/docs/sales/. Census T16 landed: CRM delta logic retires in favor of
+  erratum), and the gitignored reports/2026-11-09-tranco-de-ch-uk CSVs.
+  Sales artifacts: crm/docs/research/2026-11-10_google-scan-sales-targets.html
+  + crm/docs/sales/. Census T16 landed: CRM delta logic retires in favor of
   `replay --since` deltas.

@@ -39,9 +39,11 @@ type Config struct {
 	// journaling and leaves UI scans unrecorded.
 	WebStore string
 	// CensusStore points at the census journal for READ-ONLY browsing
-	// (run ledger, per-run replay). The UI never writes to it: no scan
-	// events, no commands — the census journal's only writer is the CLI.
-	// Empty hides the census pages.
+	// (merged run ledger, per-run summary). The UI never writes to it: no
+	// scan events, no commands, no projection folding — the census
+	// journal's only writer is the CLI. Census pages boot the journal
+	// once, without the projection host (census.go explains why). Empty
+	// leaves the census journal unread.
 	CensusStore string
 	// RangesURL / RangesCache configure the GCP IP-range feed (defaults
 	// from the CLI flags).
@@ -71,6 +73,7 @@ type UI struct {
 	cfg      Config
 	log      *slog.Logger
 	scanning atomic.Bool
+	census   censusReader
 }
 
 // New builds the UI.
@@ -98,12 +101,12 @@ func (ui *UI) Routes() []Route {
 		},
 		{
 			Pattern: "GET /runs",
-			Summary: "List UI-scan runs from the web event store",
+			Summary: "List every run: UI scans plus census runs (census read-only)",
 			Handler: ui.handleRuns,
 		},
 		{
 			Pattern: "GET /runs/{id}",
-			Summary: "Rebuild one UI-scan run's verdicts from the web journal (no DNS)",
+			Summary: "Open one run: UI runs replay from the web journal, census runs show the journal summary",
 			Handler: ui.handleRunDetail,
 		},
 		{
@@ -113,7 +116,7 @@ func (ui *UI) Routes() []Route {
 		},
 		{
 			Pattern: "GET /census/{id}",
-			Summary: "Read-only replay of one census run (no DNS, no writes)",
+			Summary: "Read-only summary of one census run from its run stream (no DNS, no writes)",
 			Handler: ui.handleCensusRunDetail,
 		},
 		{

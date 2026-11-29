@@ -21,6 +21,10 @@ owning docs, with every numbered item resolved inline:
 
 Both passed `docs-gates rows --strict`, `rows --bare`, `prose-items` (0
 bare) and the annotate gate before the move.
+Third report moved by the same pass, via `docs-gates archive --apply`
+(its §f table already carried per-row done/routed verdicts and zero open
+items): **2026-11-11_17-43 cqrs event-sourcing audit status**.
+
 
 ## 2026-11-13 bulk archive manifest (docs-health pass)
 

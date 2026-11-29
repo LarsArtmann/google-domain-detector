@@ -332,24 +332,25 @@ templ runsSection(view page) {
 	}
 	if len(view.Runs) > 0 {
 		@display.Table(display.TableProps{
-			Caption:     "Scan runs from the event journal",
+			Caption:     "Scan runs from the event journals",
 			Striped:     true,
 			Hover:       true,
 			Bordered:    true,
 			CellPadding: display.TableCellPaddingCompact,
-			Headers:     []string{"Run", "Started", "Status", "Domains", "Workspace certain", "Workspace likely", "GCP", "Unknowns", "Wave"},
-			Body:        runRowsBody(view.Runs, view.Scope.basePath()),
+			Headers:     []string{"Run", "Journal", "Started", "Status", "Domains", "Workspace certain", "Workspace likely", "GCP", "Unknowns", "Wave"},
+			Body:        runRowsBody(view.Runs),
 		})
 	}
 }
 
-templ runRowsBody(rows []runRow, base string) {
+templ runRowsBody(rows []runRow) {
 	for _, row := range rows {
 		<tr>
 			<td class="px-4 py-2 font-mono text-xs">
-				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ base + "/" + row.ID }>{ row.ID }</a>
+				<a class="text-blue-600 underline-offset-2 hover:underline dark:text-blue-400" href={ row.Href }>{ row.ID }</a>
 			</td>
-			<td class="px-4 py-2 text-sm">{ row.Started }</td>
+			<td class="px-4 py-2 text-sm">{ row.Source }</td>
+			<td class="px-4 py-2 text-sm">{ runRowStarted(row) }</td>
 			<td class="px-4 py-2">
 				@runStatusBadge(row.Status)
 			</td>
@@ -363,6 +364,16 @@ templ runRowsBody(rows []runRow, base string) {
 	}
 }
 
+// runRowStarted formats a ledger row's start stamp, or a dash for journals
+// whose run events predate the stamp.
+func runRowStarted(row runRow) string {
+	if row.StartedAt.IsZero() {
+		return "—"
+	}
+
+	return row.StartedAt.UTC().Format("2006-01-02 15:04 UTC")
+}
+
 templ runStatusBadge(status string) {
 	if status == "completed" {
 		@display.Badge(display.BadgeProps{Text: status, Type: display.BadgeSuccess, Dot: true})
@@ -374,11 +385,14 @@ templ runStatusBadge(status string) {
 templ runDetailSection(view page) {
 	@display.PageHeader(display.PageHeaderProps{
 		Title:    "Run " + shortID(view.Detail.RunID),
-		Subtitle: "Replayed from the event journal alone: no DNS, no read models.",
-		Action:   display.Button(display.ButtonProps{Text: "All runs", Href: view.Scope.basePath(), Variant: display.ButtonSecondary}),
+		Subtitle: runDetailSubtitle(view),
+		Action:   display.Button(display.ButtonProps{Text: "All runs", Href: view.Detail.BackPath, Variant: display.ButtonSecondary}),
 	})
 	if view.ErrorMsg != "" {
-		@feedback.Alert(feedback.AlertProps{Title: "Could not replay the run", Message: view.ErrorMsg, Type: feedback.FeedbackError})
+		@feedback.Alert(feedback.AlertProps{Title: "Could not open the run", Message: view.ErrorMsg, Type: feedback.FeedbackError})
+	}
+	if view.Detail.CLIHint != "" {
+		@feedback.Alert(feedback.AlertProps{Title: "Verdicts live in the CLI", Message: view.Detail.CLIHint, Type: feedback.FeedbackInfo})
 	}
 	if view.Detail.Summary != nil {
 		<dl class="grid gap-2 text-sm text-gray-600 sm:grid-cols-2 dark:text-gray-400">
@@ -404,7 +418,49 @@ templ runDetailSection(view page) {
 			}
 		</dl>
 	}
-	@scanResultSection(view.Detail.Result)
+	if view.Detail.Result != nil {
+		@scanResultSection(view.Detail.Result)
+	} else if view.Detail.Summary != nil {
+		@runCounts(view.Detail.Summary)
+	}
+}
+
+// runDetailSubtitle names where the page's data came from.
+func runDetailSubtitle(view page) string {
+	source := view.Detail.Source + " journal alone: no DNS, no read models."
+
+	if view.Detail.Summary != nil {
+		return "Replayed from the " + source
+	}
+
+	return "Read from the " + source
+}
+
+// runCounts renders a census run's tally: the browser's whole view of a
+// census run, since its verdict table belongs to the CLI.
+templ runCounts(summary *scanstore.RunSummary) {
+	<div class="grid gap-2 text-sm text-gray-600 sm:grid-cols-3 dark:text-gray-400">
+		<div>
+			<dt class="font-medium text-gray-900 dark:text-gray-100">Domains scanned</dt>
+			<dd>{ strconv.Itoa(summary.Counts.Scanned) }</dd>
+		</div>
+		<div>
+			<dt class="font-medium text-gray-900 dark:text-gray-100">Workspace certain</dt>
+			<dd>{ strconv.Itoa(summary.Counts.WorkspaceCertain) }</dd>
+		</div>
+		<div>
+			<dt class="font-medium text-gray-900 dark:text-gray-100">Workspace likely</dt>
+			<dd>{ strconv.Itoa(summary.Counts.WorkspaceLikely) }</dd>
+		</div>
+		<div>
+			<dt class="font-medium text-gray-900 dark:text-gray-100">GCP</dt>
+			<dd>{ strconv.Itoa(summary.Counts.GCPCertain) }</dd>
+		</div>
+		<div>
+			<dt class="font-medium text-gray-900 dark:text-gray-100">Unknowns</dt>
+			<dd>{ strconv.Itoa(summary.Counts.Errors) }</dd>
+		</div>
+	</div>
 }
 
 // runStarted formats the run's start stamp, or a dash for legacy journals.

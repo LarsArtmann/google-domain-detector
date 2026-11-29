@@ -147,21 +147,29 @@ browse run ledgers:
 
 ```bash
 google-domain-detector serve                          # LAN-reachable on :8118
-google-domain-detector serve --census-store scans.db  # + read-only census browsing
 google-domain-detector serve --auth lars:s3cret       # + basic auth (recommended on a shared LAN)
+google-domain-detector serve --census-store scans.db  # name the census journal explicitly
 nix run .#ui                                         # same, straight from the flake
-nix run .#ui -- --auth lars:s3cret --census-store scans.db
+nix run .#ui -- --auth lars:s3cret
 ```
 
 - **Scan page**: paste hostnames, tune workers/timeout/ranges/DKIM, watch
   the same certain/likely/unknown verdicts the CLI prints — derived live
   from DNS evidence, never stored. One scan at a time (a concurrent submit
   is refused), 1000 domains per scan — bulk census runs stay with the CLI.
-- **Run ledgers**: UI scans journal to their own store (`--event-store`,
-  default `web-scans.db`; `/runs` lists them, each replayable without DNS).
-  Point `--census-store` at your census journal to browse it READ-ONLY
-  (`/census`) — the UI never writes it, so census audits and `--resume`
-  semantics stay untouched.
+- **Runs**: `/runs` lists every run — the UI's own scans plus the census
+  journal's — with a `Journal` column, newest first. UI scans journal to
+  their own store (`--event-store`, default `web-scans.db`) and replay
+  their verdicts; census runs open read-only and show the journal summary
+  (counts, wave, ruleset) plus the exact `replay` command for the verdict
+  table, because a 100k-domain HTML table is nobody's page.
+- **Census journal**: found for you when `--census-store` is absent —
+  `reports/census/census.db`, then `scans.db`, then `census.db` in the
+  working directory, and the startup line says which one it picked. So
+  `nix run .#ui` from the repo lists the census runs with no flags. The UI
+  never writes that journal: census pages boot it WITHOUT the projection
+  host and read its persisted read model plus per-run streams, so audits
+  and `--resume` semantics stay untouched. `--no-census` opts out.
 - `--addr 127.0.0.1:8118` binds localhost only; `/health` and `/version`
   come standard. `--addr :8118` (the default) answers on every interface,
   so another machine on the LAN can open `http://<this-host>:8118/`.

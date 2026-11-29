@@ -90,8 +90,14 @@ ideas went to ROADMAP.
       templ-components inline scripts (theme toggle) need a nonce if one
       is added — coordinate with httputil's nonce support before
       enabling.
+- [ ] Decide the `nix run .#ui` journal location: state dir
+      (`~/.local/state/google-domain-detector/web-scans.db`) vs the
+      cwd-relative default, then document the chosen behavior.
 - [ ] systemd unit / supervision for `serve` on the LAN host (owner
       decision: run persistently vs on-demand).
+- [ ] Add a worktree-diff step to the session close-out ritual so
+      generated artifacts (the buildflow tailwind `styles.css` class)
+      are caught before they reach git.
 
 - [ ] M365 ruleset provenance + surface (owner decisions): DECISION
       PACKAGE READY — analysis + execution plan in

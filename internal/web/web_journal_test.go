@@ -104,7 +104,7 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 	recorder := scanstore.NewRecorder(census)
 	runID := scanstore.NewRunID()
 
-	if err := recorder.StartScan(ctx, runID, "tranco1m-z", "", 1, 0, 4); err != nil {
+	if err := recorder.StartScan(ctx, runID, "", "tranco1m-z", 1, 0, 4); err != nil {
 		t.Fatalf("start census run: %v", err)
 	}
 
@@ -159,9 +159,32 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 		t.Error("web ledger page missing")
 	}
 
+	assertCensusPages(t, m, censusID)
+}
+
+// assertCensusPages pins the census surfaces: the merged ledger lists the
+// census run, /census/{id} shows its journal summary, and /runs/{id} hands the
+// verdict table to the CLI instead of replaying 100k rows.
+func assertCensusPages(t *testing.T, m *http.ServeMux, censusID string) {
+	t.Helper()
+
+	rec := get(m, "/runs")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("merged ledger status = %d", rec.Code)
+	}
+
+	if body := rec.Body.String(); !strings.Contains(body, censusID) || !strings.Contains(body, "census") {
+		t.Fatalf("merged ledger must list the census run (run %s)", censusID)
+	}
+
 	rec = get(m, "/census/"+censusID)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "census.example") {
-		t.Fatalf("census replay missing the seeded domain (status %d)", rec.Code)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "tranco1m-z") {
+		t.Fatalf("census summary missing the run's wave (status %d)", rec.Code)
+	}
+
+	rec = get(m, "/runs/"+censusID)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "--run "+censusID) {
+		t.Fatalf("census run detail must hand verdicts to the CLI (status %d)", rec.Code)
 	}
 }
 
@@ -208,7 +231,7 @@ func TestRunDetailReplaysFromJournal(t *testing.T) {
 	}
 
 	rec = get(m, "/runs/01NOPE0000000000000000NOPE")
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "not in this journal") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "not in any configured journal") {
 		t.Errorf("unknown run must say so (status %d)", rec.Code)
 	}
 }
@@ -226,6 +249,78 @@ func TestRunsPageWithoutStore(t *testing.T) {
 	rec = get(m, "/census")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "--census-store") {
 		t.Error("missing census store must explain how to enable browsing")
+	}
+}
+
+// TestMergedRunsListsCensusRuns proves the point of the merged ledger: a
+// server configured with ONLY a census journal (the `nix run .#ui` default
+// after auto-discovery) lists those runs instead of an empty page.
+func TestMergedRunsListsCensusRuns(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	censusPath := filepath.Join(t.TempDir(), "census.db")
+
+	census, err := scanstore.Open(ctx, censusPath)
+	if err != nil {
+		t.Fatalf("open census store: %v", err)
+	}
+
+	recorder := scanstore.NewRecorder(census)
+	runID := scanstore.NewRunID()
+
+	if err := recorder.StartScan(ctx, runID, "", "tranco1m-b", 1, 0, 4); err != nil {
+		t.Fatalf("start census run: %v", err)
+	}
+
+	if err := recorder.Observe(ctx, runID, classify.Result{Domain: "census.example"}); err != nil {
+		t.Fatalf("observe census run: %v", err)
+	}
+
+	if err := recorder.CompleteScan(ctx, runID, time.Second, classify.Counts{Scanned: 1}); err != nil {
+		t.Fatalf("complete census run: %v", err)
+	}
+
+	if err := census.Close(); err != nil {
+		t.Fatalf("close census store: %v", err)
+	}
+
+	censusID, err := listSingleRun(ctx, censusPath)
+	if err != nil {
+		t.Fatalf("read census ledger: %v", err)
+	}
+
+	m := mux(newTestUI(googleMX(), "", censusPath))
+
+	rec := get(m, "/runs")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+
+	body := rec.Body.String()
+	if !strings.Contains(body, censusID) || !strings.Contains(body, "tranco1m-b") {
+		t.Fatalf("merged ledger must list the census run (run %s, wave tranco1m-b)", censusID)
+	}
+
+	if strings.Contains(body, "No journal is configured") {
+		t.Error("merged ledger claimed no journal while a census journal was configured")
+	}
+}
+
+// TestMergedRunsWithoutStores explains both switches when nothing is set.
+func TestMergedRunsWithoutStores(t *testing.T) {
+	t.Parallel()
+
+	m := mux(newTestUI(googleMX(), "", ""))
+
+	rec := get(m, "/runs")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+
+	body := rec.Body.String()
+	if !strings.Contains(body, "--event-store") || !strings.Contains(body, "--census-store") {
+		t.Error("missing journals must name both switches")
 	}
 }
 

@@ -6,6 +6,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -123,5 +125,81 @@ func TestRunServeReportsBusyPort(t *testing.T) {
 
 	if strings.Contains(stderr.String(), "serving the web UI") {
 		t.Errorf("startup line printed despite the failed bind: %q", stderr.String())
+	}
+}
+
+// TestDiscoverCensusStore pins the census-journal resolution order:
+// --no-census beats everything, an explicit store wins over discovery, the
+// runbook's home wins over the bare names, and a directory never counts.
+// discovery reads the working directory (t.Chdir rules out parallel tests).
+func TestDiscoverCensusStore(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+
+	if store, origin := discoverCensusStore("named.db", false); store != "named.db" || origin != censusExplicit {
+		t.Errorf("explicit = (%q, %q), want named.db/explicit", store, origin)
+	}
+
+	if store, origin := discoverCensusStore("named.db", true); store != "" || origin != censusDisabled {
+		t.Errorf("disabled = (%q, %q), want empty/disabled", store, origin)
+	}
+
+	if store, origin := discoverCensusStore("", false); store != "" || origin != censusAbsent {
+		t.Errorf("nothing on disk = (%q, %q), want empty/not found", store, origin)
+	}
+
+	// A bare scans.db is found, but the runbook's home outranks it.
+	if err := os.WriteFile("scans.db", []byte("x"), 0o600); err != nil {
+		t.Fatalf("write scans.db: %v", err)
+	}
+
+	if store, _ := discoverCensusStore("", false); store != "scans.db" {
+		t.Errorf("discovery = %q, want scans.db", store)
+	}
+
+	if err := os.MkdirAll(filepath.Join("reports", "census"), 0o750); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+
+	if err := os.WriteFile(filepath.Join("reports", "census", "census.db"), []byte("x"), 0o600); err != nil {
+		t.Fatalf("write census.db: %v", err)
+	}
+
+	runbookHome := filepath.Join("reports", "census", "census.db")
+	if store, origin := discoverCensusStore("", false); store != runbookHome || origin != censusDiscovered {
+		t.Errorf("discovery = (%q, %q), want %q/auto-discovered", store, origin, runbookHome)
+	}
+
+	// A directory named like a journal is not a journal.
+	if err := os.Mkdir("census.db", 0o750); err != nil {
+		t.Fatalf("mkdir census.db: %v", err)
+	}
+
+	if err := os.RemoveAll(filepath.Join("reports", "census", "census.db")); err != nil {
+		t.Fatalf("remove census db: %v", err)
+	}
+
+	if store, _ := discoverCensusStore("", false); store != "scans.db" {
+		t.Errorf("directory was accepted as a journal: %q", store)
+	}
+}
+
+// TestDisplayCensusStore pins the startup line's honesty about provenance.
+func TestDisplayCensusStore(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		path, origin, want string
+	}{
+		{"", censusDisabled, "none (--no-census)"},
+		{"", censusAbsent, "none (pass --census-store FILE.db to browse a census journal)"},
+		{"census.db", censusExplicit, "census.db (explicit)"},
+		{"census.db", censusDiscovered, "census.db (auto-discovered)"},
+	}
+
+	for _, tc := range cases {
+		if got := displayCensusStore(tc.path, tc.origin); got != tc.want {
+			t.Errorf("displayCensusStore(%q, %q) = %q, want %q", tc.path, tc.origin, got, tc.want)
+		}
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -19,9 +21,14 @@ import (
 
 // serve.go holds the serve command: the web UI on an appkit service. The UI
 // writes only to its own journal (--event-store, default web-scans.db); the
-// census journal is mounted read-only through --census-store — its runs,
-// resume semantics, and supersession audits assume census runs only, so no
-// browser click may ever land there.
+// census journal is mounted read-only — its runs, resume semantics, and
+// supersession audits assume census runs only, so no browser click may ever
+// land there.
+//
+// The census journal is auto-discovered when --census-store is absent: the
+// runbook's home (reports/census/census.db) first, then the bare names the
+// CLI examples use. `nix run .#ui` from the repo therefore lists the census
+// runs with no flags at all.
 
 // ServeFlags is the serve command's own flag set.
 //
@@ -32,7 +39,8 @@ import (
 type ServeFlags struct {
 	Addr        string        `default:":8118" flag:"addr" help:"Listen address; the default binds all interfaces so the LAN reaches it (use --addr 127.0.0.1:8118 for localhost only)"`
 	EventStore  string        `default:"web-scans.db" env:"EVENT_STORE" flag:"event-store" help:"SQLite journal UI scans write to (the UI's own store; empty disables journaling)"`
-	CensusStore string        `env:"CENSUS_STORE" flag:"census-store" help:"Census journal to browse READ-ONLY (ledger + replay); the UI never writes it"`
+	CensusStore string        `env:"CENSUS_STORE" flag:"census-store" help:"Census journal to browse READ-ONLY; empty auto-discovers reports/census/census.db, scans.db, or census.db in the working directory"`
+	NoCensus    bool          `flag:"no-census" help:"Never browse a census journal (skips --census-store and auto-discovery)"`
 	Workers     int           `validate:"min=1,max=64" default:"8" flag:"workers" help:"Initial parallel-lookup count in the scan form"`
 	Timeout     time.Duration `default:"5s" flag:"timeout" help:"Initial per-domain timeout in the scan form"`
 	Resolver    string        `env:"RESOLVER" flag:"resolver" help:"Query this DNS server (host or host:port) instead of the system resolver"`
@@ -50,6 +58,8 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 	if f.Resolver != "" {
 		activeRes = resolve.NewWithAddr(f.Resolver)
 	}
+
+	censusStore, censusOrigin := discoverCensusStore(f.CensusStore, f.NoCensus)
 
 	cache := f.CachePath
 	if cache == "" {
@@ -95,7 +105,7 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		Resolver:      activeRes,
 		Version:       version,
 		WebStore:      f.EventStore,
-		CensusStore:   f.CensusStore,
+		CensusStore:   censusStore,
 		RangesURL:     f.RangesURL,
 		RangesCache:   cache,
 		Workers:       f.Workers,
@@ -114,14 +124,63 @@ func runServe(ctx context.Context, f ServeFlags, stderr io.Writer, res resolve.R
 		svc.Mux.HandleFunc(rt.Pattern, handler)
 	}
 
-	_, _ = fmt.Fprintf(stderr, "serving the web UI on %s (UI scans journal to %s; census store: %s)\n",
-		serveURL(ln.Addr()), f.EventStore, displayStore(f.CensusStore))
+	defer func() { _ = ui.Close() }()
+
+	// Boot the census journal in the background: on a census-scale store
+	// that costs ~12 s of engine probing, and the first census click
+	// should not pay it.
+	go ui.WarmCensus(context.WithoutCancel(ctx))
+
+	_, _ = fmt.Fprintf(stderr, "serving the web UI on %s\n  UI scans journal to %s\n  census journal (read-only): %s\n",
+		serveURL(ln.Addr()), displayStore(f.EventStore), displayCensusStore(censusStore, censusOrigin))
 
 	if runErr := svc.Run(ctx); runErr != nil {
 		return fmt.Errorf("serve the web UI: %w", runErr)
 	}
 
 	return nil
+}
+
+// censusCandidates is the auto-discovery order for the census journal,
+// relative to the working directory: the census runbook's home first, then
+// the bare names the CLI examples use.
+func censusCandidates() []string {
+	return []string{
+		filepath.Join("reports", "census", "census.db"),
+		"scans.db",
+		"census.db",
+	}
+}
+
+// censusOrigin says where the browsed census journal came from, so the
+// startup line never hides a surprise (a store the user did not name).
+const (
+	censusExplicit   = "explicit"
+	censusDiscovered = "auto-discovered"
+	censusDisabled   = "disabled"
+	censusAbsent     = "not found"
+)
+
+// discoverCensusStore resolves which census journal the UI browses:
+// --census-store (or GDD_CENSUS_STORE) wins, --no-census disables browsing,
+// otherwise the first candidate present in the working directory wins.
+func discoverCensusStore(explicit string, disabled bool) (string, string) {
+	if disabled {
+		return "", censusDisabled
+	}
+
+	if explicit != "" {
+		return explicit, censusExplicit
+	}
+
+	for _, candidate := range censusCandidates() {
+		info, err := os.Stat(candidate)
+		if err == nil && !info.IsDir() {
+			return candidate, censusDiscovered
+		}
+	}
+
+	return "", censusAbsent
 }
 
 // serveURL renders the bound address as a clickable URL: a wildcard bind
@@ -143,10 +202,22 @@ func serveURL(addr net.Addr) string {
 // displayStore names a store path for the startup line.
 func displayStore(path string) string {
 	if path == "" {
-		return "none (census pages hidden)"
+		return "none (scans are not journaled)"
 	}
 
 	return path
+}
+
+// displayCensusStore names the browsed census journal and its provenance.
+func displayCensusStore(path, origin string) string {
+	switch {
+	case path == "" && origin == censusDisabled:
+		return "none (--no-census)"
+	case path == "":
+		return "none (pass --census-store FILE.db to browse a census journal)"
+	default:
+		return path + " (" + origin + ")"
+	}
 }
 
 // basicAuthGuard enforces one HTTP basic-auth credential pair over every UI
