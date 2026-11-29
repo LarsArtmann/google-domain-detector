@@ -42,18 +42,11 @@ func runRuns(ctx context.Context, f RunsFlags, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	sys, err := scanstore.Open(ctx, f.EventStore)
-	if err != nil {
-		return fmt.Errorf("open event store %s: %w", f.EventStore, err)
-	}
+	ledger := scanstore.OpenRunLedger(f.EventStore)
 
-	defer func() { _ = sys.Close() }()
+	defer func() { _ = ledger.Close() }()
 
-	if err := scanstore.WaitProjectionsSettled(ctx, sys); err != nil {
-		return fmt.Errorf("event store %s: %w", f.EventStore, err)
-	}
-
-	runs, err := scanstore.ListRuns(ctx, sys)
+	runs, err := ledger.Runs(ctx)
 	if err != nil {
 		return err
 	}

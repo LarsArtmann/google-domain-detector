@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/google-domain-detector/internal/resolve"
+	"github.com/larsartmann/google-domain-detector/internal/scanstore"
 )
 
 //go:embed static/app.css
@@ -73,7 +74,7 @@ type UI struct {
 	cfg      Config
 	log      *slog.Logger
 	scanning atomic.Bool
-	census   censusReader
+	census   *scanstore.RunLedger
 }
 
 // New builds the UI.
@@ -83,7 +84,7 @@ func New(cfg Config) *UI {
 		log = slog.Default()
 	}
 
-	return &UI{cfg: cfg, log: log}
+	return &UI{cfg: cfg, log: log, census: scanstore.OpenRunLedger(cfg.CensusStore)}
 }
 
 // Routes returns every endpoint the UI mounts.

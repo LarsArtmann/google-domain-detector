@@ -42,20 +42,20 @@ func (ui *UI) renderMergedRuns(w http.ResponseWriter, r *http.Request) {
 	var failures []string
 
 	if ui.cfg.WebStore != "" {
-		summaries, err := ui.webSummaries(r.Context())
+		runs, err := ui.webRuns(r.Context())
 		if err != nil {
 			failures = append(failures, err.Error())
 		} else {
-			view.Runs = append(view.Runs, rowsFromSummaries(summaries, scopeAll.basePath(), scopeWeb)...)
+			view.Runs = append(view.Runs, rowsFromViews(runs, scopeAll.basePath(), scopeWeb)...)
 		}
 	}
 
 	if ui.cfg.CensusStore != "" {
-		summaries, err := ui.censusSummaries(r.Context())
+		runs, err := ui.censusRuns(r.Context())
 		if err != nil {
 			failures = append(failures, err.Error())
 		} else {
-			view.Runs = append(view.Runs, rowsFromSummaries(summaries, scopeAll.basePath(), scopeCensus)...)
+			view.Runs = append(view.Runs, rowsFromViews(runs, scopeAll.basePath(), scopeCensus)...)
 		}
 	}
 
@@ -92,7 +92,7 @@ func (ui *UI) renderRuns(w http.ResponseWriter, r *http.Request, scope runScope)
 		return
 	}
 
-	summaries, err := ui.censusSummaries(r.Context())
+	runs, err := ui.censusRuns(r.Context())
 	if err != nil {
 		view.ErrorMsg = err.Error()
 		ui.render(w, r, http.StatusInternalServerError, view)
@@ -100,17 +100,17 @@ func (ui *UI) renderRuns(w http.ResponseWriter, r *http.Request, scope runScope)
 		return
 	}
 
-	if len(summaries) == 0 {
+	if len(runs) == 0 {
 		view.Notice = scope.emptyStoreNotice()
 	}
 
-	view.Runs = rowsFromSummaries(summaries, scope.basePath(), scope)
+	view.Runs = rowsFromViews(runs, scope.basePath(), scope)
 	ui.render(w, r, http.StatusOK, view)
 }
 
-// webSummaries lists the UI journal's runs through the projection read model
-// (the UI store is small, so Open + settle is cheap and current).
-func (ui *UI) webSummaries(ctx context.Context) ([]scanstore.RunSummary, error) {
+// webRuns lists the UI journal's runs through the projection read model (the
+// UI store is small, so Open + settle is cheap and current).
+func (ui *UI) webRuns(ctx context.Context) ([]scanstore.RunView, error) {
 	sys, err := scanstore.Open(ctx, ui.cfg.WebStore)
 	if err != nil {
 		return nil, fmt.Errorf("open UI journal %s: %w", ui.cfg.WebStore, err)
@@ -127,7 +127,7 @@ func (ui *UI) webSummaries(ctx context.Context) ([]scanstore.RunSummary, error) 
 		return nil, fmt.Errorf("list UI runs: %w", err)
 	}
 
-	return summariesFromViews(runs), nil
+	return runs, nil
 }
 
 // handleRunDetail opens one run from whichever journal holds it: UI runs
@@ -276,28 +276,28 @@ func unknownRunView(ui *UI, scope runScope, runID string) page {
 	}
 }
 
-// rowsFromSummaries maps journal summaries onto the ledger view model.
-func rowsFromSummaries(summaries []scanstore.RunSummary, base string, scope runScope) []runRow {
-	rows := make([]runRow, 0, len(summaries))
+// rowsFromViews maps ledger rows onto the view model.
+func rowsFromViews(runs []scanstore.RunView, base string, scope runScope) []runRow {
+	rows := make([]runRow, 0, len(runs))
 
-	for _, summary := range summaries {
+	for _, run := range runs {
 		status := "running"
-		if summary.Completed {
+		if run.Completed {
 			status = "completed"
 		}
 
 		rows = append(rows, runRow{
-			ID:               summary.RunID,
+			ID:               run.RunID,
 			Source:           scope.sourceLabel(),
-			Href:             base + "/" + summary.RunID,
-			StartedAt:        summary.StartedAt,
+			Href:             base + "/" + run.RunID,
+			StartedAt:        run.StartedAt,
 			Status:           status,
-			Domains:          summary.Counts.Scanned,
-			WorkspaceCertain: summary.Counts.WorkspaceCertain,
-			WorkspaceLikely:  summary.Counts.WorkspaceLikely,
-			GCP:              summary.Counts.GCPCertain,
-			Errors:           summary.Counts.Errors,
-			Wave:             summary.Wave,
+			Domains:          run.Counts.Scanned,
+			WorkspaceCertain: run.Counts.WorkspaceCertain,
+			WorkspaceLikely:  run.Counts.WorkspaceLikely,
+			GCP:              run.Counts.GCPCertain,
+			Errors:           run.Counts.Errors,
+			Wave:             run.Wave,
 		})
 	}
 
