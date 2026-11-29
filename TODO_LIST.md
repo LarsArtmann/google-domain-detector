@@ -106,6 +106,14 @@ Harvested from docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.m
 list is one-to-one with the report, numbered in report order).
 
 - [ ] `scanstore.OpenReadOnly(dsn)` capability wrapper; make the census read path compile only against it.
+- [ ] Add a regression test: `runShow`/`runEnrich` succeed on a journal whose read model was folded but whose projection host never settles (pins the Boot-first contract).
+- [ ] Add `scripts/census-read-smoke.sh`: wall-time-budgeted Boot, `runs`, `show`, `RunByID` against the real census journal; never during a wave.
+- [ ] Re-run the full gate set on the Boot-first change: `go test ./...`, `-race` on web+cli, `buildflow`, `nix build .#default`.
+- [ ] Profile `scanstore.Boot` on the census journal (57 s cold, 12-27 s warm): which step dominates, and can reads skip it.
+- [ ] Condense AGENTS.md back under 219 lines deliberately; merge the templ bullets and the two jq notes.
+- [ ] Move the "kill is a no-op / pgrep is not liveness / check `/proc`" note to the top of Gotchas in AGENTS.md.
+- [ ] Push the current HEAD to `origin` and `github`; watch CI green on the exact commit (release law).
+- [ ] Decide whether `show`/`enrich` print a one-line warning when the boot took more than 10 s (read model as of the last CLI write).
 - [ ] File the go-cqrs-lite projection-host issue (verify-before-filing first), with the measured numbers and a one-command repro.
 - [ ] Switch `show` to Boot + `LatestObservation` with a fold fallback, so per-domain queries work on census journals.
 - [ ] Same for `enrich` where it only reads.
