@@ -156,7 +156,7 @@ order; all are added to TODO_LIST.md.
 | `go test ./internal/cli/ ./internal/scanstore/ ./internal/web/` | ok (3 pkgs) |
 | `golangci-lint run ./internal/cli/... ./internal/scanstore/...` | 0 issues |
 | `gofmt -l internal` | empty |
-| `docs-gates run .` | 10/10 PASS |
+| `docs-gates run .` | 10/10 PASS (cadence went red at 16 unarchived reports after this report landed; fixed by archiving the fully-resolved 10-48 report with a live-remainder banner, not by an exemption) |
 | Live `show` on census.db | ok, 57.2 s |
 | Live UI `:8118` `/health`, `/runs`, `/census` | 200 / rows present / 200 in 2.6 ms |
 | NOT run: full `go test ./...`, `-race`, `buildflow`, `nix build .#default`, `nix flake check`, CI | — |

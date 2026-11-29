@@ -1,3 +1,5 @@
+> **Live remainder:** every §f item is harvested into TODO_LIST.md (rows de-numbered 2026-11-29); the three §g questions are DECIDED in docs/status/2026-11-29_15-05_boot-first-show-enrich-decisions-closed.md (Boot-first `show`/`enrich`, summary + `replay` command in the browser, auto-discovery kept). Superseded there and archived 2026-11-29.
+
 # Status — `/runs` was empty, and the census ledger could never render at census scale
 
 **Scope of this report:** the session that started from the question

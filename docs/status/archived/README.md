@@ -51,3 +51,10 @@ self-completing session narratives — every numbered item cites its own
 landing commit ("executed and PASSED", "released at tag"). No synthetic
 strikes were added; their harvest state is covered by the audit-all gate
 (green at archive time).
+
+## 2026-11-29 15:05 archive pass (decisions-closed cadence run)
+
+One report moved by hand after `docs-gates freshness` reported 0 unharvested §f
+items: **2026-11-29_10-48 runs-empty-census-ledger-read-path**. Its three
+§g questions are decided in the 15:05 report; its 50 §f rows live in
+TODO_LIST.md. Banner at the top names the owning docs.
