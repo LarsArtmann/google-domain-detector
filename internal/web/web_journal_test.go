@@ -153,7 +153,7 @@ func assertCensusPages(t *testing.T, m *http.ServeMux, censusID string) {
 	}
 
 	rec = get(m, "/census/"+censusID)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "tranco1m-z") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "tranco1m-b") {
 		t.Fatalf("census summary missing the run's wave (status %d)", rec.Code)
 	}
 
