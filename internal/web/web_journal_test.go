@@ -96,34 +96,9 @@ func TestWebStoreIsolationFromCensusStore(t *testing.T) {
 	webPath := filepath.Join(dir, "web.db")
 
 	// Seed the census journal with one CLI-shaped run.
-	census, err := scanstore.Open(ctx, censusPath)
+	censusID, err := seedCensusJournal(ctx, censusPath)
 	if err != nil {
-		t.Fatalf("open census store: %v", err)
-	}
-
-	recorder := scanstore.NewRecorder(census)
-	runID := scanstore.NewRunID()
-
-	if err := recorder.StartScan(ctx, runID, "", "tranco1m-z", 1, 0, 4); err != nil {
-		t.Fatalf("start census run: %v", err)
-	}
-
-	if err := recorder.Observe(ctx, runID, classify.Result{Domain: "census.example"}); err != nil {
-		t.Fatalf("observe census run: %v", err)
-	}
-
-	if err := recorder.CompleteScan(ctx, runID, time.Second, classify.Counts{Scanned: 1}); err != nil {
-		t.Fatalf("complete census run: %v", err)
-	}
-
-	if err := census.Close(); err != nil {
-		t.Fatalf("close census store: %v", err)
-	}
-
-	// Read the run's ledger ID back: the journal stores the bare ULID.
-	censusID, err := listSingleRun(ctx, censusPath)
-	if err != nil {
-		t.Fatalf("read census ledger: %v", err)
+		t.Fatalf("seed census journal: %v", err)
 	}
 
 	m := mux(newTestUI(googleMX(), webPath, censusPath))
@@ -261,33 +236,9 @@ func TestMergedRunsListsCensusRuns(t *testing.T) {
 	ctx := context.Background()
 	censusPath := filepath.Join(t.TempDir(), "census.db")
 
-	census, err := scanstore.Open(ctx, censusPath)
+	censusID, err := seedCensusJournal(ctx, censusPath)
 	if err != nil {
-		t.Fatalf("open census store: %v", err)
-	}
-
-	recorder := scanstore.NewRecorder(census)
-	runID := scanstore.NewRunID()
-
-	if err := recorder.StartScan(ctx, runID, "", "tranco1m-b", 1, 0, 4); err != nil {
-		t.Fatalf("start census run: %v", err)
-	}
-
-	if err := recorder.Observe(ctx, runID, classify.Result{Domain: "census.example"}); err != nil {
-		t.Fatalf("observe census run: %v", err)
-	}
-
-	if err := recorder.CompleteScan(ctx, runID, time.Second, classify.Counts{Scanned: 1}); err != nil {
-		t.Fatalf("complete census run: %v", err)
-	}
-
-	if err := census.Close(); err != nil {
-		t.Fatalf("close census store: %v", err)
-	}
-
-	censusID, err := listSingleRun(ctx, censusPath)
-	if err != nil {
-		t.Fatalf("read census ledger: %v", err)
+		t.Fatalf("seed census journal: %v", err)
 	}
 
 	m := mux(newTestUI(googleMX(), "", censusPath))
@@ -334,4 +285,67 @@ func TestReplayErrorMessage(t *testing.T) {
 	if msg := replayErrorMessage("run-1", scanstore.ErrUnknownRun); msg != "Run run-1 is not in this journal." {
 		t.Errorf("ErrUnknownRun message = %q", msg)
 	}
+}
+
+// TestCensusLedgerBootingNotice proves the census pages answer instantly
+// while the journal is still booting: a cold census-scale store takes minutes
+// on its first read, and a request must not hang (or time out) for that.
+func TestCensusLedgerBootingNotice(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	censusPath := filepath.Join(t.TempDir(), "census.db")
+
+	if _, err := seedCensusJournal(ctx, censusPath); err != nil {
+		t.Fatalf("seed census journal: %v", err)
+	}
+
+	ui := New(Config{Resolver: googleMX(), Version: "test", CensusStore: censusPath})
+	m := mux(ui)
+
+	rec := get(m, "/census")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "still booting") {
+		t.Fatalf("unwarmed census page must say it is booting (status %d)", rec.Code)
+	}
+
+	rec = get(m, "/runs")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "still booting") {
+		t.Fatalf("unwarmed merged ledger must say the census journal is booting (status %d)", rec.Code)
+	}
+
+	ui.WarmCensus(ctx)
+
+	rec = get(m, "/census")
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "still booting") {
+		t.Fatalf("warmed census page must render the ledger (status %d)", rec.Code)
+	}
+}
+
+// seedCensusJournal journals one completed run and returns its ID.
+func seedCensusJournal(ctx context.Context, path string) (string, error) {
+	census, err := scanstore.Open(ctx, path)
+	if err != nil {
+		return "", err
+	}
+
+	recorder := scanstore.NewRecorder(census)
+	runID := scanstore.NewRunID()
+
+	if err := recorder.StartScan(ctx, runID, "", "tranco1m-b", 1, 0, 4); err != nil {
+		return "", err
+	}
+
+	if err := recorder.Observe(ctx, runID, classify.Result{Domain: "census.example"}); err != nil {
+		return "", err
+	}
+
+	if err := recorder.CompleteScan(ctx, runID, time.Second, classify.Counts{Scanned: 1}); err != nil {
+		return "", err
+	}
+
+	if err := census.Close(); err != nil {
+		return "", err
+	}
+
+	return listSingleRun(ctx, path)
 }

@@ -55,9 +55,11 @@ func googleMX() *script {
 	}}
 }
 
-// newTestUI builds a UI over the scripted resolver.
+// newTestUI builds a UI over the scripted resolver, warmed the way `serve`
+// warms it: the census handle is booted before the first page view, so ledger
+// pages answer from data instead of the boot notice.
 func newTestUI(res resolve.Resolver, webStore, censusStore string) *UI {
-	return New(Config{
+	ui := New(Config{
 		Resolver:    res,
 		Version:     "test",
 		WebStore:    webStore,
@@ -65,6 +67,9 @@ func newTestUI(res resolve.Resolver, webStore, censusStore string) *UI {
 		Workers:     4,
 		Timeout:     2 * time.Second,
 	})
+	ui.WarmCensus(context.Background())
+
+	return ui
 }
 
 // mux mounts the UI's own routes exactly as serve does.
