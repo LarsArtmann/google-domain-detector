@@ -140,7 +140,7 @@ and the upstream go-cqrs-lite root cause (not investigated, not filed).
 13. A release tag including the web UI.
 14. Anything about `nix run .#ui` deployment beyond the repo working directory
     (auto-discovery is cwd-relative, so running it from elsewhere finds no
-    census journal). 
+    census journal).
 
 ## d) TOTALLY FUCKED UP (mine, in this session)
 

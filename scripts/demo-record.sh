@@ -30,7 +30,7 @@ fi
 mkdir -p "$work"
 head -60 "$input" >"$work/demo60.txt"
 
-export GOCACHE=${GOCACHE:-$HOME/.cache/go-build-demo} GOMODCACHE=${GOMODCACHE:-$HOME/go/pkg/mod}
+export GOCACHE=${GOCACHE:-/mnt/buildcache/go-build} GOMODCACHE=${GOMODCACHE:-/mnt/buildcache/go-mod}
 (cd "$repo" && go build -o "$work/gdd-demo" ./cmd/google-domain-detector)
 
 GDD="$work/gdd-demo"

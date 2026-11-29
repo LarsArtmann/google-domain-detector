@@ -23,8 +23,9 @@ import (
 // complete and answers in ~10 ms. Every CLI write Opens the journal, so the
 // model is current in practice; a journal whose model was never written
 // (hand-built, legacy, host-bypassing writer) is covered by the journal walk
-// instead of a fold. `show`/`enrich` read the same persisted model via Boot
-// for the same reason.
+// instead of a fold. `show`/`enrich` Boot too and point-read
+// each domain's own stream (LatestObservation), so they answer an unfolded
+// tail while this ledger's model waits for the next Open.
 //
 // One handle per process: Boot costs ~12-27 s on a census-scale journal, far
 // too much per request. The ledger is safe for concurrent reads.

@@ -28,9 +28,11 @@ go run ./cmd/google-domain-detector serve --census-store scans.db   # same, from
 
 Event-sourced scans: `scan --event-store FILE.db` journals every run;
 `replay --event-store FILE.db [--run ID]` rebuilds the report from the journal
-alone, no DNS. Manual go needs the cache guard: `export
-GOCACHE=$HOME/.cache/go-build-demo GOMODCACHE=$HOME/go/pkg/mod`. Web assets
-are COMMITTED and freshness-gated (`checks.templ-freshness`): regenerate via
+alone, no DNS. Manual go uses the host-standard cache (owner directive
+2026-11-29: `/mnt/buildcache` is THE cache for all Go projects, no per-project
+tree under `~/.cache`): `export GOCACHE=/mnt/buildcache/go-build
+GOMODCACHE=/mnt/buildcache/go-mod` — the session env already exports them. Web
+assets are COMMITTED and freshness-gated (`checks.templ-freshness`): regenerate via
 `nix develop -c scripts/web-assets.sh` after editing `views.templ` or bumping
 `templ-components`/`a-h/templ` (it guards the templ CLI version; flake pin =
 go.mod pin).
@@ -47,7 +49,7 @@ go.mod pin).
 | `internal/scan`      | worker pool, per-domain timeout, NXDOMAIN short-circuit, DKIM probe only when MX+SPF silent; `Options.OnResult` streams finished results to sinks (event store)                                                                                                                                                                    |
 | `internal/render`    | go-output table formats + compact full-evidence JSON DTO                                                                                                                                                                                                                                                                           |
 | `internal/scanstore` | event-sourced persistence via go-cqrs-lite `system.New` composition root: commands/events/deciders, metaengine projections, journal replay, verdict-flip delta (FlipDiff — errored lookups are unknowns, never departures)                                                                                                         |
-| `internal/cli`       | cmdguard wiring; `runScan` takes injected deps (test seam); `domains.go` = streaming chunked input feeder; `show.go` = read-model queries; `serve.go` = web UI on appkit (LAN default, optional basic auth)                                                                                                                        |
+| `internal/cli`       | cmdguard wiring; `runScan` takes injected deps (test seam); `domains.go` = streaming chunked input feeder; `show.go` = per-domain journal point-read; `serve.go` = web UI on appkit (LAN default, optional basic auth)                                                                                                             |
 | `internal/web`       | browser UI: scan form + verdict tables + run ledgers. UI scans journal ONLY into `Config.WebStore`; `Config.CensusStore` is READ-ONLY, read via Boot (no projection host) as read model + per-run stream point reads. `/runs` merges both journals. Handlers build view models, `views.templ` renders; verdicts derived per render |
 
 Rule changes go in `classify` (pure, table-tested). Probe orchestration
@@ -127,21 +129,18 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   `internal/cli.Run` maps that family to usageError (exit 2) via
   `isFlagValueError`; new flag-level usage classes join it.
 - **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
-  import block** — the generator's header already provides it; a duplicate
-  import breaks the build (`templ redeclared`); templ-components sources are
-  the reference pattern. The PATH `templ` CLI can be NEWER than the go.mod
-  pin (1123 vs 1118) — regenerate ONLY via the version-guarded
-  `scripts/web-assets.sh`; `go run .../cmd/templ` needs CLI-only deps
-  (github.com/cli/browser) that must NOT enter go.mod. Value-returning templ
-  helpers are plain Go funcs, never components.
+  import block** (the generator's header provides it; duplicate = `templ
+  redeclared`). The PATH `templ` CLI can be NEWER than the go.mod pin (1123 vs
+  1118): regenerate ONLY via version-guarded `scripts/web-assets.sh`;
+  `go run .../cmd/templ` drags CLI-only deps (github.com/cli/browser) that
+  must NOT enter go.mod. Value-returning templ helpers are plain Go funcs.
 - Library sharp edges: `net.ParseIP` returns 16-byte v4-in-6 form
   (`ranges.Set.Contains` unmaps); cmdguard battery commands (`version`,
   `doctor`, `describe`) print to process stdout, not the injected writer;
   go-output's root module registers NOTHING (the blank imports in
-  `internal/render` are load-bearing); `encoding/json/v2`'s jsontext ERRORS
-  on invalid UTF-8 where v1 coerced (see the hostile-TXT gotcha).
-- **jq on this host is a SHIM**: breaks on relative paths, no auto-iterate
-  (explicit `.[]`); `select(...)` drops null rows — count via `// "none"`.
+  `internal/render` are load-bearing); `encoding/json/v2` jsontext ERRORS on
+  invalid UTF-8 where v1 coerced. **jq here is a SHIM**: relative paths break,
+  no auto-iterate (explicit `.[]`), `select(...)` drops nulls (count `// "none"`).
 - `DomainObservedPayload` carries evidence only, never verdicts — they are
   derived by `classify.Result` methods (split-brain rule for every payload).
 - **A hostile DNS record can poison journal decodability (2026-11-13, wave
@@ -164,11 +163,10 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   immediate `ListRuns` saw ZERO runs). Census-scale reads NEVER settle:
   run ledgers go through `scanstore.RunLedger` (Boot + persisted read model,
   journal-walk fallback when the model is EMPTY — it never folds); `show`/
-  `enrich` Boot and read the persisted model too (2026-11-29), so a tail
-  written without a host is briefly invisible to them — every CLI write
-  Opens and drains it. `WaitProjectionsSettled` stays ONLY on the small UI
-  store (`web/runs_page.go`); recording paths must NOT settle. `--resume` is
-  immune (journal walk via Boot).
+  `enrich` Boot + POINT-READ the domain stream (`LatestObservation`; Boot
+  alone never folds a tail), so they stay exact on an unfolded store.
+  `WaitProjectionsSettled` stays ONLY on the small UI store
+  (`web/runs_page.go`); recording paths must NOT settle; `--resume` is immune.
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`
@@ -176,13 +174,13 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   STARTED run (an aborted soak/pilot counts) and silently skips its
   observed domains — wave A lost 2,731/100,000 to it; waves run fresh or
   `--resume <run-id>`, and `census-gate.sh --manifest` catches gaps (exit 4).
-- Raising the go.mod `go` directive can break the INSTALLED buildflow binary
-  (its analyzers run the Go they were built with). Floor stays `go 1.27.2`
-  (tidy ENFORCES it); ignore go-version-auto-configure's "major.minor only"
-  advice. BuildFlow#56: the pre-commit hook fails valid commits (its older
-  embedded toolchain demands a `go mod tidy` the repo toolchain proves is a
-  no-op) — verify via direct gates, commit `--no-verify`; `--fix` may
-  auto-condense this file to the 220-line cap (agents-md-size).
+- Raising the go.mod `go` directive can break the INSTALLED buildflow binary (its
+  analyzers run the Go they were built with). Floor stays `go 1.27.2` (tidy ENFORCES
+  it); ignore go-version-auto-configure's "major.minor only". BuildFlow#56: the
+  pre-commit hook fails valid commits (its older embedded toolchain demands a `go mod
+  tidy` the repo toolchain proves is a no-op) — verify via direct gates, commit
+  `--no-verify`. agents-md-size counts one MORE line than `wc -l` (keep `wc -l` ≤ 219;
+  `--fix` may auto-condense to the cap).
 - docs-gates verdicts can differ between pre-commit hook (`--build-mode
   pre-commit --staged-only`) and a direct run — diagnose with a direct run.
 - Session start: `gh run list --limit 3` before acting (the v0.1.0 tag sat on

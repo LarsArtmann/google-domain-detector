@@ -26,9 +26,9 @@ type ShowFlags struct {
 
 var errShowNeedsOneDomain = errors.New("show needs exactly one domain: show example.com --event-store scans.db")
 
-// runShow prints one domain's latest observation from the read model: the
+// runShow prints one domain's latest observation from its journal stream: the
 // verdicts its evidence implies, how often the store has observed it, and
-// which run saw it last. No DNS, no journal walk.
+// which run saw it last. No DNS, no read model, no journal walk.
 func runShow(ctx context.Context, f ShowFlags, args []string, stdout, stderr io.Writer) error {
 	if f.EventStore == "" {
 		return usageError(errEventStoreRequired)

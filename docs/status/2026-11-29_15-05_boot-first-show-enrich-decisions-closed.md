@@ -5,6 +5,14 @@ window 12:23–15:05 CET. Scope: ONLY the leftovers of
 [2026-11-29_10-48](2026-11-29_10-48_runs-empty-census-ledger-read-path.md)
 (its §g questions, its "exact next steps" 2–5). No new research.
 
+> **Superseded in part (2026-11-29 16:25 CET):** decision 1 and §g question 1
+> below are closed. A regression test proved that Boot does NOT drain a tail
+> (Boot-first `show`/`enrich` read a stale model, no window: a miss stayed a
+> miss). Fix: `scanstore.LatestObservation` now point-reads the domain stream
+> from the journal (exact, microseconds, no ~50 s walk). The remaining Boot
+> cost is upstream (`ensureTypedStreamLog` backfill full-scans 866,931 rows
+> per boot; TODO_LIST has the profiled diagnosis). Item 9 is moot.
+
 ## What was asked
 
 The previous report ended waiting on three owner decisions (§g) and four
@@ -14,19 +22,19 @@ reasoning recorded under each.
 
 ## a) FULLY DONE (verified this session)
 
-| # | Item | Verification |
-| --- | --- | --- |
-| 1 | **`show` reads via Boot + persisted read model** (`internal/cli/show.go`): `scanstore.Open` + `WaitProjectionsSettled` replaced by `scanstore.Boot`. | `go test ./internal/cli/` ok; live census run below |
-| 2 | **`enrich` reads via Boot** (`internal/cli/enrich.go`), same edit. It only ever read (`enrichRow` → `LatestObservation`). | `go test ./internal/cli/` ok |
-| 3 | **Live census proof for `show`**: `show 0-24.jp --event-store reports/census/census.db` returned a table (none-class row) in **57.2 s wall**, exit 0. | Before this session that command died after ~3 m 21 s with "projections did not settle" |
-| 4 | **TODO_LIST tidy**: all 50 harvested rows stripped of their `- [ ] N.` numeric prefixes (regex, 50 substitutions, report order kept). | `rg -c '^- \[ \] [0-9]+\.'` → 0 matches |
-| 5 | **Stale `//nolint:golines` in `serve.go`**: checked, already absent (the earlier `golines -w` pass had removed it with its reason). | `rg` empty |
-| 6 | **AGENTS.md read-model bullet rewritten**: `show`/`enrich` Boot and read the persisted model; `WaitProjectionsSettled` stays ONLY on the small UI store. | `docs-gates` agents gate PASS |
-| 7 | **`scanstore/runledger.go` doc comment** extended: "`show`/`enrich` read the same persisted model via Boot for the same reason." | lint 0 issues |
-| 8 | **16-51 report annotated**: prepended a `> **Live remainder:**` banner to `2026-11-28_16-51_web-ui-green-store-split.md` naming the two superseded claims (browser "full replay"; settle-first `show`/`enrich`) and pointing at the 10-48 report. | `docs-gates` annotate gate PASS |
-| 9 | **LAN UI restarted**: nothing was listening on `:8118` any more (old PID 3212718 gone). Started `nix run .#ui` in the background (built `cff4633`), `/health` → 200, `/runs` → census rows present (`tranco1m-a` ×13, `tranco1m-b` ×5 in the first render), `/census` → 200 in 2.6 ms. | live curl |
-| 10 | **Decisions recorded** (see "Decisions" below) for all three open §g questions. | this report |
-| 11 | Gates run after the edits: `go build ./...`; `go test` for `cli`, `scanstore`, `web`; `golangci-lint` for `cli` + `scanstore` (0 issues); `gofmt -l internal` empty; `docs-gates run .` **10/10 PASS**. | see "Not verified" |
+| #  | Item                                                                                                                                                                                                                                                                                   | Verification                                                                            |
+| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1  | **`show` reads via Boot + persisted read model** (`internal/cli/show.go`): `scanstore.Open` + `WaitProjectionsSettled` replaced by `scanstore.Boot`.                                                                                                                                   | `go test ./internal/cli/` ok; live census run below                                     |
+| 2  | **`enrich` reads via Boot** (`internal/cli/enrich.go`), same edit. It only ever read (`enrichRow` → `LatestObservation`).                                                                                                                                                              | `go test ./internal/cli/` ok                                                            |
+| 3  | **Live census proof for `show`**: `show 0-24.jp --event-store reports/census/census.db` returned a table (none-class row) in **57.2 s wall**, exit 0.                                                                                                                                  | Before this session that command died after ~3 m 21 s with "projections did not settle" |
+| 4  | **TODO_LIST tidy**: all 50 harvested rows stripped of their `- [ ] N.` numeric prefixes (regex, 50 substitutions, report order kept).                                                                                                                                                  | `rg -c '^- \[ \] [0-9]+\.'` → 0 matches                                                 |
+| 5  | **Stale `//nolint:golines` in `serve.go`**: checked, already absent (the earlier `golines -w` pass had removed it with its reason).                                                                                                                                                    | `rg` empty                                                                              |
+| 6  | **AGENTS.md read-model bullet rewritten**: `show`/`enrich` Boot and read the persisted model; `WaitProjectionsSettled` stays ONLY on the small UI store.                                                                                                                               | `docs-gates` agents gate PASS                                                           |
+| 7  | **`scanstore/runledger.go` doc comment** extended: "`show`/`enrich` read the same persisted model via Boot for the same reason."                                                                                                                                                       | lint 0 issues                                                                           |
+| 8  | **16-51 report annotated**: prepended a `> **Live remainder:**` banner to `2026-11-28_16-51_web-ui-green-store-split.md` naming the two superseded claims (browser "full replay"; settle-first `show`/`enrich`) and pointing at the 10-48 report.                                      | `docs-gates` annotate gate PASS                                                         |
+| 9  | **LAN UI restarted**: nothing was listening on `:8118` any more (old PID 3212718 gone). Started `nix run .#ui` in the background (built `cff4633`), `/health` → 200, `/runs` → census rows present (`tranco1m-a` ×13, `tranco1m-b` ×5 in the first render), `/census` → 200 in 2.6 ms. | live curl                                                                               |
+| 10 | **Decisions recorded** (see "Decisions" below) for all three open §g questions.                                                                                                                                                                                                        | this report                                                                             |
+| 11 | Gates run after the edits: `go build ./...`; `go test` for `cli`, `scanstore`, `web`; `golangci-lint` for `cli` + `scanstore` (0 issues); `gofmt -l internal` empty; `docs-gates run .` **10/10 PASS**.                                                                                | see "Not verified"                                                                      |
 
 ### Decisions (previous §g, answered)
 
@@ -44,12 +52,12 @@ reasoning recorded under each.
 
 ## b) PARTIALLY DONE
 
-| Item | State | Missing |
-| --- | --- | --- |
-| Full gate re-run | Only targeted gates ran after the `show`/`enrich` edits (see a-11) | `go test ./...` full, `go test -race ./internal/web ./internal/cli`, `buildflow`, `nix build .#default`, `nix flake check` were NOT re-run this session. Risk is low (a 2-file, 6-line change in `cli`), but it is unproven |
-| Staleness-window contract | Behaviour changed and documented | **No test pins it.** No test proves `show`/`enrich` succeed on a journal whose read model was written without ever settling |
-| Boot-notice UX | The first `/runs` render shows "Census journal loading" | Still no auto-refresh or "Check again" control (TODO_LIST row from the previous harvest, untouched) |
-| CI | Nothing pushed, no CI run observed | Release law still unmet for `cff4633` |
+| Item                      | State                                                              | Missing                                                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full gate re-run          | Only targeted gates ran after the `show`/`enrich` edits (see a-11) | `go test ./...` full, `go test -race ./internal/web ./internal/cli`, `buildflow`, `nix build .#default`, `nix flake check` were NOT re-run this session. Risk is low (a 2-file, 6-line change in `cli`), but it is unproven |
+| Staleness-window contract | Behaviour changed and documented                                   | **No test pins it.** No test proves `show`/`enrich` succeed on a journal whose read model was written without ever settling                                                                                                 |
+| Boot-notice UX            | The first `/runs` render shows "Census journal loading"            | Still no auto-refresh or "Check again" control (TODO_LIST row from the previous harvest, untouched)                                                                                                                         |
+| CI                        | Nothing pushed, no CI run observed                                 | Release law still unmet for `cff4633`                                                                                                                                                                                       |
 
 ## c) NOT STARTED
 
@@ -150,13 +158,13 @@ order; all are added to TODO_LIST.md.
 
 ## Verification ledger (this session)
 
-| Gate | Result |
-| --- | --- |
-| `go build ./...` | ok |
-| `go test ./internal/cli/ ./internal/scanstore/ ./internal/web/` | ok (3 pkgs) |
-| `golangci-lint run ./internal/cli/... ./internal/scanstore/...` | 0 issues |
-| `gofmt -l internal` | empty |
-| `docs-gates run .` | 10/10 PASS (cadence went red at 16 unarchived reports after this report landed; fixed by archiving the fully-resolved 10-48 report with a live-remainder banner, not by an exemption) |
-| Live `show` on census.db | ok, 57.2 s |
-| Live UI `:8118` `/health`, `/runs`, `/census` | 200 / rows present / 200 in 2.6 ms |
-| NOT run: full `go test ./...`, `-race`, `buildflow`, `nix build .#default`, `nix flake check`, CI | — |
+| Gate                                                                                              | Result                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `go build ./...`                                                                                  | ok                                                                                                                                                                                    |
+| `go test ./internal/cli/ ./internal/scanstore/ ./internal/web/`                                   | ok (3 pkgs)                                                                                                                                                                           |
+| `golangci-lint run ./internal/cli/... ./internal/scanstore/...`                                   | 0 issues                                                                                                                                                                              |
+| `gofmt -l internal`                                                                               | empty                                                                                                                                                                                 |
+| `docs-gates run .`                                                                                | 10/10 PASS (cadence went red at 16 unarchived reports after this report landed; fixed by archiving the fully-resolved 10-48 report with a live-remainder banner, not by an exemption) |
+| Live `show` on census.db                                                                          | ok, 57.2 s                                                                                                                                                                            |
+| Live UI `:8118` `/health`, `/runs`, `/census`                                                     | 200 / rows present / 200 in 2.6 ms                                                                                                                                                    |
+| NOT run: full `go test ./...`, `-race`, `buildflow`, `nix build .#default`, `nix flake check`, CI | —                                                                                                                                                                                     |

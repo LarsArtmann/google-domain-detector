@@ -48,7 +48,7 @@ func enrichColumns() []string {
 // is the header, line 2 the first record.
 const csvFirstDataLine = 2
 
-// runEnrich streams the input CSV through the event store's read model and
+// runEnrich streams the input CSV through the event store's domain streams and
 // writes it back with appended verdict columns — every original column and
 // row preserved verbatim (input parsing never drops rows). Verdicts come
 // from the domain's LATEST observation across all runs; unparseable domain
@@ -135,7 +135,7 @@ func openEnrichInput(inputPath string, stdin io.Reader) (io.Reader, func() error
 	return file, func() error { return file.Close() }, nil
 }
 
-// enrichRows streams every CSV record through the read model, appending the
+// enrichRows streams every CSV record through the journal, appending the
 // verdict cells. It returns the row count and how many rows joined a
 // recorded observation; the caller flushes the writer.
 func enrichRows(

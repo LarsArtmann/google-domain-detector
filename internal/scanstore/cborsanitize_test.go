@@ -2,12 +2,14 @@ package scanstore
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/larsartmann/go-codec"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
+	"github.com/larsartmann/go-cqrs-lite/id/v4"
 
 	"github.com/larsartmann/google-domain-detector/internal/classify"
 )
@@ -66,6 +68,59 @@ func TestSanitizeCBORTextRepairsRealPoisonPayload(t *testing.T) {
 
 	if len(repairedPayload.Evidence) == 0 {
 		t.Fatal("repaired payload lost all evidence")
+	}
+}
+
+// TestLatestObservationRepairsPoisonedPayload pins that the per-domain point
+// read decodes through the same repair path as every journal walk: a store
+// holding the real wave-B poison event must answer `show`/`enrich` the way
+// `replay` answers, not with a decode error.
+func TestLatestObservationRepairsPoisonedPayload(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+
+	sys, err := Boot(ctx, filepath.Join(t.TempDir(), "scans.db"))
+	if err != nil {
+		t.Fatalf("boot: %v", err)
+	}
+
+	defer func() { _ = sys.Close() }()
+
+	blob := poisonPayload(t)
+
+	if err := (codec.CBORCodec{}).Decode(blob, new(DomainObservedPayload)); err == nil {
+		t.Fatal("precondition failed: fixture decodes cleanly, it is no longer the poison case")
+	}
+
+	streamID, err := StreamForDomain("bide-et-musique.com")
+	if err != nil {
+		t.Fatalf("stream id: %v", err)
+	}
+
+	evt, err := event.NewEvent(evtDomainObserved, streamID, StreamTypeDomain, event.Version(1), blob,
+		event.WithEncoding(codec.EncodingCBOR))
+	if err != nil {
+		t.Fatalf("build poisoned event: %v", err)
+	}
+
+	ref := id.NewStreamRef(StreamTypeDomain, streamID)
+
+	if err := sys.EventStore().AppendBatch(ctx, ref, []event.Event{evt}); err != nil {
+		t.Fatalf("append poisoned event: %v", err)
+	}
+
+	view, found, err := LatestObservation(ctx, sys, "bide-et-musique.com")
+	if err != nil {
+		t.Fatalf("latest observation must repair the poisoned payload, got: %v", err)
+	}
+
+	if !found {
+		t.Fatal("latest observation: found=false, want the journaled observation")
+	}
+
+	if view.Domain != "bide-et-musique.com" || len(view.Evidence) == 0 || view.Observations != 1 {
+		t.Errorf("view = %+v, want the repaired bide-et-musique.com observation with evidence", view)
 	}
 }
 

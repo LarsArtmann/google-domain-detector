@@ -45,10 +45,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Read models could serve a stale — or deterministically EMPTY — ledger
   right after opening a journal whose projections had not caught up
   (folds live in projection workers, not dispatch; an `Open` + immediate
-  query raced the staggered catch-up drain). `runs`, `show`, and `enrich`
-  now wait for the workers to settle (`scanstore.WaitProjectionsSettled`)
-  before their first query; recording paths are unaffected and `--resume`
-  is immune (it walks the journal directly).
+  query raced the staggered catch-up drain). Waiting for the workers to
+  settle first then hung and failed outright on census-scale journals,
+  where they never settle inside any useful budget. `show` and `enrich`
+  now read each domain's latest observation straight from its journal
+  stream (`scanstore.LatestObservation`: a point read through the same
+  poison-repair decoder as `replay`), so they are exact even when the
+  read model lags a tail journaled without a projection host. `runs`
+  reads the persisted run ledger with a journal-walk fallback when that
+  ledger is empty. `--resume` is immune (it walks the journal directly).
 - `replay` run listings were silently truncated at 100 runs: metaengine
   `Scan` caps results at 100 unless told otherwise, and `ListRuns` (the
   `--resume`/`--run` selection surface) passed no limit — a journal with

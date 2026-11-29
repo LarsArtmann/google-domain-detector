@@ -106,17 +106,25 @@ Harvested from docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.m
 list is one-to-one with the report, numbered in report order).
 
 - [ ] `scanstore.OpenReadOnly(dsn)` capability wrapper; make the census read path compile only against it.
-- [ ] Add a regression test: `runShow`/`runEnrich` succeed on a journal whose read model was folded but whose projection host never settles (pins the Boot-first contract).
+      Harvested from docs/status/2026-11-29_20-32_self-review-point-read-made-exact-boot-cost-root-caused.md §f
+      (2026-11-29, after the self-review; rows already covered above are not repeated).
+
+- [ ] Decide the fate of the `observation_views` read model (`internal/scanstore/views.go`, `CollectionObservations` + its two folds): since `show`/`enrich` point-read the journal, no production code reads it, yet every `Open` still pays its catch-up fold — retire it (and the `foldByEvent` gotcha in AGENTS.md) or name its consumer (owner question, report §g2).
+- [ ] `LatestObservation`: take the last `scan.domain_observed` event by type, not the stream's last event (the decider emits only that type today; the guard keeps the point read correct if domain streams ever carry another type).
+- [ ] `runs` can list a finished run as not completed — observed, not just suspected: `TestRunLedgerReadsReadModelThenJournal` fails about 2 in 40 runs (`go test ./internal/scanstore -run 'TestRunLedgerReadsReadModelThenJournal$' -count=40`, 2026-11-29 21:03) with `Completed:false` right after `GracefulClose`, the close path `scan` uses: the `scan_completed` fold had not landed in the run ledger read model. It also failed `buildflow` test-coverage at 21:01. Fix direction: `RunLedger.Runs` confirms every run the model reports as open with a `RunByID` point read (about 200 µs each) instead of trusting the fold; keep the test as the regression. Upstream half (close leaves the tail unfolded): go-cqrs-lite#164, filed 2026-11-29.
+- [ ] Guard test: `event.DecodePayloadAuto[DomainObservedPayload]` may appear only inside `decodeObserved` (`internal/scanstore/cborsanitize.go`) — a package-source assertion so no new read site bypasses the poison repair again.
+- [ ] Bench `enrich` on a ≥10k-row CSV against the census journal: it now issues one `EventStore().Load` per row (was one read-model `Get`); unmeasured.
+- [ ] Retire `showAfterScan` in `internal/cli/cli_show_test.go` and its "projection catch-up" comment: `show` no longer races a fold.
+- [ ] De-precondition `TestShowAndEnrichReadUnfoldedTail`: drop the `metaengine.NewReader` reach-in asserting that an unhosted write never folds (a library detail; a go-cqrs-lite that folds on dispatch would fail the test for doing the right thing) and keep only the contract.
+- [ ] Slow-boot feedback for `show`/`enrich`/`runs`: one "opening journal…" line once Boot exceeds ~5 s (cold census boot measured at 2 m 16 s with no output).
+- [ ] Dedupe this file: the 10-48 harvest re-rowed ~14 web-UI items that already exist under "Web UI (`serve`) follow-ups" (body-size cap, HTMX error fragment, web-assets check, preflights, LAN smoke, scripted browser, dark mode, 1000-domain scan, deltas view, supersession page, backup note, systemd unit, release tag, journal location); twelve `[x]` rows also remain although done rows are deleted on sight.
+- [ ] CHANGELOG `[Unreleased]`: no entry for the `serve` web UI, the store split, or `nix run .#ui` (2026-11-28).
+- [ ] Auto-commit daemon: the worktree has been dirty since ~16:00 with HEAD `113ad52` (15:10) still current at 20:34 — confirm the daemon is alive and why its heuristic skipped. (repo: pma)
 - [ ] Add `scripts/census-read-smoke.sh`: wall-time-budgeted Boot, `runs`, `show`, `RunByID` against the real census journal; never during a wave.
-- [ ] Re-run the full gate set on the Boot-first change: `go test ./...`, `-race` on web+cli, `buildflow`, `nix build .#default`.
-- [ ] Profile `scanstore.Boot` on the census journal (57 s cold, 12-27 s warm): which step dominates, and can reads skip it.
-- [ ] Condense AGENTS.md back under 219 lines deliberately; merge the templ bullets and the two jq notes.
+- [ ] Track go-cqrs-lite#163 — sqliteengine `ensureTypedStreamLog` backfill scans `meta_stream_log` on every open (filed 2026-11-29 with the partial-index fix, repro at v4.8.0 / v4.9.2 / master): when a release ships, bump the sqliteengine pin, re-measure Boot on the census journal, and drop the cold-boot cost from the read-path docs.
+- [ ] Condense AGENTS.md with real headroom (it sits at the 220-line cap; every new gotcha forces a condense first).
 - [ ] Move the "kill is a no-op / pgrep is not liveness / check `/proc`" note to the top of Gotchas in AGENTS.md.
 - [ ] Push the current HEAD to `origin` and `github`; watch CI green on the exact commit (release law).
-- [ ] Decide whether `show`/`enrich` print a one-line warning when the boot took more than 10 s (read model as of the last CLI write).
-- [ ] File the go-cqrs-lite projection-host issue (verify-before-filing first), with the measured numbers and a one-command repro.
-- [ ] Switch `show` to Boot + `LatestObservation` with a fold fallback, so per-domain queries work on census journals.
-- [ ] Same for `enrich` where it only reads.
 - [ ] Add `--census-auto-refresh` / a `<meta http-equiv="refresh">` on the boot notice, or a "Check again" button.
 - [ ] Log the census boot duration + outcome at INFO so "why was it slow" is answerable from the log.
 - [ ] Fail `serve` fast (or warn loudly) when `--census-store` names a path that does not exist; today a typo degrades to "no journal".
@@ -151,7 +159,6 @@ list is one-to-one with the report, numbered in report order).
 - [ ] Add `docs/DOMAIN_LANGUAGE.md` terms: "run ledger", "census ledger", "read model", "boot" vs "settle".
 - [ ] Fuzz `RunByID` with hostile stream payloads (invalid UTF-8) to confirm the CBOR sanitizer covers the point-read path too.
 - [ ] `bench` `RunLedger.Runs` on a cold cache so the 12–122 s spread is documented rather than anecdotal.
-- [ ] Check whether `Boot` can be made cheaper (engine probing) — 12 s per process start is the real cost driver.
 - [ ] Add `--census-store` to `nix run .#ui` docs for non-repo working directories.
 - [ ] Alert (log WARN) when auto-discovery picks a store other than the runbook home.
 - [ ] Verify the UI's single-flight guard still holds with the census boot in a goroutine (no shared scan state — should be true; assert it in a test).
@@ -189,10 +196,12 @@ list is one-to-one with the report, numbered in report order).
       this repo's interim is `scanstore.WaitProjectionsSettled`
       (projections.go), pinned by
       `TestWaitProjectionsSettledMakesUnfoldedJournalVisible`. ISSUE
-      DRAFT READY (2026-11-14 ~09:05):
-      docs/review/2026-11-14_08-55-projectionhost-settled-api-issue-draft.md
-      (gap verified at v4.7.1 — no settled/catch-up method;
-      CheckStaleness/LagDuration are time-based; filing is owner-gated).
+      FILED as go-cqrs-lite#136 (2026-11-14, boot-side half) and #164
+      (2026-11-29, `Stop`/`GracefulClose` return with the tail unfolded —
+      the `runs` symptom): draft at
+      docs/review/2026-11-29_21-45_close-leaves-journal-tail-unfolded-issue-draft.md.
+      When releases ship, bump the pins and replace `WaitProjectionsSettled`
+      with the upstream API.
       Library work; post-census (the journal is live mid-wave).
       (repo: go-cqrs-lite)
 - [x] scanstore audit tails CLOSED (2026-11-14 03:02, source-read

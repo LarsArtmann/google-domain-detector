@@ -64,10 +64,12 @@ Last refreshed: 2026-11-21 (wave B complete, post-B bundle landed).
 - `replay --audit-excluded`: supersession audit — every domain whose
   last observation comes from an excluded run (run IDs or wave names),
   the mechanical poison check.
-- `show <domain>` / `runs`: read-model queries (observation history, run
-  ledger with resumed-from links); read-model commands wait for
-  projection workers to settle before querying (no stale/empty ledgers
-  after an unclean close).
+- `show <domain>`: the domain's latest observation straight from its journal
+  stream (a point read through the same poison-repair decoder as `replay`:
+  exact even when the read model lags, microseconds per domain after the
+  boot). `runs`: the persisted run ledger with resumed-from links, with a
+  journal-walk fallback when that ledger is empty. Neither waits for
+  projection workers to settle (they never do on census-scale journals).
 - `--resume ID|latest`: the journal IS the checkpoint.
 - `--wave` stamps census waves into the journal; ruleset ID stamped on
   every run + observation (detection provenance).

@@ -1,8 +1,10 @@
 # projectionhost: ship a settled / catch-up API (upstream issue draft)
 
-**Status:** DRAFT — ready to file against `github.com/larsartmann/go-cqrs-lite`
-(repo: go-cqrs-lite), component `projectionhost/v4` (pin at writing:
-v4.7.1). Not filed: upstream communication is owner-gated.
+**Status:** FILED — this report is upstream as `go-cqrs-lite#136`
+(created 2026-11-14 13:09 UTC; status line corrected 2026-11-29, it still
+said "not filed"). The shutdown half of the same gap is `#164`
+(2026-11-29): `Stop`/`GracefulClose` return with the journal tail unfolded,
+draft at `2026-11-29_21-45_close-leaves-journal-tail-unfolded-issue-draft.md`.
 **Reference implementation:** this repo's interim
 `internal/scanstore/projections.go` (`WaitProjectionsSettled`), pinned by
 `TestWaitProjectionsSettledMakesUnfoldedJournalVisible`.
