@@ -4,6 +4,17 @@ Closed history — every item carried a resolution marker when the file
 moved here. Do not reopen archived work; the living docs
 (TODO_LIST.md, ROADMAP.md, docs/census.md, AGENTS.md) own open work.
 
+## 2026-11-29 archive pass (census read-path cadence run)
+
+One report moved by the cadence gate after the census read-path session
+(the unarchived count crossed 15):
+
+- **2026-11-28_13-50 web-UI build snapshot** — superseded the same day by
+  2026-11-28_16-51; every §f row already carried a `Superseded — …` verdict
+  from the 2026-11-29 docs-health pass, and `docs-gates rows --strict`
+  reports it clean. Its live work lives in TODO_LIST.md (web UI rows) and
+  AGENTS.md (store split, census read path).
+
 ## 2026-11-29 archive pass (docs-health cadence run)
 
 Two reports moved, both carrying a `Live remainder` banner that names the

@@ -1,3 +1,5 @@
+> **Live remainder:** every §f item is superseded or routed; the living work lives in TODO_LIST.md (web UI rows) and AGENTS.md (store split + census read path). Superseded by docs/status/2026-11-28_16-51_web-ui-green-store-split.md on 2026-11-29; archived 2026-11-29.
+
 > **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md (2026-11-29).** This snapshot lists a red build and three open owner questions; the later session answered all three, landed the CSS pipeline, the `serve` command, the store split and the tests. Kept verbatim as history — do not act on its status lines.
 
 # Status — Web UI for Google Domain Detector (build session)
