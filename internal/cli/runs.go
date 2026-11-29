@@ -17,8 +17,8 @@ import (
 
 type RunsFlags struct {
 	EventStore string `flag:"event-store" help:"SQLite event store written by scan --event-store" env:"EVENT_STORE"`
-	Format     string `flag:"format" help:"Output format" default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
-	Color      string `flag:"color" help:"Terminal colors for table output" default:"auto" values:"auto,always,never"`
+	Format     string `flag:"format"      help:"Output format"                                                      default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
+	Color      string `flag:"color"       help:"Terminal colors for table output"                                   default:"auto"  values:"auto,always,never"`
 }
 
 // runRuns lists every recorded scan run from the read model, newest first,

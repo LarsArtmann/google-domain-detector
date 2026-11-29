@@ -63,10 +63,10 @@ func TestScanMultiChunkRunRecordsAndReplays(t *testing.T) {
 
 	store := filepath.Join(t.TempDir(), "scans.db")
 
-	domains := make(
-		[]string,
-		11,
-	) //nolint:makezero // presized, index-filled (input-order contract); 4 + 4 + 3 chunks
+	// presized, index-filled (input-order contract); 4 + 4 + 3 chunks
+	//
+	//nolint:makezero
+	domains := make([]string, 11)
 	for i := range domains {
 		domains[i] = fmt.Sprintf("d%d.example", i)
 	}

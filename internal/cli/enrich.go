@@ -22,8 +22,8 @@ import (
 //
 
 type EnrichFlags struct {
-	EventStore string `flag:"event-store" help:"SQLite event store written by scan --event-store" env:"EVENT_STORE"`
-	Input      string `flag:"input" help:"CSV with a domain/website/url column ('-' reads stdin)" short:"i"`
+	EventStore string `flag:"event-store" help:"SQLite event store written by scan --event-store"       env:"EVENT_STORE"`
+	Input      string `flag:"input"       help:"CSV with a domain/website/url column ('-' reads stdin)"                   short:"i"`
 }
 
 var (

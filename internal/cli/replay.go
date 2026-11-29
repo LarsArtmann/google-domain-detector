@@ -19,13 +19,13 @@ import (
 //
 
 type ReplayFlags struct {
-	EventStore    string `flag:"event-store" help:"SQLite event store written by scan --event-store" env:"EVENT_STORE"`
-	Run           string `flag:"run" help:"Rebuild this run ID (default: the most recent run)"`
-	Since         string `flag:"since" help:"Diff mode: report only domains whose verdict flipped since this run ID (the adoption/departure signal)"`
+	EventStore    string `flag:"event-store"    help:"SQLite event store written by scan --event-store"                                                                                                                                                             env:"EVENT_STORE"`
+	Run           string `flag:"run"            help:"Rebuild this run ID (default: the most recent run)"`
+	Since         string `flag:"since"          help:"Diff mode: report only domains whose verdict flipped since this run ID (the adoption/departure signal)"`
 	AuditExcluded string `flag:"audit-excluded" help:"Supersession audit: list every domain whose last journal observation comes from one of these comma-separated run IDs or wave names (bare or wave:NAME; the poison check; --run/--since/--only must be unset)"`
-	Format        string `flag:"format" help:"Output format" default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
-	Only          string `flag:"only" help:"Report only matching domains" default:"all" values:"all,workspace,gcp,google"`
-	Color         string `flag:"color" help:"Terminal colors for table output" default:"auto" values:"auto,always,never"`
+	Format        string `flag:"format"         help:"Output format"                                                                                                                                                                                                                  default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
+	Only          string `flag:"only"           help:"Report only matching domains"                                                                                                                                                                                                   default:"all"   values:"all,workspace,gcp,google"`
+	Color         string `flag:"color"          help:"Terminal colors for table output"                                                                                                                                                                                               default:"auto"  values:"auto,always,never"`
 }
 
 // runSummaryLine is the one-line run readout shared by scan and replay:
