@@ -183,16 +183,15 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   auto-condense this file to the 220-line cap (agents-md-size).
 - docs-gates verdicts can differ between pre-commit hook (`--build-mode
   pre-commit --staged-only`) and a direct run — diagnose with a direct run.
-- Session start: `gh run list --limit 3` before acting (the v0.1.0 tag
-  sat on red CI unnoticed). Release law: local green gates do NOT substitute
-  for CI green on the exact pushed commit — tag only after the push-triggered
-  CI run completes green; CI race suite uses `-timeout 20m`.
+- Session start: `gh run list --limit 3` before acting (the v0.1.0 tag sat on
+  red CI unnoticed). Release law: local green gates do NOT substitute for CI
+  green on the exact pushed commit — tag only after that CI run is green.
 - gh's Go-resolved DNS dies intermittently on this host while SSH keeps
   working: retry later or use the documented `curl --resolve
   api.github.com:443:<IP>` + token pattern; SSH pushes are unaffected.
-- BuildFlow's result cache replays FAILED step results verbatim — re-run
-  with `BUILDFLOW_NO_RESULT_CACHE=1 -s <step>`; never two concurrent
-  `-race ./...` lanes on this host (phantom failures).
+- BuildFlow's result cache replays FAILED steps verbatim — re-run with
+  `BUILDFLOW_NO_RESULT_CACHE=1 -s <step>`; never two concurrent `-race ./...`
+  lanes here (phantom failures).
 
 ## Git remotes
 
