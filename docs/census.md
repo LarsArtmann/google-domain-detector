@@ -235,7 +235,13 @@ operator decision, not an accounting default.
   tar.gz + sha256 sidecar. The wave runner calls it automatically into
   `reports/census/snapshots/` with label `<wave>-complete-<ts>`;
   wave A (launched before this existed) gets a manual snapshot at
-  completion.
+  completion. Retention: only the LAST snapshot per wave is kept — the
+  journal is append-only, so each later tarball contains every earlier
+  state; superseded intermediates were trashed 2026-11-29 (keeps
+  `tranco1m-a-nxfix-complete-20261113-0843` + restore-verified
+  `tranco1m-b-complete-20261115-2005`). Versioned forwarder-era `gdd`
+  binaries under `reports/census/unbound/` follow the same rule
+  (PROVENANCE.md stamps remain authoritative; keeps `gdd-20261113b`).
 - Ruleset: waves run under `classify.CurrentRuleset` (stamped into every
   event; provenance test pins it). Any detection-rule change MUST bump
   the ruleset before the next wave.
