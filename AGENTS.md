@@ -71,30 +71,30 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   when absent) but the UI NEVER writes it — census `runs`, `--resume latest`,
   and the supersession audit assume census runs only. Never "simplify" the
   two configs into one.
-- **Census pages read the journal WITHOUT the projection host (2026-11-29,
-  measured):** `Boot` + `ListRuns` = persisted read model (~10 ms), `Boot` +
-  `RunByID` = one run stream (~200 µs, ruleset included); browser never
-  replays census verdicts (100k-row tables are the CLI's job). `Open` +
-  `WaitProjectionsSettled` NEVER settles on census scale
-  ("projections=running(processed=0)", 60 s budget, ~3 min wall) — UI store
-  only. One boot per process (`web/census.go`): Boot costs ~12-27 s there.
+- **Census reads skip the projection host (2026-11-29, measured):** read
+  model ~10 ms, `RunByID` = one run stream ~200 µs (ruleset included); the
+  browser never replays census verdicts (100k-row tables are the CLI's job).
+  `Open` + `WaitProjectionsSettled` NEVER settles on census scale
+  ("projections=running(processed=0)", 60 s budget, ~3 min wall) — settle-
+  first reads hang then FAIL there while the model is complete. One boot per
+  process (`RunLedger`); Boot costs ~12-27 s.
 - GCP IP matching uses **cloud.json only**, never goog.json: google.com
   itself must NOT flag as GCP by address.
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
   must never match. CNAME self-targets (LookupCNAME returning the host) are
   not evidence; CNAME lookup errors are never domain errors.
 - Lookup failures set `Result.Err` **only when the domain yielded zero
-  evidence**; a partial failure with evidence is a normal result.
-- Input parsing never fails the run for bad rows — skip + report count.
+  evidence**; a partial failure with evidence is normal, and bad input rows
+  are skipped + counted, never run-fatal.
 
 ## Gotchas
 
-- **Go's resolver conflates NXDOMAIN and NODATA into one `IsNotFound`
-  error** ("no such host" for both; Go 1.27 constructs `errNoSuchHost` for
-  each) — reading it as "the domain is dead" stamped ~90% of wave A's
-  22,010 NX verdicts false. Name existence MUST go through
-  `resolve.LookupExistence` (rcode oracle); below Exists, sub-lookup
-  IsNotFound is ordinary record absence (`isRecordAbsence`).
+- **Go's resolver conflates NXDOMAIN and NODATA into one `IsNotFound` error**
+  ("no such host" for both; Go 1.27 constructs `errNoSuchHost` for each) —
+  reading it as "the domain is dead" stamped ~90% of wave A's 22,010 NX
+  verdicts false. Name existence MUST go through `resolve.LookupExistence`
+  (rcode oracle); below Exists, sub-lookup IsNotFound is ordinary record
+  absence (`isRecordAbsence`).
 - **NEVER edit a bash script while a detached instance is mid-run** — bash
   reads by byte offset, so an in-place edit shifts the running instance's
   pending read into garbage (2026-11-13 nxfix wedge; edit/write rewrite the
@@ -132,8 +132,8 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   the reference pattern. The PATH `templ` CLI can be NEWER than the go.mod
   pin (1123 vs 1118) — regenerate ONLY via the version-guarded
   `scripts/web-assets.sh`; `go run .../cmd/templ` needs CLI-only deps
-  (github.com/cli/browser) that must NOT enter go.mod. templ functions that
-  return values (formatters) are plain Go funcs, never templ components.
+  (github.com/cli/browser) that must NOT enter go.mod. Value-returning templ
+  helpers are plain Go funcs, never components.
 - Library sharp edges: `net.ParseIP` returns 16-byte v4-in-6 form
   (`ranges.Set.Contains` unmaps); cmdguard battery commands (`version`,
   `doctor`, `describe`) print to process stdout, not the injected writer;
@@ -152,20 +152,21 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   (`scanstore/cborsanitize.go`, fixture-pinned; journal append-only). Route
   NEW payload-carrying types through the wrapper.
 - Observation streams are per-domain (stream ID = domain name); run streams
-  hold started/completed only — `RunByID` point-reads one run stream. Replay
-  keeps the LAST observation per domain per run and boots WITHOUT the
-  projection host. Scan output preserves INPUT order, replay journal order —
-  the e2e test compares parsed result SETS, never raw bytes.
+  hold started/completed only — `RunByID` point-reads one. Replay keeps the
+  LAST observation per domain per run and boots WITHOUT the projection host.
+  Scan output preserves INPUT order, replay journal order — the e2e test
+  compares parsed result SETS, never raw bytes.
 - cqrs-lint: findings dispositioned inline at their site; F005/F007 anchor to
   the alphabetically FIRST scanstore file.
 - **Read models lag the journal — folds live in projection workers, not
   dispatch** (2026-11-14, proven): a tail recorded without a running host is
   invisible to read-model queries until the next `Open` drains it (`Open` +
-  immediate `ListRuns` saw ZERO runs). Read-model commands (runs, show,
-  enrich) MUST `WaitProjectionsSettled` after `Open`; recording paths must
-  NOT. `--resume` is immune (journal walk via Boot). Corollary: the census UI
-  reads the persisted read model with Boot, so a concurrent CLI wave's run
-  appears after that CLI's next fold; the web ledger is always current.
+  immediate `ListRuns` saw ZERO runs). Run ledgers go through
+  `scanstore.RunLedger` (Boot + persisted read model, journal-walk fallback
+  when the model is EMPTY — it never folds); `show`/`enrich` still
+  `WaitProjectionsSettled` after `Open`, and recording paths must NOT settle.
+  `--resume` is immune (journal walk via Boot). Every CLI write Opens, so the
+  model is current in practice.
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`
