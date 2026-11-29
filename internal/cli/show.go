@@ -19,9 +19,9 @@ import (
 //
 
 type ShowFlags struct {
-	EventStore string `env:"EVENT_STORE" flag:"event-store" help:"SQLite event store written by scan --event-store"`
-	Format     string `                  flag:"format"      help:"Output format"                                    default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
-	Color      string `                  flag:"color"       help:"Terminal colors for table output"                 default:"auto"  values:"auto,always,never"`
+	EventStore string `flag:"event-store" help:"SQLite event store written by scan --event-store" env:"EVENT_STORE"`
+	Format     string `flag:"format" help:"Output format" default:"table" values:"table,json,csv,tsv,markdown,yaml,toml,jsonl"`
+	Color      string `flag:"color" help:"Terminal colors for table output" default:"auto" values:"auto,always,never"`
 }
 
 var errShowNeedsOneDomain = errors.New("show needs exactly one domain: show example.com --event-store scans.db")

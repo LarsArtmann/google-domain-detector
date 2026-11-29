@@ -76,7 +76,16 @@ func TestEnrichRejectsMissingStoreAndHeader(t *testing.T) {
 		t.Fatalf("seed scan failed: %v", err2)
 	}
 
-	_, _, err = run(t, &fakeRes{}, "name,value\nfoo,bar\n", "enrich", "--event-store", store, "--input", "-")
+	_, _, err = run(
+		t,
+		&fakeRes{},
+		"name,value\nfoo,bar\n",
+		"enrich",
+		"--event-store",
+		store,
+		"--input",
+		"-",
+	)
 	if code := v5.ExitCode(err); code != 2 {
 		t.Errorf("enrich without a domain column must exit 2, got %d (%v)", code, err)
 	}

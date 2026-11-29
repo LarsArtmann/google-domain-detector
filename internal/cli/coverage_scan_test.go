@@ -52,7 +52,9 @@ func TestNomProgressLifecycle(t *testing.T) {
 
 	progress.domainStarted("acme.com")
 	progress.domainDone(classify.Result{Domain: "acme.com"})
-	progress.domainDone(classify.Result{Domain: "slow.com", Err: "timeout", ErrKind: classify.ErrorTimeout})
+	progress.domainDone(
+		classify.Result{Domain: "slow.com", Err: "timeout", ErrKind: classify.ErrorTimeout},
+	)
 	progress.finish(ctx)
 
 	if !strings.Contains(buf.String(), "acme.com") || !strings.Contains(buf.String(), "\u2714") {
@@ -65,22 +67,47 @@ func TestScanTargetsResumeFullyObservedIsNoOp(t *testing.T) {
 
 	resume := &scanstore.ResumeSource{RunID: "run-1", Observed: map[string]struct{}{"acme.com": {}}}
 
-	feeder, first, last, err := scanTargets(ScanFlags{}, nil, strings.NewReader(""), false, 0, resume, io.Discard)
+	feeder, first, last, err := scanTargets(
+		ScanFlags{},
+		nil,
+		strings.NewReader(""),
+		false,
+		0,
+		resume,
+		io.Discard,
+	)
 	if err != nil {
 		t.Fatalf("fully observed --resume is a no-op, not an error: %v", err)
 	}
 
 	if feeder != nil || len(first) != 0 || last {
-		t.Errorf("no-op must return nil feeder, empty chunk, last=false; got %v/%v/%v", feeder, first, last)
+		t.Errorf(
+			"no-op must return nil feeder, empty chunk, last=false; got %v/%v/%v",
+			feeder,
+			first,
+			last,
+		)
 	}
 }
 
 func TestScanTargetsEmptyInputIsUsageError(t *testing.T) {
 	t.Parallel()
 
-	feeder, chunk, last, err := scanTargets(ScanFlags{}, nil, strings.NewReader(""), false, 0, nil, io.Discard)
+	feeder, chunk, last, err := scanTargets(
+		ScanFlags{},
+		nil,
+		strings.NewReader(""),
+		false,
+		0,
+		nil,
+		io.Discard,
+	)
 	if feeder != nil || len(chunk) > 0 || last {
-		t.Errorf("empty input must yield a nil feeder and no chunk, got chunk=%d last=%t", len(chunk), last)
+		t.Errorf(
+			"empty input must yield a nil feeder and no chunk, got chunk=%d last=%t",
+			len(chunk),
+			last,
+		)
 	}
 
 	exitErr, ok := errors.AsType[*v5.ExitError](err)
@@ -96,7 +123,14 @@ func TestNewScanStreamModes(t *testing.T) {
 
 	var opts scan.Options
 
-	stream, finish := newScanStream(ctx, output.FormatJSONL, false, io.Discard, render.FilterAll, &opts)
+	stream, finish := newScanStream(
+		ctx,
+		output.FormatJSONL,
+		false,
+		io.Discard,
+		render.FilterAll,
+		&opts,
+	)
 	if stream == nil {
 		t.Fatal("jsonl must return the stream")
 	}
@@ -105,7 +139,14 @@ func TestNewScanStreamModes(t *testing.T) {
 
 	var buf bytes.Buffer
 
-	ttyStream, ttyFinish := newScanStream(ctx, output.FormatTable, true, &buf, render.FilterAll, &opts)
+	ttyStream, ttyFinish := newScanStream(
+		ctx,
+		output.FormatTable,
+		true,
+		&buf,
+		render.FilterAll,
+		&opts,
+	)
 	if ttyStream != nil {
 		t.Fatal("tty table must not stream jsonl")
 	}
@@ -116,7 +157,14 @@ func TestNewScanStreamModes(t *testing.T) {
 		t.Error("tty progress finish must render the final frame")
 	}
 
-	pipeStream, pipeFinish := newScanStream(ctx, output.FormatTable, false, io.Discard, render.FilterAll, &opts)
+	pipeStream, pipeFinish := newScanStream(
+		ctx,
+		output.FormatTable,
+		false,
+		io.Discard,
+		render.FilterAll,
+		&opts,
+	)
 	if pipeStream != nil {
 		t.Fatal("pipe table must not stream jsonl")
 	}
@@ -127,7 +175,9 @@ func TestNewScanStreamModes(t *testing.T) {
 func TestScanOutputOptsBranches(t *testing.T) {
 	t.Parallel()
 
-	if _, _, _, err := scanOutputOpts(ScanFlags{Only: "bogus", Format: "table", Color: "auto"}); err == nil {
+	if _, _, _, err := scanOutputOpts(
+		ScanFlags{Only: "bogus", Format: "table", Color: "auto"},
+	); err == nil {
 		t.Error("unknown --only value must error")
 	}
 
@@ -141,11 +191,15 @@ func TestScanOutputOptsBranches(t *testing.T) {
 	_ = filter
 	_ = format
 
-	if _, _, _, err := scanOutputOpts(ScanFlags{Only: "all", Format: "table", Color: "nope"}); err == nil {
+	if _, _, _, err := scanOutputOpts(
+		ScanFlags{Only: "all", Format: "table", Color: "nope"},
+	); err == nil {
 		t.Error("unknown --color value must error")
 	}
 
-	filter, format, opts, err := scanOutputOpts(ScanFlags{Only: "gcp", Format: "csv", Color: "never"})
+	filter, format, opts, err := scanOutputOpts(
+		ScanFlags{Only: "gcp", Format: "csv", Color: "never"},
+	)
 	if err != nil || filter != render.FilterGCP || format != output.FormatCSV {
 		t.Errorf("good flags: filter=%v format=%v err=%v", filter, format, err)
 	}
@@ -163,7 +217,12 @@ func TestResolveResumeBranches(t *testing.T) {
 		t.Errorf("no --resume must be a fresh run (nil, nil), got (%v, %v)", src, err)
 	}
 
-	if _, err = resolveResume(context.Background(), ScanFlags{Resume: "latest"}); v5.ExitCode(err) != exitCodeUsage {
+	if _, err = resolveResume(
+		context.Background(),
+		ScanFlags{Resume: "latest"},
+	); v5.ExitCode(
+		err,
+	) != exitCodeUsage {
 		t.Errorf("--resume without --event-store must be a usage error, got: %v", err)
 	}
 

@@ -161,23 +161,29 @@ linters:
           name: exported
         - disabled: true
           name: package-comments
-    # Project policy (not fleet default): tags render sorted alphabetically
-    # and unpadded. The fleet golines formatter enforces its own padded,
-    # flag/help-first canonical that contradicts both this policy and the
-    # fleet tagalign default (full-alphabetical) — the three flag structs
-    # carry nolint:golines until the fleet binaries agree (BuildFlow#56
-    # tooling-skew family). Purely cosmetic; flag names/values are the API.
+    # Project policy (not fleet default): flag struct tags follow the golines
+    # formatter's canonical (flag/help/default first), because golines is the
+    # formatter that WRITES these tags in this repo — a tag order golines
+    # rewrites on every run can never be a lint failure. `sort: false` keeps
+    # the remaining DTO keys as written. Purely cosmetic; flag names/values
+    # are the API (BuildFlow#56 tooling-skew family).
     tagalign:
       align: false
       order:
+        - flag
+        - help
+        - short
+        - default
+        - env
+        - values
+        - validate
         - binding
         - json
         - yaml
         - xml
         - toml
-        - validate
         - mapstructure
-      sort: true
+      sort: false
     # Project policy (not fleet default): the JSON DTO contract shipped in
     # v0.1.0 is snake_case (error_kind, run_id, ...); renaming fields would
     # break every published consumer and the documented format.

@@ -25,12 +25,22 @@ func TestScanArgumentsHappyPath(t *testing.T) {
 func TestScanJSONFormat(t *testing.T) {
 	t.Parallel()
 
-	stdout, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--format", "json", "acme.com")
+	stdout, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--format",
+		"json",
+		"acme.com",
+	)
 	if err != nil {
 		t.Fatalf("scan failed: %v", err)
 	}
 
-	if !strings.Contains(stdout, `"detected": true`) && !strings.Contains(stdout, `"detected":true`) {
+	if !strings.Contains(stdout, `"detected": true`) &&
+		!strings.Contains(stdout, `"detected":true`) {
 		t.Errorf("json output missing verdicts:\n%s", stdout)
 	}
 }
@@ -38,7 +48,16 @@ func TestScanJSONFormat(t *testing.T) {
 func TestScanOnlyFilter(t *testing.T) {
 	t.Parallel()
 
-	stdout, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--only", "gcp", "acme.com")
+	stdout, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--only",
+		"gcp",
+		"acme.com",
+	)
 	if err != nil {
 		t.Fatalf("scan failed: %v", err)
 	}
@@ -73,7 +92,16 @@ func TestScanNoDomainsError(t *testing.T) {
 func TestScanRejectsUnknownFormat(t *testing.T) {
 	t.Parallel()
 
-	_, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--format", "bogus", "acme.com")
+	_, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--format",
+		"bogus",
+		"acme.com",
+	)
 	if err == nil {
 		t.Error("unknown format must fail the values validation")
 	}
@@ -83,7 +111,16 @@ func TestScanAcceptsSerializationFormats(t *testing.T) {
 	t.Parallel()
 
 	for _, format := range []string{"yaml", "toml", "jsonl"} {
-		stdout, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--format", format, "acme.com")
+		stdout, _, err := run(
+			t,
+			workspaceDomain(),
+			"",
+			"scan",
+			"--no-ranges",
+			"--format",
+			format,
+			"acme.com",
+		)
 		if err != nil {
 			t.Errorf("%s: scan failed: %v", format, err)
 
@@ -99,7 +136,16 @@ func TestScanAcceptsSerializationFormats(t *testing.T) {
 func TestScanJSONLOutputsOneObjectPerLine(t *testing.T) {
 	t.Parallel()
 
-	stdout, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--format", "jsonl", "acme.com")
+	stdout, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--format",
+		"jsonl",
+		"acme.com",
+	)
 	if err != nil {
 		t.Fatalf("scan failed: %v", err)
 	}

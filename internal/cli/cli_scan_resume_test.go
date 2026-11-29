@@ -44,7 +44,12 @@ func TestScanInputParityAcrossSources(t *testing.T) {
 	}
 
 	if viaArgs != viaFile || viaArgs != viaStdin {
-		t.Errorf("input paths diverge:\nargs:\n%s\nfile:\n%s\nstdin:\n%s", viaArgs, viaFile, viaStdin)
+		t.Errorf(
+			"input paths diverge:\nargs:\n%s\nfile:\n%s\nstdin:\n%s",
+			viaArgs,
+			viaFile,
+			viaStdin,
+		)
 	}
 }
 
@@ -58,7 +63,10 @@ func TestScanMultiChunkRunRecordsAndReplays(t *testing.T) {
 
 	store := filepath.Join(t.TempDir(), "scans.db")
 
-	domains := make([]string, 11) //nolint:makezero // presized, index-filled (input-order contract); 4 + 4 + 3 chunks
+	domains := make(
+		[]string,
+		11,
+	) //nolint:makezero // presized, index-filled (input-order contract); 4 + 4 + 3 chunks
 	for i := range domains {
 		domains[i] = fmt.Sprintf("d%d.example", i)
 	}
@@ -86,7 +94,16 @@ func TestScanMultiChunkRunRecordsAndReplays(t *testing.T) {
 		t.Fatalf("want %d jsonl lines, got %d", len(domains), len(lines))
 	}
 
-	replayed, replayStderr, err := run(t, &fakeRes{}, "", "replay", "--event-store", store, "--format", "jsonl")
+	replayed, replayStderr, err := run(
+		t,
+		&fakeRes{},
+		"",
+		"replay",
+		"--event-store",
+		store,
+		"--format",
+		"jsonl",
+	)
 	if err != nil {
 		t.Fatalf("replay failed: %v", err)
 	}
@@ -116,8 +133,23 @@ func TestScanResumeSkipsObservedDomains(t *testing.T) {
 
 	firstRun := stderrRunID(t, firstStderr)
 
-	stdout, resumeStderr, err := run(t, &fakeRes{}, "", "scan", "--no-ranges", "--event-store", store,
-		"--resume", firstRun, "--format", "jsonl", "a.example", "b.example", "c.example", "d.example")
+	stdout, resumeStderr, err := run(
+		t,
+		&fakeRes{},
+		"",
+		"scan",
+		"--no-ranges",
+		"--event-store",
+		store,
+		"--resume",
+		firstRun,
+		"--format",
+		"jsonl",
+		"a.example",
+		"b.example",
+		"c.example",
+		"d.example",
+	)
 	if err != nil {
 		t.Fatalf("resume scan failed: %v", err)
 	}
@@ -129,7 +161,11 @@ func TestScanResumeSkipsObservedDomains(t *testing.T) {
 
 	wantAccounting := "resume: skipped 3 input domains already observed in run " + firstRun
 	if !strings.Contains(resumeStderr, wantAccounting) {
-		t.Errorf("resume must account its skips on stderr, want %q in:\n%s", wantAccounting, resumeStderr)
+		t.Errorf(
+			"resume must account its skips on stderr, want %q in:\n%s",
+			wantAccounting,
+			resumeStderr,
+		)
 	}
 
 	secondRun := stderrRunID(t, resumeStderr)

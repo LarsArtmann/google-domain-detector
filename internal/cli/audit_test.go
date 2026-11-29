@@ -71,7 +71,13 @@ func TestReplayAuditExcludedAcceptsWaveNames(t *testing.T) {
 		want := map[string]string{"gone.example": firstRun, "acme.com": secondRun}
 		for domain, run := range want {
 			if seen[domain] != run {
-				t.Errorf("attribution for %s = %q, want %q (excluded %q)", domain, seen[domain], run, excluded)
+				t.Errorf(
+					"attribution for %s = %q, want %q (excluded %q)",
+					domain,
+					seen[domain],
+					run,
+					excluded,
+				)
 			}
 		}
 
@@ -163,7 +169,10 @@ func TestReplayAuditExcludedFindsPoisonedSupersessions(t *testing.T) {
 	}
 
 	if !strings.Contains(auditOut, "acme.com") || strings.Contains(auditOut, "gone.example") {
-		t.Errorf("audit excluding the poisoning run should name exactly acme.com, got: %q", auditOut)
+		t.Errorf(
+			"audit excluding the poisoning run should name exactly acme.com, got: %q",
+			auditOut,
+		)
 	}
 
 	if !strings.Contains(auditErr, "supersession audit: 1 of 2 domain(s)") ||
@@ -178,7 +187,10 @@ func TestReplayAuditExcludedFindsPoisonedSupersessions(t *testing.T) {
 	}
 
 	if !strings.Contains(staleOut, "gone.example") || strings.Contains(staleOut, "acme.com") {
-		t.Errorf("audit excluding the stale run should name exactly gone.example, got: %q", staleOut)
+		t.Errorf(
+			"audit excluding the stale run should name exactly gone.example, got: %q",
+			staleOut,
+		)
 	}
 
 	bothOut, bothErr, err := runRes(t, workspaceDomain(), "",
@@ -199,8 +211,18 @@ func TestReplayAuditExcludedFindsPoisonedSupersessions(t *testing.T) {
 
 	// The attribution IS deterministic: gone.example's last observation is
 	// the first run's true NX, acme.com's is the second run's poison.
-	attribution, _, err := runRes(t, workspaceDomain(), "",
-		"replay", "--event-store", store, "--audit-excluded", firstRun+","+secondRun, "--format", "jsonl")
+	attribution, _, err := runRes(
+		t,
+		workspaceDomain(),
+		"",
+		"replay",
+		"--event-store",
+		store,
+		"--audit-excluded",
+		firstRun+","+secondRun,
+		"--format",
+		"jsonl",
+	)
 	if err != nil {
 		t.Fatalf("streaming audit for attribution failed: %v", err)
 	}
@@ -233,8 +255,18 @@ func TestReplayAuditExcludedFindsPoisonedSupersessions(t *testing.T) {
 		t.Errorf("auditing both runs should poison every domain, got stderr: %q", bothErr)
 	}
 
-	jsonlOut, _, err := runRes(t, workspaceDomain(), "",
-		"replay", "--event-store", store, "--audit-excluded", firstRun+","+secondRun, "--format", "jsonl")
+	jsonlOut, _, err := runRes(
+		t,
+		workspaceDomain(),
+		"",
+		"replay",
+		"--event-store",
+		store,
+		"--audit-excluded",
+		firstRun+","+secondRun,
+		"--format",
+		"jsonl",
+	)
 	if err != nil {
 		t.Fatalf("streaming audit failed: %v", err)
 	}

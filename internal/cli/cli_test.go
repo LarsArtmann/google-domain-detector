@@ -63,7 +63,12 @@ func run(t *testing.T, res *fakeRes, stdin string, args ...string) (string, stri
 	return runRes(t, res, stdin, args...)
 }
 
-func runRes(t *testing.T, res resolve.Resolver, stdin string, args ...string) (string, string, error) {
+func runRes(
+	t *testing.T,
+	res resolve.Resolver,
+	stdin string,
+	args ...string,
+) (string, string, error) {
 	t.Helper()
 
 	var stdout, stderr bytes.Buffer

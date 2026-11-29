@@ -30,8 +30,18 @@ func TestWarnRulesetMismatch(t *testing.T) {
 			&scanstore.RunSummary{Ruleset: "r1"},
 			false,
 		},
-		{"empty rulesets stay silent", &scanstore.RunSummary{}, &scanstore.RunSummary{Ruleset: "r2"}, false},
-		{"mismatch warns", &scanstore.RunSummary{Ruleset: "r1"}, &scanstore.RunSummary{Ruleset: "r2"}, true},
+		{
+			"empty rulesets stay silent",
+			&scanstore.RunSummary{},
+			&scanstore.RunSummary{Ruleset: "r2"},
+			false,
+		},
+		{
+			"mismatch warns",
+			&scanstore.RunSummary{Ruleset: "r1"},
+			&scanstore.RunSummary{Ruleset: "r2"},
+			true,
+		},
 	}
 
 	for _, tc := range cases {

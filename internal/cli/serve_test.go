@@ -136,11 +136,19 @@ func TestDiscoverCensusStore(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
 
-	if store, origin := discoverCensusStore("named.db", false); store != "named.db" || origin != censusExplicit {
+	if store, origin := discoverCensusStore(
+		"named.db",
+		false,
+	); store != "named.db" ||
+		origin != censusExplicit {
 		t.Errorf("explicit = (%q, %q), want named.db/explicit", store, origin)
 	}
 
-	if store, origin := discoverCensusStore("named.db", true); store != "" || origin != censusDisabled {
+	if store, origin := discoverCensusStore(
+		"named.db",
+		true,
+	); store != "" ||
+		origin != censusDisabled {
 		t.Errorf("disabled = (%q, %q), want empty/disabled", store, origin)
 	}
 
@@ -161,12 +169,20 @@ func TestDiscoverCensusStore(t *testing.T) {
 		t.Fatalf("mkdir: %v", err)
 	}
 
-	if err := os.WriteFile(filepath.Join("reports", "census", "census.db"), []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(
+		filepath.Join("reports", "census", "census.db"),
+		[]byte("x"),
+		0o600,
+	); err != nil {
 		t.Fatalf("write census.db: %v", err)
 	}
 
 	runbookHome := filepath.Join("reports", "census", "census.db")
-	if store, origin := discoverCensusStore("", false); store != runbookHome || origin != censusDiscovered {
+	if store, origin := discoverCensusStore(
+		"",
+		false,
+	); store != runbookHome ||
+		origin != censusDiscovered {
 		t.Errorf("discovery = (%q, %q), want %q/auto-discovered", store, origin, runbookHome)
 	}
 

@@ -56,7 +56,12 @@ func TestScanRecordsEventsAndReplayRebuildsSameResults(t *testing.T) {
 		}
 
 		if !reflect.DeepEqual(scanned, replayed) {
-			t.Errorf("replay result for %s differs:\nscan:   %q\nreplay: %q", domain, scanned, replayed)
+			t.Errorf(
+				"replay result for %s differs:\nscan:   %q\nreplay: %q",
+				domain,
+				scanned,
+				replayed,
+			)
 		}
 	}
 }
@@ -93,12 +98,22 @@ func TestScanCancelMidRunDrainsEventStore(t *testing.T) {
 
 	if err := d.ExecuteWithArgs(
 		ctx,
-		[]string{"scan", "--no-ranges", "--format", "jsonl", "--event-store", store, "fast1.com", "slow.com"},
+		[]string{
+			"scan",
+			"--no-ranges",
+			"--format",
+			"jsonl",
+			"--event-store",
+			store,
+			"fast1.com",
+			"slow.com",
+		},
 	); err != nil {
 		t.Fatalf("canceled scan must still finish cleanly: %v", err)
 	}
 
-	if !strings.Contains(stderr.String(), "run ") || !strings.Contains(stderr.String(), "recorded") {
+	if !strings.Contains(stderr.String(), "run ") ||
+		!strings.Contains(stderr.String(), "recorded") {
 		t.Fatalf("event store hint missing from stderr:\n%s", stderr.String())
 	}
 

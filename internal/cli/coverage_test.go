@@ -22,7 +22,14 @@ func TestRunRejectsBadFlagsAsUsageErrors(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 
-	err := Run(context.Background(), []string{"scan", "--workers", "0"}, &stdout, &stderr, "test", "abc123")
+	err := Run(
+		context.Background(),
+		[]string{"scan", "--workers", "0"},
+		&stdout,
+		&stderr,
+		"test",
+		"abc123",
+	)
 
 	exitErr, ok := errors.AsType[*v5.ExitError](err)
 	if !ok || exitErr.ExitCode() != exitCodeUsage {

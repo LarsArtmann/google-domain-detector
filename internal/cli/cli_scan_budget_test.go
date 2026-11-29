@@ -122,7 +122,16 @@ func TestScanMaxRuntimeBudgetExpiry(t *testing.T) {
 func TestScanRejectsUnknownFilter(t *testing.T) {
 	t.Parallel()
 
-	_, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--only", "everything", "acme.com")
+	_, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--only",
+		"everything",
+		"acme.com",
+	)
 	if err == nil {
 		t.Error("unknown filter must fail the values validation")
 	}
@@ -132,7 +141,16 @@ func TestScanRejectsInvalidWorkers(t *testing.T) {
 	t.Parallel()
 
 	for _, workers := range []string{"0", "-1", "513"} {
-		_, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--workers", workers, "acme.com")
+		_, _, err := run(
+			t,
+			workspaceDomain(),
+			"",
+			"scan",
+			"--no-ranges",
+			"--workers",
+			workers,
+			"acme.com",
+		)
 		if err == nil {
 			t.Errorf("--workers %s must fail the validate tag", workers)
 		}
@@ -144,7 +162,16 @@ func TestScanFailureExitsOne(t *testing.T) {
 
 	broken := filepath.Join(t.TempDir(), "no-such-dir", "store.db")
 
-	_, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--event-store", broken, "acme.com")
+	_, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--event-store",
+		broken,
+		"acme.com",
+	)
 	if err == nil {
 		t.Fatal("scan against an unopenable event store must fail")
 	}
@@ -177,7 +204,15 @@ func TestScanInputFile(t *testing.T) {
 func TestScanSkippedEntriesReported(t *testing.T) {
 	t.Parallel()
 
-	_, stderr, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "acme.com", "not-a-domain")
+	_, stderr, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"acme.com",
+		"not-a-domain",
+	)
 	if err != nil {
 		t.Fatalf("scan failed: %v", err)
 	}
@@ -192,7 +227,16 @@ func TestScanDomainTimeoutFlagIsUsed(t *testing.T) {
 
 	// Smoke: a short timeout flag is accepted and the run still completes
 	// against an instant fake resolver.
-	_, _, err := run(t, workspaceDomain(), "", "scan", "--no-ranges", "--timeout", "50ms", "acme.com")
+	_, _, err := run(
+		t,
+		workspaceDomain(),
+		"",
+		"scan",
+		"--no-ranges",
+		"--timeout",
+		"50ms",
+		"acme.com",
+	)
 	if err != nil {
 		t.Fatalf("scan failed: %v", err)
 	}

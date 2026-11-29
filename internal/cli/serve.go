@@ -37,18 +37,18 @@ import (
 //
 
 type ServeFlags struct {
-	Addr        string        `default:":8118"                                       flag:"addr"         help:"Listen address; the default binds all interfaces so the LAN reaches it (use --addr 127.0.0.1:8118 for localhost only)"`
-	EventStore  string        `default:"web-scans.db"                                flag:"event-store"  help:"SQLite journal UI scans write to (the UI's own store; empty disables journaling)"                                                   env:"EVENT_STORE"`
-	CensusStore string        `                                                      flag:"census-store" help:"Census journal to browse READ-ONLY; empty auto-discovers reports/census/census.db, scans.db, or census.db in the working directory" env:"CENSUS_STORE"`
-	NoCensus    bool          `                                                      flag:"no-census"    help:"Never browse a census journal (skips --census-store and auto-discovery)"`
-	Workers     int           `default:"8"                                           flag:"workers"      help:"Initial parallel-lookup count in the scan form"                                                                                                        validate:"min=1,max=64"`
-	Timeout     time.Duration `default:"5s"                                          flag:"timeout"      help:"Initial per-domain timeout in the scan form"`
-	Resolver    string        `                                                      flag:"resolver"     help:"Query this DNS server (host or host:port) instead of the system resolver"                                                           env:"RESOLVER"`
-	RangesURL   string        `default:"https://www.gstatic.com/ipranges/cloud.json" flag:"ranges-url"   help:"GCP IP-range feed"                                                                                                                  env:"RANGES_URL"`
-	CachePath   string        `                                                      flag:"ranges-cache" help:"Range-feed cache file (default ~/.cache/google-domain-detector/cloud.json)"                                                         env:"RANGES_CACHE"`
-	NoRanges    bool          `                                                      flag:"no-ranges"    help:"Uncheck the GCP IP-range box in the form (still per-scan toggleable)"`
-	NoDKIM      bool          `                                                      flag:"no-dkim"      help:"Uncheck the Gmail DKIM probe box in the form (still per-scan toggleable)"`
-	Auth        string        `                                                      flag:"auth"         help:"Require HTTP basic auth USER:PASSWORD (recommended on a shared LAN; empty = no auth)"                                               env:"BASIC_AUTH"`
+	Addr        string        `flag:"addr" help:"Listen address; the default binds all interfaces so the LAN reaches it (use --addr 127.0.0.1:8118 for localhost only)" default:":8118"`
+	EventStore  string        `flag:"event-store" help:"SQLite journal UI scans write to (the UI's own store; empty disables journaling)" default:"web-scans.db" env:"EVENT_STORE"`
+	CensusStore string        `flag:"census-store" help:"Census journal to browse READ-ONLY; empty auto-discovers reports/census/census.db, scans.db, or census.db in the working directory" env:"CENSUS_STORE"`
+	NoCensus    bool          `flag:"no-census" help:"Never browse a census journal (skips --census-store and auto-discovery)"`
+	Workers     int           `flag:"workers" help:"Initial parallel-lookup count in the scan form" default:"8" validate:"min=1,max=64"`
+	Timeout     time.Duration `flag:"timeout" help:"Initial per-domain timeout in the scan form" default:"5s"`
+	Resolver    string        `flag:"resolver" help:"Query this DNS server (host or host:port) instead of the system resolver" env:"RESOLVER"`
+	RangesURL   string        `flag:"ranges-url" help:"GCP IP-range feed" default:"https://www.gstatic.com/ipranges/cloud.json" env:"RANGES_URL"`
+	CachePath   string        `flag:"ranges-cache" help:"Range-feed cache file (default ~/.cache/google-domain-detector/cloud.json)" env:"RANGES_CACHE"`
+	NoRanges    bool          `flag:"no-ranges" help:"Uncheck the GCP IP-range box in the form (still per-scan toggleable)"`
+	NoDKIM      bool          `flag:"no-dkim" help:"Uncheck the Gmail DKIM probe box in the form (still per-scan toggleable)"`
+	Auth        string        `flag:"auth" help:"Require HTTP basic auth USER:PASSWORD (recommended on a shared LAN; empty = no auth)" env:"BASIC_AUTH"`
 }
 
 // runServe builds the UI, mounts its routes (optionally behind basic auth),

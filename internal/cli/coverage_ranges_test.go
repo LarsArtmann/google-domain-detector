@@ -95,7 +95,8 @@ func TestDefaultRangesCacheIsUnderUserCacheDir(t *testing.T) {
 		t.Fatalf("default cache path: %v", err)
 	}
 
-	if !strings.Contains(cache, "google-domain-detector") || !strings.HasSuffix(cache, "cloud.json") {
+	if !strings.Contains(cache, "google-domain-detector") ||
+		!strings.HasSuffix(cache, "cloud.json") {
 		t.Errorf("default cache = %q, want .../google-domain-detector/cloud.json", cache)
 	}
 }

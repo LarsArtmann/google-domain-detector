@@ -59,7 +59,11 @@ func TestReplaySinceReportsVerdictFlips(t *testing.T) {
 	byDomain := jsonResultsByDomain(t, deltaOut)
 	for _, flipped := range []string{"adopter.example", "leaver.example"} {
 		if _, ok := byDomain[flipped]; !ok {
-			t.Errorf("delta output missing flipped domain %s; got %v", flipped, domainKeys(byDomain))
+			t.Errorf(
+				"delta output missing flipped domain %s; got %v",
+				flipped,
+				domainKeys(byDomain),
+			)
 		}
 	}
 
@@ -252,7 +256,8 @@ func TestReplaySinceNewDomainIsNoFlip(t *testing.T) {
 		t.Fatalf("baseline scan failed: %v", err)
 	}
 
-	baselineRun := regexp.MustCompile(`run ([0-9A-Z]{10,32}) recorded`).FindStringSubmatch(baselineStderr)
+	baselineRun := regexp.MustCompile(`run ([0-9A-Z]{10,32}) recorded`).
+		FindStringSubmatch(baselineStderr)
 	if baselineRun == nil {
 		t.Fatalf("scan stderr must record the run id, got: %q", baselineStderr)
 	}

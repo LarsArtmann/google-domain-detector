@@ -28,7 +28,10 @@ func (d delayedRes) LookupTXT(ctx context.Context, host string) ([]string, error
 func TestScanJSONLStreamsInCompletionOrder(t *testing.T) {
 	t.Parallel()
 
-	res := &delayedRes{fakeRes: &fakeRes{}, delays: map[string]time.Duration{"slow.com": 150 * time.Millisecond}}
+	res := &delayedRes{
+		fakeRes: &fakeRes{},
+		delays:  map[string]time.Duration{"slow.com": 150 * time.Millisecond},
+	}
 
 	stdout, _, err := runRes(t, res, "", "scan", "--no-ranges", "--format", "jsonl",
 		"--workers", "3", "slow.com", "fast1.com", "fast2.com")
@@ -164,7 +167,10 @@ func TestScanJSONLCancelMidStream(t *testing.T) {
 	// deadline; a parent deadline would classify as a per-domain timeout.
 	// The cancel fires from inside hangRes only after fast1.com's line is
 	// emitted — deterministic order under any suite load.
-	err = dispatcher.ExecuteWithArgs(ctx, []string{"scan", "--no-ranges", "--format", "jsonl", "fast1.com", "slow.com"})
+	err = dispatcher.ExecuteWithArgs(
+		ctx,
+		[]string{"scan", "--no-ranges", "--format", "jsonl", "fast1.com", "slow.com"},
+	)
 	if err != nil {
 		t.Fatalf("canceled scan must still finish the report: %v", err)
 	}
