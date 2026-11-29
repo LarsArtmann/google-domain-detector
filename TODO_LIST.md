@@ -92,8 +92,6 @@ ideas went to ROADMAP.
       enabling.
 - [ ] systemd unit / supervision for `serve` on the LAN host (owner
       decision: run persistently vs on-demand).
-- [ ] ANNOTATE `docs/status/2026-11-28_13-50_web-ui-build-status.md`:
-      append a SUPERSEDED BY 16-51 note, not a rewrite.
 
 - [ ] M365 ruleset provenance + surface (owner decisions): DECISION
       PACKAGE READY — analysis + execution plan in
