@@ -277,7 +277,7 @@ stumbles happened and were self-caught:
 18. `web-scans.db` backup/rotation note (mirror census snapshot ritual).
 19. Compression middleware (gzip) for CSS/HTML.
 20. Favicon + page footer with version stamp.
-21. AGENTS.md back under the 220-line cap (or renegotiate the cap).
+~~21. AGENTS.md back under the 220-line cap (or renegotiate the cap).~~ done — AGENTS.md is 219 lines (wc -l, 2026-11-28); census-ops detail moved into docs/census.md
 22. `gh run list` check + mirror push state review (nothing pushed today).
 
 **Docs & process (23–27)**

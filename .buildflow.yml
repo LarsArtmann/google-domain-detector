@@ -3,3 +3,8 @@
 # split).
 #
 # No skips, no env overrides: stdlib + public deps only, no code generation.
+#
+# Baseline: one reviewed entry, `assets/demo.gif` (the 1.1 MB UI demo that
+# FEATURES.md references; its README embed is pending an owner decision).
+# Everything else must stay clean rather than be baselined away.
+baseline: .buildflow-baseline.json

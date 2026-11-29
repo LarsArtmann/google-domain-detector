@@ -58,31 +58,31 @@ the B chapter and records the post-B bundle.
 
 ## c. Failures owned (all self-caught, zero permanent damage)
 
-1. **asciinema stdin-relay hang**: the demo script's original
-   `asciinema rec <<heredoc` recorded one event and blocked forever —
-   the heredoc feeds asciinema's stdin relay, not the child shell, and
-   a non-tty parent never produces the keystrokes. Root-caused via the
-   534-byte cast; reworked to a file-fed session (`--command "bash
-   --noprofile --norc $work/demo-session.sh"`).
-2. **vhs `Set Shell` takes no arguments**: `Set Shell bash
-   --noprofile --norc` failed the tape parser ("Invalid command: -");
-   the rc-noise fix moved to a leading `Type "clear"` + the session's
-   own --noprofile --norc.
-3. **Band-stat off-by-one**: my first awk extraction of `error_kind`
-   used a +15 offset (prefix is 14 chars) — classified every error as
-   unknown and showed nx=0 in all bands, which contradicted the
-   summary; totals matched (35,838 ws / 2,269 gcp) which isolated the
-   bug to the kind split. Fixed offset re-run reconciled exactly.
-4. **Gate smoke flag-order mistake**: passing `--manifest` AFTER the
-   file positional made the parser break at the file and read
-   `--manifest` as the budget (awk coerced it to 0.00% → spurious
-   FAIL). The wrapper passes flags first; re-run with wrapper-exact
-   ordering produced the true PASS.
-5. **/tmp volatility**: the tmp cleaner ate the staged H2 fixes, the
-   docs-gates log, and the built audit binary between sessions —
-   re-derived from spec, re-ran gates, rebuilt. Lesson amplified:
-   anything that must survive a session gap lives in the repo, not
-   /tmp.
+1. ~~**asciinema stdin-relay hang**: the demo script's original~~ done — fix retained — scripts/demo-record.sh rides a file-fed --command session (lines 69-71)
+   ~~`asciinema rec <<heredoc` recorded one event and blocked forever —~~
+   ~~the heredoc feeds asciinema's stdin relay, not the child shell, and~~
+   ~~a non-tty parent never produces the keystrokes. Root-caused via the~~
+   ~~534-byte cast; reworked to a file-fed session (`--command "bash~~
+   ~~--noprofile --norc $work/demo-session.sh"`).~~
+2. ~~**vhs `Set Shell` takes no arguments**: `Set Shell bash~~ done — fix retained — the session's own --noprofile --norc replaces the invalid Set Shell form
+   ~~--noprofile --norc` failed the tape parser ("Invalid command: -");~~
+   ~~the rc-noise fix moved to a leading `Type "clear"` + the session's~~
+   ~~own --noprofile --norc.~~
+3. ~~**Band-stat off-by-one**: my first awk extraction of `error_kind`~~ done — corrected in-session — offset fixed to 14 chars and totals reconciled
+   ~~used a +15 offset (prefix is 14 chars) — classified every error as~~
+   ~~unknown and showed nx=0 in all bands, which contradicted the~~
+   ~~summary; totals matched (35,838 ws / 2,269 gcp) which isolated the~~
+   ~~bug to the kind split. Fixed offset re-run reconciled exactly.~~
+4. ~~**Gate smoke flag-order mistake**: passing `--manifest` AFTER the~~ done — fix retained — the gate wrapper passes flags before the positional
+   ~~file positional made the parser break at the file and read~~
+   ~~`--manifest` as the budget (awk coerced it to 0.00% → spurious~~
+   ~~FAIL). The wrapper passes flags first; re-run with wrapper-exact~~
+   ~~ordering produced the true PASS.~~
+5. ~~**/tmp volatility**: the tmp cleaner ate the staged H2 fixes, the~~ **NOT-DO — lesson recorded — repo not /tmp for anything that must survive a session gap.**
+   ~~docs-gates log, and the built audit binary between sessions —~~
+   ~~re-derived from spec, re-ran gates, rebuilt. Lesson amplified:~~
+   ~~anything that must survive a session gap lives in the repo, not~~
+   ~~/tmp.~~
 
 ## d. Machine state at close
 
@@ -97,19 +97,19 @@ the B chapter and records the post-B bundle.
 
 ## e. Owner-gated items (surfaced, NOT executed)
 
-1. **Wave C GO/NO-GO** (14-37 §g2/§g3): C only, C + poisonfix-25, or
+1. **Wave C GO/NO-GO** (14-37 §g2/§g3): C only, C + poisonfix-25, or **→ TODO_LIST Wave C GO/NO-GO row**
    C + zone-ch batch 1. Single-flight is free; launch mechanics in
    TODO_LIST.
-2. **M365/RulesetV2 stamp MUST land before wave C's binary is built**
+2. **M365/RulesetV2 stamp MUST land before wave C's binary is built** **→ TODO_LIST M365 ruleset provenance row**
    (decision package: docs/review/2026-11-14_02-18-...). This is the
    hardest pre-C dependency.
-3. **T11 poisonfix GO** — input re-verified this session; closure proof
+3. **T11 poisonfix GO** — input re-verified this session; closure proof **→ TODO_LIST T11-poisonfix row**
    command staged (`replay --audit-excluded <4 run IDs>` → expect 0).
-4. **README embed review** (14-37 §g3) — the GIF exists now, awaiting
+4. **README embed review** (14-37 §g3) — the GIF exists now, awaiting **→ TODO_LIST demo GIF row (done 2026-11-21)**
    the embed decision.
-5. **§g1 multi-run skip-union** — still the biggest resume-cost lever
+5. **§g1 multi-run skip-union** — still the biggest resume-cost lever **→ TODO_LIST skip-union design prework row**
    (would have cut the B resume from 171,584 to ~30k domains).
-6. Standing 8-ask package (Nominet send, GPG signing, BuildFlow#56
+6. Standing 8-ask package (Nominet send, GPG signing, BuildFlow#56 **→ TODO_LIST 8-ask package rows**
    rebuild, M365 surface) unchanged from the 02-18 report.
 
 ## f. What was NOT done (honesty)
