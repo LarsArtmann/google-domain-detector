@@ -63,12 +63,12 @@ type scanResult struct {
 
 // page is the whole render state; zero fields render as "nothing yet".
 type page struct {
-	Title    string
-	Path     string
-	Scope    runScope
-	Form     scanForm
-	Result   *scanResult
-	Runs     []runRow
+	Title       string
+	Path        string
+	Scope       runScope
+	Form        scanForm
+	Result      *scanResult
+	Runs        []runRow
 	Detail      *runDetail
 	Notice      string
 	NoticeTitle string
