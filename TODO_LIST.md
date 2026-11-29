@@ -57,18 +57,43 @@ T15 final → closing report.
 
 ### Web UI (`serve`) follow-ups
 
-- [ ] HTMX error-page handling: 401 (when `--auth` set) and 5xx responses
-      currently swap raw bodies into `#results`; add `hx-target`/swap
-      rules or a response-status guard so failures render as banners.
+Harvested from docs/status/2026-11-28_16-51_web-ui-green-store-split.md §f
+(2026-11-28, docs-health HARVEST). Bounded rows stay here; speculative UI
+ideas went to ROADMAP.
+
+- [ ] `scanstore.OpenReadOnly` for the census store: today the read-only
+      rule is convention + tests; wrap the census store in a capability
+      wrapper so a writer path cannot compile against it.
+- [ ] `web-assets.sh --check` mode + a flake/CI freshness gate for
+      `internal/web/static/app.css` (recompile and diff, mirroring
+      `templ-freshness`).
+- [ ] Request body-size cap + a simple rate limit on `POST /scan`.
+- [ ] HTMX 401/5xx error-banner contract: one shared error fragment,
+      because a refused or failed request currently swaps a raw body
+      into `#results`.
+- [ ] serve startup preflights (resolver + ranges feed), warn-only.
 - [ ] Second-device LAN smoke: phone or another host hitting
       `serve --auth` over the LAN (DNS form flow + dark mode on a real
       browser; localhost-only so far).
+- [ ] Scripted-browser test: HTMX fragment swap, spinner, theme toggle,
+      `<details>` evidence expansion in one end-to-end pass.
+- [ ] Dark-mode + keyboard/a11y pass (skip link exists; check focus order).
+- [ ] 1000-domain scan end-to-end against a real resolver (timing + UX).
+- [ ] Deltas view: pick two runs → `--since` flip table in the browser
+      (census T16's delta logic retires into this).
+- [ ] Supersession audit page: `--audit-excluded` findings as a table.
+- [ ] Decide + cut the next release tag including the web UI (v0.2.0).
+      Release law: push first, watch the exact commit's CI run green.
+- [ ] `web-scans.db` backup/rotation note (mirror the census snapshot
+      ritual) plus a `gh run list` + mirror push-state review.
 - [ ] CSP decision: appkit's default SecurityHeaders ship WITHOUT a CSP;
       templ-components inline scripts (theme toggle) need a nonce if one
       is added — coordinate with httputil's nonce support before
       enabling.
 - [ ] systemd unit / supervision for `serve` on the LAN host (owner
       decision: run persistently vs on-demand).
+- [ ] ANNOTATE `docs/status/2026-11-28_13-50_web-ui-build-status.md`:
+      append a SUPERSEDED BY 16-51 note, not a rewrite.
 
 - [ ] M365 ruleset provenance + surface (owner decisions): DECISION
       PACKAGE READY — analysis + execution plan in

@@ -52,3 +52,50 @@ inventory in [FEATURES](FEATURES.md).
 - **Kith CRM delta retirement**: once census T16 (`replay --since`) is
   consumer-proven, the CRM script's own diff logic retires in favor of
   replay-based deltas (repo: crm; confirm the CRM side first).
+
+## Web UI ideas (harvested 2026-11-28 — not refined)
+
+Source: docs/status/2026-11-28_16-51_web-ui-green-store-split.md §f. Raw
+ideas, no commitment; bounded work lives in TODO_LIST.
+
+- Per-domain history page (CLI `show` equivalent) + row links.
+- Wave/run filters + pagination on the census ledger.
+- CSV/JSON export of the current results table.
+- Compression middleware (gzip) for CSS/HTML.
+- Favicon + page footer with version stamp.
+- Scan history panel on the home page (last N web runs, links).
+- Relative-time formatting ("2 min ago") with `<time datetime>`.
+- Evidence table: copy-to-clipboard per record.
+- Empty-state illustrations/copy for census-without-store.
+- Mobile breakpoint pass on tables (cards instead of columns?).
+- Consider `hx-boost` for snappy ledger navigation.
+- Surface ruleset mismatch warnings in the UI when replaying runs from
+  different rulesets (the CLI warns; the UI is silent).
+- Show unknown-rate prominently for census runs (gate context).
+- Link the legend explanations to DOMAIN_LANGUAGE.md anchors.
+- Label UI runs distinctly in `runs --event-store web-scans.db` (the wave
+  column is empty — add "ui" provenance? design decision).
+- DKIM/ranges disabled-state honesty when the feed fails (warning exists;
+  make the stat cards reflect it).
+- SSE live progress for long scans (scan.Budget-aware).
+- WebSocket-free realtime run counters during a scan.
+- Auth upgrade path (passkey/OIDC) if the UI ever leaves the LAN.
+- Compare-two-runs side-by-side view (beyond flips).
+- Tranco-rank join view (lead scoring preview, parked in FEATURES).
+- Multi-store browsing (several census snapshots side by side).
+- Demo GIF of the UI for the README (demo-record.sh pattern).
+
+## Cross-project follow-ups (repo-tagged)
+
+- (repo: go-nix-helpers) Record the registry-vs-locked-nixpkgs templ
+  lesson, feed the `templCliPackage` pin recipe back as a worked example
+  (hash-compute rounds), and consider a `templ-freshness` + treefmt
+  `*_templ.go` exclude bundle so consumers stop hand-wiring it.
+- (repo: templ-components) `tc css sync` is missing from released
+  v1.27.2 (repo main has it) — file with verify-before-filing; also
+  report the v0.3.1123 tag anomaly (listed by `go list -m -versions`,
+  rejected by `go get` as unknown revision).
+- (repo: go-appkit) Doc note that core has no route registry or
+  `/endpoints` (preset feature) — assumed otherwise initially.
+- STACK.md: revisit the go-appkit row if preset legs (otel/realtime) ever
+  become needed; core-only is what keeps the go 1.27.2 floor intact.
