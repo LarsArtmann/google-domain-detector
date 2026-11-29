@@ -27,13 +27,13 @@ go run ./cmd/google-domain-detector serve --census-store scans.db   # same, from
 ```
 
 Event-sourced scans: `scan --event-store FILE.db` journals every run;
-`replay --event-store FILE.db [--run ID]` rebuilds the report from the
-journal alone, no DNS. Manual go commands need the cache-env guard:
-`export GOCACHE=$HOME/.cache/go-build-demo GOMODCACHE=$HOME/go/pkg/mod`.
-Web assets are COMMITTED and freshness-gated (`checks.templ-freshness`):
-regenerate via `nix develop -c scripts/web-assets.sh` after editing
-`views.templ` or bumping `templ-components`/`a-h/templ` — it guards the templ
-CLI version (skewed generators silently change output; flake pin = go.mod pin).
+`replay --event-store FILE.db [--run ID]` rebuilds the report from the journal
+alone, no DNS. Manual go needs the cache guard: `export
+GOCACHE=$HOME/.cache/go-build-demo GOMODCACHE=$HOME/go/pkg/mod`. Web assets
+are COMMITTED and freshness-gated (`checks.templ-freshness`): regenerate via
+`nix develop -c scripts/web-assets.sh` after editing `views.templ` or bumping
+`templ-components`/`a-h/templ` (it guards the templ CLI version; flake pin =
+go.mod pin).
 
 ## Architecture map
 
@@ -57,10 +57,9 @@ events — evolve, never rewrite).
 
 ## Library audit (2026-11-09, point-in-time — re-verify vs go.mod)
 
-All 22 LarsArtmann libs audited in `docs/review/libs/` (per-lib .md + `index.html`
-dashboard; `scripts/audit-freshness.sh` + CI lib-freshness flag drift). Verdicts
-then: cmdguard 56/100, go-output 31/100 — most gaps since closed; re-audit
-before acting. Refresh when the dep set changes or a new first-party lib lands.
+All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
+`scripts/audit-freshness.sh` + CI lib-freshness flag drift). Then: cmdguard
+56/100, go-output 31/100 — most gaps since closed; re-audit before acting.
 
 ## Invariants (deliberate, do not "fix")
 
@@ -82,9 +81,8 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
 - GCP IP matching uses **cloud.json only**, never goog.json: google.com
   itself must NOT flag as GCP by address.
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
-  must never match. Suffix-match tests pin this.
-- CNAME self-targets (LookupCNAME returning the host itself) are not
-  evidence; CNAME lookup errors are never domain errors.
+  must never match. CNAME self-targets (LookupCNAME returning the host) are
+  not evidence; CNAME lookup errors are never domain errors.
 - Lookup failures set `Result.Err` **only when the domain yielded zero
   evidence**; a partial failure with evidence is a normal result.
 - Input parsing never fails the run for bad rows — skip + report count.
@@ -110,24 +108,24 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   resolv.conf address even when Dial sent the query to `--resolver` — never
   diagnose "the scan used the system resolver" from an error string.
 - **metaengine dispatches ONE fold per (query, event type) — last registered
-  wins** (`foldByEvent`, metaengine v4.23.0). `views.go` registers insert-
-  AND update-shaped folds for `scan.domain_observed`; only the update fold
-  runs (upsert, pinned `Observations == 1`), and the insert fold declares the
-  Map keyType `QueryKeyType()` reads — keep it or read-model tests (memory+sqlite) break.
+  wins** (`foldByEvent`, v4.23.0). `views.go` registers insert- AND update-
+  shaped folds for `scan.domain_observed`; only the update fold runs (upsert,
+  `Observations == 1`), and the insert fold declares the Map keyType
+  `QueryKeyType()` reads — keep it or the read-model tests break.
 - **Census ops live in `docs/census.md`** — pre-flight (exit 5; TCP waves set
   `GDD_PREFLIGHT_TRANSPORT=tcp`), single-flight (`pgrep -f 'gdd[^ ]* scan'`,
   tolerates dated binaries), detached `census-wave.sh` + watchdog, G4
   capacity, sink retry/drain, gates, cleanup, `.backup` snapshots, resume
-  hazard, `GDD_MIN_ROWS` plausibility guard. Host also runs a resolver on
-  `[::1]:53`; UDP:53 outages happen while TCP:53 lives. Provenance = embedded
-  VCS stamp (`go version -m`), never `version` ("dev") — record stamp +
-  sha256 in PROVENANCE.md. crtsh's wrong-root bug left
+  hazard, `GDD_MIN_ROWS` guard. Host also runs a resolver on `[::1]:53`;
+  UDP:53 outages happen while TCP:53 lives. Provenance = embedded VCS stamp
+  (`go version -m`), never `version` ("dev") — record stamp + sha256 in
+  PROVENANCE.md. crtsh's wrong-root bug left
   `~/projects/reports/census/zone-data` (a REAL sibling project — never
-  delete it); lesson: test the LITERAL embedded path, not a canonicalized one.
-- cmdguard's flag-binding layer returns `fmt.Errorf`-wrapped SENTINELS,
-  not `*v5.EnumError`/`*ExitError` structs — `errors.As` for the structs
-  finds nothing. `internal/cli.Run` maps that sentinel family to usageError
-  (exit 2) via `isFlagValueError`; new flag-level usage classes join it.
+  delete it); test the LITERAL embedded path, not a canonicalized one.
+- cmdguard's flag-binding layer returns `fmt.Errorf`-wrapped SENTINELS, not
+  `*v5.EnumError`/`*ExitError` structs — `errors.As` finds nothing.
+  `internal/cli.Run` maps that family to usageError (exit 2) via
+  `isFlagValueError`; new flag-level usage classes join it.
 - **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
   import block** — the generator's header already provides it; a duplicate
   import breaks the build (`templ redeclared`); templ-components sources are
@@ -143,10 +141,9 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   `internal/render` are load-bearing); `encoding/json/v2`'s jsontext ERRORS
   on invalid UTF-8 where v1 coerced (see the hostile-TXT gotcha).
 - **jq on this host is a SHIM**: breaks on relative paths, no auto-iterate
-  (explicit `.[]`); `select(...)` drops null rows — count via `// "none"` or `wc -l`.
-- `DomainObservedPayload` carries evidence only, never verdicts — verdicts
-  are derived by `classify.Result` methods (split-brain rule for every
-  event payload).
+  (explicit `.[]`); `select(...)` drops null rows — count via `// "none"`.
+- `DomainObservedPayload` carries evidence only, never verdicts — they are
+  derived by `classify.Result` methods (split-brain rule for every payload).
 - **A hostile DNS record can poison journal decodability (2026-11-13, wave
   B):** invalid-UTF-8 TXT bytes made one event undecodable (breaking every
   journal fold) and its stdout line refused — wedging the wave 4.5 h. Defense:
@@ -159,17 +156,16 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   keeps the LAST observation per domain per run and boots WITHOUT the
   projection host. Scan output preserves INPUT order, replay journal order —
   the e2e test compares parsed result SETS, never raw bytes.
-- cqrs-lint: findings dispositioned inline with rationale at their site;
-  F005/F007 anchor to the alphabetically FIRST scanstore file.
+- cqrs-lint: findings dispositioned inline at their site; F005/F007 anchor to
+  the alphabetically FIRST scanstore file.
 - **Read models lag the journal — folds live in projection workers, not
   dispatch** (2026-11-14, proven): a tail recorded without a running host is
   invisible to read-model queries until the next `Open` drains it (`Open` +
-  immediate `ListRuns` deterministically saw ZERO runs). Read-model commands
-  (runs, show, enrich) MUST call `scanstore.WaitProjectionsSettled` after
-  `Open`; recording paths must NOT. `--resume` is immune (journal walk via
-  Boot). Corollary: the census UI reads the persisted read model with Boot,
-  so it sees a concurrent CLI wave's run after that CLI's next fold; the web
-  store's own ledger is always current.
+  immediate `ListRuns` saw ZERO runs). Read-model commands (runs, show,
+  enrich) MUST `WaitProjectionsSettled` after `Open`; recording paths must
+  NOT. `--resume` is immune (journal walk via Boot). Corollary: the census UI
+  reads the persisted read model with Boot, so a concurrent CLI wave's run
+  appears after that CLI's next fold; the web ledger is always current.
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`
@@ -179,21 +175,20 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
   `--resume <run-id>`, and `census-gate.sh --manifest` catches gaps (exit 4).
 - Raising the go.mod `go` directive can break the INSTALLED buildflow binary
   (its analyzers run the Go they were built with). Floor stays `go 1.27.2`
-  (tidy ENFORCES it); do NOT follow go-version-auto-configure's "major.minor
-  only" advice. BuildFlow#56: the pre-commit hook still fails valid commits
-  (2026-11-14: its older embedded toolchain demands a `go mod tidy` the repo
-  toolchain proves is a no-op) — verify via direct gates, commit `--no-verify`;
-  its `--fix` mode may auto-condense this file to the 220-line cap.
-- docs-gates verdicts can differ between pre-commit hook and direct run (hook
-  runs `--build-mode pre-commit --staged-only`) — diagnose with a direct run.
+  (tidy ENFORCES it); ignore go-version-auto-configure's "major.minor only"
+  advice. BuildFlow#56: the pre-commit hook fails valid commits (its older
+  embedded toolchain demands a `go mod tidy` the repo toolchain proves is a
+  no-op) — verify via direct gates, commit `--no-verify`; `--fix` may
+  auto-condense this file to the 220-line cap (agents-md-size).
+- docs-gates verdicts can differ between pre-commit hook (`--build-mode
+  pre-commit --staged-only`) and a direct run — diagnose with a direct run.
 - Session start: `gh run list --limit 3` before acting (the v0.1.0 tag
   sat on red CI unnoticed). Release law: local green gates do NOT substitute
   for CI green on the exact pushed commit — tag only after the push-triggered
   CI run completes green; CI race suite uses `-timeout 20m`.
-- gh's Go-resolved DNS dies intermittently on this host (2026-11-10)
-  while SSH keeps working: retry later or bypass with the documented
-  `curl --resolve api.github.com:443:<IP>` + token pattern; SSH pushes
-  are unaffected.
+- gh's Go-resolved DNS dies intermittently on this host while SSH keeps
+  working: retry later or use the documented `curl --resolve
+  api.github.com:443:<IP>` + token pattern; SSH pushes are unaffected.
 - BuildFlow's result cache replays FAILED step results verbatim — re-run
   with `BUILDFLOW_NO_RESULT_CACHE=1 -s <step>`; never two concurrent
   `-race ./...` lanes on this host (phantom failures).
@@ -201,7 +196,6 @@ before acting. Refresh when the dep set changes or a new first-party lib lands.
 ## Git remotes
 
 - `origin` → Forgejo `forgejo@evo-x2.home.lan:lars/google-domain-detector.git`
-  (primary)
 - `github` → `git@github.com:LarsArtmann/google-domain-detector.git` (mirror)
 
 Push to both. The auto-commit daemon (pma) may commit mid-session — check

@@ -33,8 +33,8 @@ are the `.gitignore` rule and the `styles.css` untracking described in (d1)).
 ## a) FULLY DONE
 
 1. **`nix run .#ui` exists and serves the UI from the flake.**
-   `flake.nix` gained `apps.ui`: a `writeShellApplication` that `exec`s the
-   packaged binary as `serve "$@"`, so extra flags pass through
+   `flake.nix` gained `apps.ui`: a `writeShellApplication` whose body is
+   `exec <packaged binary> serve "$@"`, so extra flags pass through
    (`nix run .#ui -- --auth lars:pw --census-store scans.db`, verified).
    Evidence: `nix eval .#apps.x86_64-linux.ui.program`, `nix run .#ui` →
    `*:8118` listener + `200` on the LAN URL; README/FEATURES/AGENTS document it.

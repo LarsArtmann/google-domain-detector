@@ -97,5 +97,12 @@ ideas, no commitment; bounded work lives in TODO_LIST.
   rejected by `go get` as unknown revision).
 - (repo: go-appkit) Doc note that core has no route registry or
   `/endpoints` (preset feature) — assumed otherwise initially.
+- (repo: go-cqrs-lite) Projection host never settles on a census-scale
+  journal: `Open` + `WaitProjectionsSettled` on the 1.95 GB / 866k-event
+  census store reports `projections=running(processed=0)` after the whole
+  60 s budget while the persisted read model is complete (`ListRuns` 10 ms).
+  Reproduce with `runs --event-store reports/census/census.db` on this host;
+  verify before filing, then report upstream. The UI works around it by
+  Boot-ing the journal without the host.
 - STACK.md: revisit the go-appkit row if preset legs (otel/realtime) ever
   become needed; core-only is what keeps the go 1.27.2 floor intact.

@@ -62,8 +62,9 @@ Harvested from docs/status/2026-11-28_16-51_web-ui-green-store-split.md §f
 ideas went to ROADMAP.
 
 - [ ] `scanstore.OpenReadOnly` for the census store: today the read-only
-      rule is convention + tests; wrap the census store in a capability
-      wrapper so a writer path cannot compile against it.
+      rule is convention + tests (the UI Boots it without the projection
+      host, which is what keeps it read-only); wrap the census store in a
+      capability wrapper so a writer path cannot compile against it.
 - [ ] `web-assets.sh --check` mode + a flake/CI freshness gate for
       `internal/web/static/app.css` (recompile and diff, mirroring
       `templ-freshness`).
@@ -92,7 +93,8 @@ ideas went to ROADMAP.
       enabling.
 - [ ] Decide the `nix run .#ui` journal location: state dir
       (`~/.local/state/google-domain-detector/web-scans.db`) vs the
-      cwd-relative default, then document the chosen behavior.
+      cwd-relative default, then document the chosen behavior. (Census
+      auto-discovery is cwd-relative by the same rule.)
 - [ ] systemd unit / supervision for `serve` on the LAN host (owner
       decision: run persistently vs on-demand).
 - [ ] Add a worktree-diff step to the session close-out ritual so
