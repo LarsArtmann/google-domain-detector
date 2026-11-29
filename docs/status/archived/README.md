@@ -4,6 +4,24 @@ Closed history — every item carried a resolution marker when the file
 moved here. Do not reopen archived work; the living docs
 (TODO_LIST.md, ROADMAP.md, docs/census.md, AGENTS.md) own open work.
 
+## 2026-11-29 archive pass (docs-health cadence run)
+
+Two reports moved, both carrying a `Live remainder` banner that names the
+owning docs, with every numbered item resolved inline:
+
+- **2026-11-13_19-50 cqrs-lint triage** — 7 verdicts: the two real fixes
+  re-verified in code (`queries.go:35` uses `WithLimit(0)`, 13 rationale
+  suppressions in the tree), the mechanism gotcha retained in AGENTS.md,
+  and the §c process lessons resolved (the AGENTS cap is now enforced by
+  go-structure-linter).
+- **2026-11-21_20-28 wave-B closing** — 11 verdicts: all five §c failures
+  own their retained fixes (`scripts/demo-record.sh` file-fed session), and
+  all six §e owner asks are routed to their TODO_LIST rows (Wave C,
+  RulesetV2, poisonfix, demo GIF, skip-union, 8-ask).
+
+Both passed `docs-gates rows --strict`, `rows --bare`, `prose-items` (0
+bare) and the annotate gate before the move.
+
 ## 2026-11-13 bulk archive manifest (docs-health pass)
 
 28 reports from 2026-11-10 through 2026-11-13, all classified ARCHIVE:

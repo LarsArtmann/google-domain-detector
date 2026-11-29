@@ -1,3 +1,5 @@
+> **Live remainder:** every §c lesson resolved and every §e owner ask routed as of the 2026-11-29 docs-health pass; open census work lives in TODO_LIST.md (Wave C, poisonfix, RulesetV2) + docs/census.md.
+
 # Wave B complete + post-B bundle — closing report (2026-11-21 20-28)
 
 Supervision resumed from the 2026-11-15 14-37 handoff. Wave B attempt 5

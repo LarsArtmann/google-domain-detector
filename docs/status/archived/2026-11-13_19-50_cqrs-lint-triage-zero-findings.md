@@ -1,3 +1,5 @@
+> **Live remainder:** every item resolved as of the 2026-11-29 docs-health pass (7 inline verdicts, docs-gates annotate/rows green); lint and file-size debt lives in TODO_LIST.md + AGENTS.md.
+
 # cqrs-lint driven to zero: 14 findings triaged (2 real fixes, 12 justified suppressions)
 
 **Session:** 2026-11-13 19:29 → 19:50 CET (the triage the 10-23 report
