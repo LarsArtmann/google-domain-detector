@@ -53,16 +53,12 @@ func runShow(ctx context.Context, f ShowFlags, args []string, stdout, stderr io.
 		return err
 	}
 
-	sys, err := scanstore.Open(ctx, f.EventStore)
+	sys, err := scanstore.Boot(ctx, f.EventStore)
 	if err != nil {
 		return fmt.Errorf("open event store %s: %w", f.EventStore, err)
 	}
 
 	defer func() { _ = sys.Close() }()
-
-	if err := scanstore.WaitProjectionsSettled(ctx, sys); err != nil {
-		return fmt.Errorf("event store %s: %w", f.EventStore, err)
-	}
 
 	view, found, err := scanstore.LatestObservation(ctx, sys, dom.String())
 	if err != nil {

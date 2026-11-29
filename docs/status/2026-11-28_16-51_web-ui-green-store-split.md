@@ -1,3 +1,5 @@
+> **Live remainder:** claims about census `replay` in the browser and settle-first `show`/`enrich` are SUPERSEDED by docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.md: `/census/<id>` now renders a journal summary plus the exact `replay` CLI command (a browser replay costs ~50 s per page at census scale), and `show`/`enrich` Boot instead of settling (settle never settles on the census journal). Everything else here is history; the living work lives in TODO_LIST.md and AGENTS.md.
+
 # Status: Web UI green — store split, serve command, hermetic gates
 
 **Scope.** This report VERIFIES, with commands run this session: full test

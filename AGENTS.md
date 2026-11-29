@@ -161,12 +161,14 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
 - **Read models lag the journal — folds live in projection workers, not
   dispatch** (2026-11-14, proven): a tail recorded without a running host is
   invisible to read-model queries until the next `Open` drains it (`Open` +
-  immediate `ListRuns` saw ZERO runs). Run ledgers go through
-  `scanstore.RunLedger` (Boot + persisted read model, journal-walk fallback
-  when the model is EMPTY — it never folds); `show`/`enrich` still
-  `WaitProjectionsSettled` after `Open`, and recording paths must NOT settle.
-  `--resume` is immune (journal walk via Boot). Every CLI write Opens, so the
-  model is current in practice.
+  immediate `ListRuns` saw ZERO runs). Census-scale reads NEVER settle:
+  run ledgers go through `scanstore.RunLedger` (Boot + persisted read model,
+  journal-walk fallback when the model is EMPTY — it never folds); `show`/
+  `enrich` Boot and read the persisted model too (2026-11-29), so a tail
+  written without a host is briefly invisible to them — every CLI write
+  Opens and drains it. `WaitProjectionsSettled` stays ONLY on the small UI
+  store (`web/runs_page.go`); recording paths must NOT settle. `--resume` is
+  immune (journal walk via Boot).
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`

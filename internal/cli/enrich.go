@@ -83,16 +83,12 @@ func runEnrich(ctx context.Context, f EnrichFlags, stdin io.Reader, stdout, stde
 		return usageError(fmt.Errorf("%w (saw: %s)", errEnrichNoHeader, strings.Join(header, ", ")))
 	}
 
-	sys, err := scanstore.Open(ctx, f.EventStore)
+	sys, err := scanstore.Boot(ctx, f.EventStore)
 	if err != nil {
 		return fmt.Errorf("open event store %s: %w", f.EventStore, err)
 	}
 
 	defer func() { _ = sys.Close() }()
-
-	if err := scanstore.WaitProjectionsSettled(ctx, sys); err != nil {
-		return fmt.Errorf("event store %s: %w", f.EventStore, err)
-	}
 
 	writer := csv.NewWriter(stdout)
 	defer writer.Flush()

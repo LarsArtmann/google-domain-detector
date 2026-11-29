@@ -105,56 +105,56 @@ Harvested from docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.m
 (2026-11-29, docs-health HARVEST of the census read-path session: the whole
 list is one-to-one with the report, numbered in report order).
 
-- [ ] 1. `scanstore.OpenReadOnly(dsn)` capability wrapper; make the census read path compile only against it.
-- [ ] 2. File the go-cqrs-lite projection-host issue (verify-before-filing first), with the measured numbers and a one-command repro.
-- [ ] 3. Switch `show` to Boot + `LatestObservation` with a fold fallback, so per-domain queries work on census journals.
-- [ ] 4. Same for `enrich` where it only reads.
-- [ ] 5. Add `--census-auto-refresh` / a `<meta http-equiv="refresh">` on the boot notice, or a "Check again" button.
-- [ ] 6. Log the census boot duration + outcome at INFO so "why was it slow" is answerable from the log.
-- [ ] 7. Fail `serve` fast (or warn loudly) when `--census-store` names a path that does not exist; today a typo degrades to "no journal".
-- [ ] 8. Surface the read-model checkpoint age on `/census` when it lags the journal head (needs a cheap head probe).
-- [ ] 9. Body-size cap + rate limit on `POST /scan`.
-- [ ] 10. HTMX 401/5xx shared error fragment.
-- [ ] 11. `web-assets.sh --check` + flake gate for `internal/web/static/app.css`.
-- [ ] 12. serve startup preflights (resolver reachable, ranges feed fetchable), warn-only.
-- [ ] 13. Second-device LAN smoke with `--auth`.
-- [ ] 14. Scripted-browser test for the HTMX scan flow.
-- [ ] 15. Dark-mode + keyboard/a11y pass on the new ledger columns.
-- [ ] 16. 1000-domain scan end-to-end against a real resolver.
-- [ ] 17. Pagination or a cap for the UI ledger once `web-scans.db` has hundreds of runs (today it renders all rows).
-- [ ] 18. A `Journal` filter on `/runs` (`?journal=census`) instead of two pages.
-- [ ] 19. A "copy CLI command" affordance next to the census CLI hint.
-- [ ] 20. Show `Counts.GenericGoogle` per run in the ledger (today: certain/likely/ GCP/unknowns only).
-- [ ] 21. `web-scans.db` backup/rotation note mirroring the census snapshot ritual.
-- [ ] 22. systemd unit for a persistent `serve` on the LAN host.
-- [ ] 23. Cut the release tag including the web UI (push first, watch CI on the exact commit).
-- [ ] 24. Decide the `nix run .#ui` journal location (state dir vs cwd) — same question for census auto-discovery.
-- [ ] 25. Add an `--event-store` auto-discovery mirror? (Probably no: UI scans should be explicit.)
-- [ ] 26. Census delta view: pick two runs → `--since` flip table.
-- [ ] 27. Supersession audit page.
-- [ ] 28. Add `RunLedger`-style Boot reads to `audit`/`--audit-excluded` if it settles today.
-- [ ] 29. `scanstore` tests for a store whose checkpoint is AHEAD of the journal (corrupt/restored snapshot).
-- [ ] 30. Golden-file test for the ledger HTML (column order, Journal labels).
-- [ ] 31. A unit test that `--no-census` never touches the journal file (mtime unchanged).
-- [ ] 32. Consider a short TTL cache for the census ledger so repeated reloads during a wave do not re-query the read model (currently ~10 ms; fine).
-- [ ] 33. Report the `tagalign`/golines contradiction upstream to BuildFlow#56 (one canonical must win).
-- [ ] 34. Reduce `AGENTS.md` pressure: move the census read-path detail into `docs/census.md` with a pointer, freeing lines under the cap.
-- [ ] 35. Update the 2026-11-28 report's "census full replay" claims (innocuous staleness, but the verdict is now wrong).
-- [ ] 36. Add `docs/DOMAIN_LANGUAGE.md` terms: "run ledger", "census ledger", "read model", "boot" vs "settle".
-- [ ] 37. Fuzz `RunByID` with hostile stream payloads (invalid UTF-8) to confirm the CBOR sanitizer covers the point-read path too.
-- [ ] 38. `bench` `RunLedger.Runs` on a cold cache so the 12–122 s spread is documented rather than anecdotal.
-- [ ] 39. Check whether `Boot` can be made cheaper (engine probing) — 12 s per process start is the real cost driver.
-- [ ] 40. Add `--census-store` to `nix run .#ui` docs for non-repo working directories.
-- [ ] 41. Alert (log WARN) when auto-discovery picks a store other than the runbook home.
-- [ ] 42. Verify the UI's single-flight guard still holds with the census boot in a goroutine (no shared scan state — should be true; assert it in a test).
-- [ ] 43. Add a "journal" column to the CSV/JSON run output for parity with the UI.
-- [ ] 44. Make `replayErrorMessage` cover `ErrNoRuns` for the merged route.
-- [ ] 45. Clean up `/tmp/gdd-head` worktree (`git worktree remove`).
-- [ ] 46. Consider retiring `.buildflow-baseline.json`'s single entry once the demo GIF moves to a release asset.
-- [ ] 47. Re-run `docs-gates` cadence after this report's harvest lands.
-- [ ] 48. Add a tiny `docs/status` index row for this report (the generator does it — verify).
-- [ ] 49. Document the `zzy` scratch-test hazard in AGENTS (never leave `zz_*_test.go` in the tree; the daemon will commit it).
-- [ ] 50. Re-read `docs/census.md` for statements invalidated by the read-path change (it documents `runs`/`replay` usage against census.db).
+- [ ] `scanstore.OpenReadOnly(dsn)` capability wrapper; make the census read path compile only against it.
+- [ ] File the go-cqrs-lite projection-host issue (verify-before-filing first), with the measured numbers and a one-command repro.
+- [ ] Switch `show` to Boot + `LatestObservation` with a fold fallback, so per-domain queries work on census journals.
+- [ ] Same for `enrich` where it only reads.
+- [ ] Add `--census-auto-refresh` / a `<meta http-equiv="refresh">` on the boot notice, or a "Check again" button.
+- [ ] Log the census boot duration + outcome at INFO so "why was it slow" is answerable from the log.
+- [ ] Fail `serve` fast (or warn loudly) when `--census-store` names a path that does not exist; today a typo degrades to "no journal".
+- [ ] Surface the read-model checkpoint age on `/census` when it lags the journal head (needs a cheap head probe).
+- [ ] Body-size cap + rate limit on `POST /scan`.
+- [ ] HTMX 401/5xx shared error fragment.
+- [ ] `web-assets.sh --check` + flake gate for `internal/web/static/app.css`.
+- [ ] serve startup preflights (resolver reachable, ranges feed fetchable), warn-only.
+- [ ] Second-device LAN smoke with `--auth`.
+- [ ] Scripted-browser test for the HTMX scan flow.
+- [ ] Dark-mode + keyboard/a11y pass on the new ledger columns.
+- [ ] 1000-domain scan end-to-end against a real resolver.
+- [ ] Pagination or a cap for the UI ledger once `web-scans.db` has hundreds of runs (today it renders all rows).
+- [ ] A `Journal` filter on `/runs` (`?journal=census`) instead of two pages.
+- [ ] A "copy CLI command" affordance next to the census CLI hint.
+- [ ] Show `Counts.GenericGoogle` per run in the ledger (today: certain/likely/ GCP/unknowns only).
+- [ ] `web-scans.db` backup/rotation note mirroring the census snapshot ritual.
+- [ ] systemd unit for a persistent `serve` on the LAN host.
+- [ ] Cut the release tag including the web UI (push first, watch CI on the exact commit).
+- [ ] Decide the `nix run .#ui` journal location (state dir vs cwd) — same question for census auto-discovery.
+- [ ] Add an `--event-store` auto-discovery mirror? (Probably no: UI scans should be explicit.)
+- [ ] Census delta view: pick two runs → `--since` flip table.
+- [ ] Supersession audit page.
+- [ ] Add `RunLedger`-style Boot reads to `audit`/`--audit-excluded` if it settles today.
+- [ ] `scanstore` tests for a store whose checkpoint is AHEAD of the journal (corrupt/restored snapshot).
+- [ ] Golden-file test for the ledger HTML (column order, Journal labels).
+- [ ] A unit test that `--no-census` never touches the journal file (mtime unchanged).
+- [ ] Consider a short TTL cache for the census ledger so repeated reloads during a wave do not re-query the read model (currently ~10 ms; fine).
+- [ ] Report the `tagalign`/golines contradiction upstream to BuildFlow#56 (one canonical must win).
+- [ ] Reduce `AGENTS.md` pressure: move the census read-path detail into `docs/census.md` with a pointer, freeing lines under the cap.
+- [ ] Update the 2026-11-28 report's "census full replay" claims (innocuous staleness, but the verdict is now wrong).
+- [ ] Add `docs/DOMAIN_LANGUAGE.md` terms: "run ledger", "census ledger", "read model", "boot" vs "settle".
+- [ ] Fuzz `RunByID` with hostile stream payloads (invalid UTF-8) to confirm the CBOR sanitizer covers the point-read path too.
+- [ ] `bench` `RunLedger.Runs` on a cold cache so the 12–122 s spread is documented rather than anecdotal.
+- [ ] Check whether `Boot` can be made cheaper (engine probing) — 12 s per process start is the real cost driver.
+- [ ] Add `--census-store` to `nix run .#ui` docs for non-repo working directories.
+- [ ] Alert (log WARN) when auto-discovery picks a store other than the runbook home.
+- [ ] Verify the UI's single-flight guard still holds with the census boot in a goroutine (no shared scan state — should be true; assert it in a test).
+- [ ] Add a "journal" column to the CSV/JSON run output for parity with the UI.
+- [ ] Make `replayErrorMessage` cover `ErrNoRuns` for the merged route.
+- [ ] Clean up `/tmp/gdd-head` worktree (`git worktree remove`).
+- [ ] Consider retiring `.buildflow-baseline.json`'s single entry once the demo GIF moves to a release asset.
+- [ ] Re-run `docs-gates` cadence after this report's harvest lands.
+- [ ] Add a tiny `docs/status` index row for this report (the generator does it — verify).
+- [ ] Document the `zzy` scratch-test hazard in AGENTS (never leave `zz_*_test.go` in the tree; the daemon will commit it).
+- [ ] Re-read `docs/census.md` for statements invalidated by the read-path change (it documents `runs`/`replay` usage against census.db).
 
 - [ ] M365 ruleset provenance + surface (owner decisions): DECISION
       PACKAGE READY — analysis + execution plan in
