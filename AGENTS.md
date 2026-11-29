@@ -32,9 +32,8 @@ journal alone, no DNS. Manual go commands need the cache-env guard:
 `export GOCACHE=$HOME/.cache/go-build-demo GOMODCACHE=$HOME/go/pkg/mod`.
 Web assets are COMMITTED and freshness-gated (`checks.templ-freshness`):
 regenerate via `nix develop -c scripts/web-assets.sh` after editing
-`views.templ` or bumping `templ-components`/`a-h/templ` — the script
-guards the templ CLI version (skewed generators silently change output;
-nixpkgs templ must equal the go.mod pin).
+`views.templ` or bumping `templ-components`/`a-h/templ` — it guards the templ
+CLI version (skewed generators silently change output; flake pin = go.mod pin).
 
 ## Architecture map
 
@@ -58,9 +57,9 @@ events — evolve, never rewrite).
 
 ## Library audit (2026-11-09, point-in-time — re-verify vs go.mod)
 
-All 22 LarsArtmann libs audited in `docs/review/libs/` (per-lib .md +
-`index.html` dashboard; `scripts/audit-freshness.sh` + CI lib-freshness flag drift).
-Verdicts then: cmdguard 56/100, go-output 31/100 — most gaps since closed; re-audit
+All 22 LarsArtmann libs audited in `docs/review/libs/` (per-lib .md + `index.html`
+dashboard; `scripts/audit-freshness.sh` + CI lib-freshness flag drift). Verdicts
+then: cmdguard 56/100, go-output 31/100 — most gaps since closed; re-audit
 before acting. Refresh when the dep set changes or a new first-party lib lands.
 
 ## Invariants (deliberate, do not "fix")
@@ -216,5 +215,5 @@ explicit approval.
   through the recursive forwarder fabricates a no-evidence class, plan §10
   erratum), and the reports/2026-11-09-tranco-de-ch-uk CSVs (gitignored).
 - Sales artifacts: crm/docs/research/2026-11-10_google-scan-sales-targets.html
-  - crm/docs/sales/. Census T16 landed: CRM delta logic retires in favor of
-    `replay --since` deltas.
+  and crm/docs/sales/. Census T16 landed: CRM delta logic retires in favor of
+  `replay --since` deltas.
