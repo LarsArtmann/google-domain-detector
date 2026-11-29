@@ -1012,7 +1012,7 @@ func runsSection(view page) templ.Component {
 			}
 		}
 		if view.Notice != "" {
-			templ_7745c5c3_Err = feedback.Alert(feedback.AlertProps{Title: "No runs yet", Message: view.Notice, Type: feedback.FeedbackInfo}).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = feedback.Alert(feedback.AlertProps{Title: view.noticeTitle(), Message: view.Notice, Type: feedback.FeedbackInfo}).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

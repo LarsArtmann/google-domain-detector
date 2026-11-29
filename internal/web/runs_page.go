@@ -41,6 +41,12 @@ func (ui *UI) renderMergedRuns(w http.ResponseWriter, r *http.Request) {
 
 	var failures []string
 
+	notes := ui.censusNotes()
+	if len(notes) > 0 {
+		view.Notice = strings.Join(notes, " ")
+		view.NoticeTitle = censusLoadingTitle
+	}
+
 	if ui.cfg.WebStore != "" {
 		runs, err := ui.webRuns(r.Context())
 		if err != nil {
@@ -63,9 +69,10 @@ func (ui *UI) renderMergedRuns(w http.ResponseWriter, r *http.Request) {
 
 	sortRunRows(view.Runs)
 
-	if len(view.Runs) == 0 && view.ErrorMsg == "" {
+	if len(view.Runs) == 0 && view.ErrorMsg == "" && view.Notice == "" {
 		if ui.cfg.WebStore == "" && ui.cfg.CensusStore == "" {
 			view.Notice = scopeAll.missingStoreNotice()
+			view.NoticeTitle = "No journal configured"
 		} else {
 			view.Notice = scopeAll.emptyStoreNotice()
 		}
@@ -92,6 +99,17 @@ func (ui *UI) renderRuns(w http.ResponseWriter, r *http.Request, scope runScope)
 		return
 	}
 
+	// The ledger page answers instantly even while the journal boots: the
+	// first read of a census-scale store takes minutes on a cold cache, and
+	// a request must not hang for that.
+	if notes := ui.censusNotes(); len(notes) > 0 {
+		view.Notice = strings.Join(notes, " ")
+		view.NoticeTitle = censusLoadingTitle
+		ui.render(w, r, http.StatusOK, view)
+
+		return
+	}
+
 	runs, err := ui.censusRuns(r.Context())
 	if err != nil {
 		view.ErrorMsg = err.Error()
@@ -106,6 +124,24 @@ func (ui *UI) renderRuns(w http.ResponseWriter, r *http.Request, scope runScope)
 
 	view.Runs = rowsFromViews(runs, scope.basePath(), scope)
 	ui.render(w, r, http.StatusOK, view)
+}
+
+// censusLoadingTitle labels the census ledger's boot notice.
+const censusLoadingTitle = "Census journal loading"
+
+// censusNotes explains a census ledger that cannot answer yet: the journal is
+// still booting, so the page renders without it instead of blocking.
+func (ui *UI) censusNotes() []string {
+	ledger := ui.censusLedger()
+	if ledger == nil || ledger.Ready() {
+		return nil
+	}
+
+	return []string{
+		"The census journal is still booting (" + ledger.Path() + "). " +
+			"A census-scale store takes a while on its first read — reload in a moment " +
+			"to see its runs.",
+	}
 }
 
 // webRuns lists the UI journal's runs through the projection read model (the

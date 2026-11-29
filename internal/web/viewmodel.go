@@ -69,10 +69,11 @@ type page struct {
 	Form     scanForm
 	Result   *scanResult
 	Runs     []runRow
-	Detail   *runDetail
-	Notice   string
-	ErrorMsg string
-	Version  string
+	Detail      *runDetail
+	Notice      string
+	NoticeTitle string
+	ErrorMsg    string
+	Version     string
 }
 
 // runScope names one run ledger: the UI's own journal, the census journal,
@@ -151,6 +152,16 @@ func (scope runScope) emptyStoreNotice() string {
 	}
 
 	return ""
+}
+
+// noticeTitle labels the notice alert; the zero value is the empty-ledger
+// case.
+func (p page) noticeTitle() string {
+	if p.NoticeTitle != "" {
+		return p.NoticeTitle
+	}
+
+	return "No runs yet"
 }
 
 // sourceLabel names the journal a ledger row came from.

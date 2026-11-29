@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
 )
@@ -32,6 +33,7 @@ type RunLedger struct {
 	mu     sync.Mutex
 	sys    *system.System
 	booted bool
+	ready  atomic.Bool
 	err    error
 }
 
@@ -62,6 +64,7 @@ func (l *RunLedger) System(ctx context.Context) (*system.System, error) {
 	}
 
 	l.booted = true
+	defer l.ready.Store(true)
 
 	sys, err := Boot(ctx, l.path)
 	if err != nil {
@@ -117,6 +120,18 @@ func (l *RunLedger) Summary(ctx context.Context, runID string) (RunSummary, erro
 	return RunByID(ctx, sys, runID)
 }
 
+// Ready reports whether the first boot has finished, without blocking. A
+// page render uses it to answer instantly with a "still loading" note instead
+// of holding the request for the whole boot (census-scale stores take minutes
+// on a cold page cache).
+func (l *RunLedger) Ready() bool {
+	if l == nil {
+		return false
+	}
+
+	return l.ready.Load()
+}
+
 // Close releases the journal handle. Reads after Close boot it again.
 func (l *RunLedger) Close() error {
 	if l == nil {
@@ -133,6 +148,7 @@ func (l *RunLedger) Close() error {
 	err := l.sys.Close()
 	l.sys = nil
 	l.booted = false
+	l.ready.Store(false)
 	l.err = nil
 
 	return err

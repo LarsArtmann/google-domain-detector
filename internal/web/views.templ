@@ -328,7 +328,7 @@ templ runsSection(view page) {
 		@feedback.Alert(feedback.AlertProps{Title: "Could not read the journal", Message: view.ErrorMsg, Type: feedback.FeedbackError})
 	}
 	if view.Notice != "" {
-		@feedback.Alert(feedback.AlertProps{Title: "No runs yet", Message: view.Notice, Type: feedback.FeedbackInfo})
+		@feedback.Alert(feedback.AlertProps{Title: view.noticeTitle(), Message: view.Notice, Type: feedback.FeedbackInfo})
 	}
 	if len(view.Runs) > 0 {
 		@display.Table(display.TableProps{
