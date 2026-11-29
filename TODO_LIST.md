@@ -193,6 +193,13 @@ ideas went to ROADMAP.
 
 ## Operational
 
+- [ ] Drain the docs `audit-all` ratchet: `.docs-gates.json` pins
+      `audit_max` at 328 unharvested historical items (seeded 2026-11-29;
+      the first drain — the superseded 2026-11-28_13-50 report's 28 §f
+      rows — is already in). Every docs pass must land inline verdicts or
+      TODO_LIST/ROADMAP rows for a slice and then RATCHET THE PIN DOWN;
+      never raise it. `docs-gates freshness . --audit-all --explain-item
+      <needle>` shows the token math per item.
 - [x] Verify the crt.sh timer run (2026-11-14 ~04:37 + jitter) lands
       in-repo — VERIFIED 2026-11-14 04:51: fired on schedule in-repo
       (correct path, first run since the wrong-root fix); the

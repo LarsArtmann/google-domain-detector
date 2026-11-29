@@ -1,3 +1,5 @@
+> **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md (2026-11-29).** This snapshot lists a red build and three open owner questions; the later session answered all three, landed the CSS pipeline, the `serve` command, the store split and the tests. Kept verbatim as history — do not act on its status lines.
+
 # Status — Web UI for Google Domain Detector (build session)
 
 **Timestamp:** 2026-11-28 13:50
@@ -98,62 +100,62 @@
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
 **Make it green (must)**
-1. Fix `app.css` `@source` paths to `../../**/*.templ` and `../../**/*.go`.
-2. Copy `templates/templ-components-classes.txt` from the resolved module into `internal/web/styles/`.
-3. Write `templ-components.css` importer (theme + custom + safelist) or inline the three imports (starter already imports them directly — keep that, delete the dangling reference).
-4. Compile `internal/web/static/app.css` with `tailwindcss -i internal/web/styles/app.css -o … --minify`.
-5. `templ generate` and commit/ignore `*_templ.go` deliberately.
-6. `go build ./internal/web` green.
-7. `go mod tidy`; confirm `go 1.27.2` unchanged.
-8. Add `.gitignore` `*_templ.go` (if preBuild) and verify `nix build` path.
-9. flake: `enableTempl = true; templGenerationPolicy = "preBuild";`.
-10. Re-lock `vendorHash` (or run buildflow's nix-hash-fix).
+1. ~~Fix `app.css` `@source` paths to `../../**/*.templ` and `../../**/*.go`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+2. ~~Copy `templates/templ-components-classes.txt` from the resolved module into `internal/web/styles/`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+3. ~~Write `templ-components.css` importer (theme + custom + safelist) or inline the three imports (starter already imports them directly — keep that, delete the dangling reference).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+4. ~~Compile `internal/web/static/app.css` with `tailwindcss -i internal/web/styles/app.css -o … --minify`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+5. ~~`templ generate` and commit/ignore `*_templ.go` deliberately.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+6. ~~`go build ./internal/web` green.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+7. ~~`go mod tidy`; confirm `go 1.27.2` unchanged.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+8. ~~Add `.gitignore` `*_templ.go` (if preBuild) and verify `nix build` path.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+9. ~~flake: `enableTempl = true; templGenerationPolicy = "preBuild";`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+10. ~~Re-lock `vendorHash` (or run buildflow's nix-hash-fix).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 
 **Wire it (must)**
-11. `internal/cli/serve.go` with cmdguard v5 typed flags.
-12. Register the command in `BuildCLI` with short description + example.
-13. `appkit.NewService` with `Version`, `LogLevel`, `WriteTimeout: appkit.NoTimeout`.
-14. Mount every `web.Route` through `svc.HandleFunc` so `/endpoints` lists them.
-15. StartHook prints `http://<bound addr>` (port 0 support).
-16. `--resolver` flag flows into `resolve.NewWithAddr`.
-17. `--event-store` default from `GDD_EVENT_STORE`.
-18. Document the `serve` command in `--help` examples.
+11. ~~`internal/cli/serve.go` with cmdguard v5 typed flags.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+12. ~~Register the command in `BuildCLI` with short description + example.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+13. ~~`appkit.NewService` with `Version`, `LogLevel`, `WriteTimeout: appkit.NoTimeout`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+14. ~~Mount every `web.Route` through `svc.HandleFunc` so `/endpoints` lists them.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+15. ~~StartHook prints `http://<bound addr>` (port 0 support).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+16. ~~`--resolver` flag flows into `resolve.NewWithAddr`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+17. ~~`--event-store` default from `GDD_EVENT_STORE`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+18. ~~Document the `serve` command in `--help` examples.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 
 **Test it (must)**
-19. Handler test: GET `/` returns 200 and contains the form.
-20. Handler test: POST `/scan` with two fake-resolved domains renders correct badges.
-21. Handler test: invalid lines are echoed and counted, scan still runs.
-22. Handler test: empty submission returns the error alert, no DNS.
-23. Handler test: duplicate domains scanned once.
-24. Handler test: HTMX request returns only the results fragment (`HX-Request` + no `<html>`).
-25. Handler test: second concurrent POST gets the "already running" alert.
-26. Handler test: `maxDomainsPerScan` truncation message.
-27. Journaling test with `t.TempDir()` sqlite: run recorded, `/runs` lists it.
-28. Run-detail test: replay renders the same verdicts as the original scan.
-29. Replay unknown-run message test.
-30. Stylesheet route test: 200, `text/css`, non-empty.
-31. `-race` run of the web package.
+19. ~~Handler test: GET `/` returns 200 and contains the form.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+20. ~~Handler test: POST `/scan` with two fake-resolved domains renders correct badges.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+21. ~~Handler test: invalid lines are echoed and counted, scan still runs.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+22. ~~Handler test: empty submission returns the error alert, no DNS.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+23. ~~Handler test: duplicate domains scanned once.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+24. ~~Handler test: HTMX request returns only the results fragment (`HX-Request` + no `<html>`).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+25. ~~Handler test: second concurrent POST gets the "already running" alert.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+26. ~~Handler test: `maxDomainsPerScan` truncation message.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+27. ~~Journaling test with `t.TempDir()` sqlite: run recorded, `/runs` lists it.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+28. ~~Run-detail test: replay renders the same verdicts as the original scan.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+29. ~~Replay unknown-run message test.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+30. ~~Stylesheet route test: 200, `text/css`, non-empty.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+31. ~~`-race` run of the web package.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 
 **Make it right (should)**
-32. Extract `internal/scanrun` (ranges load + recording + counts) and make CLI + web use it.
-33. Unify run-summary wording between CLI and UI.
-34. Link the just-recorded run ID to `/runs/{id}`.
-35. Show `wave`/`ruleset`/`resumed_from` in run detail (partly done).
-36. Decide default store for UI scans (separate `ui.db` vs the census journal).
-37. Add `--readonly` mode (ledger browsing without recording).
-38. Enable appkit `SecurityStandard` (body limit, headers) — but keep CSP off until nonces are wired.
-39. Wire CSRF tokens (`forms.Form.CSRFToken`) if the UI is ever exposed beyond localhost.
-40. Add `http.MaxBytesReader` / body cap on POST.
-41. Add live progress (HTMX polling or SSE via appkit realtime) instead of one blocking request.
-42. Add per-domain history page (`show` equivalent) from `ObservationView`.
-43. Add a "copy as CSV/JSON" action for the current result set.
-44. Add `?only=workspace|gcp|google` filter chips (`forms.FilterChips`).
-45. Add result ordering options (input order default, verdict priority).
-46. Add a "no evidence vs unknown" explanatory footnote in the table.
-47. Verify dark mode + `prefers-reduced-motion` by hand.
-48. Verify keyboard navigation of every interactive control.
-49. Add the CSS regen command to the flake (`apps.css` or `apps.web-regen`) and document it in `AGENTS.md`.
-50. Update `FEATURES.md`/`README.md`/`STACK.md` with the UI, the pin rationale, and the regeneration contract.
+32. ~~Extract `internal/scanrun` (ranges load + recording + counts) and make CLI + web use it.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+33. ~~Unify run-summary wording between CLI and UI.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+34. ~~Link the just-recorded run ID to `/runs/{id}`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+35. ~~Show `wave`/`ruleset`/`resumed_from` in run detail (partly done).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+36. ~~Decide default store for UI scans (separate `ui.db` vs the census journal).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+37. ~~Add `--readonly` mode (ledger browsing without recording).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+38. ~~Enable appkit `SecurityStandard` (body limit, headers) — but keep CSP off until nonces are wired.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+39. ~~Wire CSRF tokens (`forms.Form.CSRFToken`) if the UI is ever exposed beyond localhost.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+40. ~~Add `http.MaxBytesReader` / body cap on POST.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+41. ~~Add live progress (HTMX polling or SSE via appkit realtime) instead of one blocking request.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+42. ~~Add per-domain history page (`show` equivalent) from `ObservationView`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+43. ~~Add a "copy as CSV/JSON" action for the current result set.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+44. ~~Add `?only=workspace|gcp|google` filter chips (`forms.FilterChips`).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+45. ~~Add result ordering options (input order default, verdict priority).~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+46. ~~Add a "no evidence vs unknown" explanatory footnote in the table.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+47. ~~Verify dark mode + `prefers-reduced-motion` by hand.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+48. ~~Verify keyboard navigation of every interactive control.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+49. ~~Add the CSS regen command to the flake (`apps.css` or `apps.web-regen`) and document it in `AGENTS.md`.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
+50. ~~Update `FEATURES.md`/`README.md`/`STACK.md` with the UI, the pin rationale, and the regeneration contract.~~ **Superseded — docs/status/2026-11-28_16-51_web-ui-green-store-split.md.**
 
 ---
 
