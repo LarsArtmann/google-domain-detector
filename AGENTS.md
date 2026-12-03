@@ -209,11 +209,11 @@ explicit approval.
 
 ## Downstream consumers (pointer)
 
-- The Kith CRM lead-engine plan (crm/docs/planning/2026-11-10_14-59_*)
-  consumes THIS repo's CLI outputs only: tier CSVs, rescans via `scan`
-  (calibrated: forwarder 127.0.0.1:5353, workers 4 / timeout 15s — workers 8
-  through the recursive forwarder fabricates a no-evidence class, plan §10
-  erratum), and the gitignored reports/2026-11-09-tranco-de-ch-uk CSVs.
-  Sales artifacts: crm/docs/research/2026-11-10_google-scan-sales-targets.html
-  - crm/docs/sales/. Census T16 landed: CRM delta logic retires in favor of
-    `replay --since` deltas.
+- **lead-engine** (`/home/lars/projects/lead-engine`, GitHub LarsArtmann/lead-engine) consumes
+  `google-domain-detector runs --format jsonl` and `google-domain-detector replay --format jsonl`
+  only: it streams a replay end to end before its first write, tails stderr for the `wave`/`ruleset`
+  stamps (a replay naming neither is warned about), reads an `error_kind` line (zero evidence) as a
+  pure unknown, deems a confidence outside none/likely/certain malformed, never opens this journal.
+  Saved wave jsonl confidence is verdict-internal with only the value spellings `certain`/`likely`
+  (nxfix c1 certain-only; patch c3-c5 carry no confidence) — no line-level confidence field. Plan
+  pointer: crm/docs/planning/2026-11-10_14-59_* (T16: CRM deltas retire into `replay --since`).
