@@ -259,7 +259,7 @@ Priority ordered, cheap-to-expensive within each block.
 **Correctness of what was just added**
 6. ~~Fix the DKIM false positive: require the TXT at `google._domainkey` to look like a DKIM key (`v=DKIM1`, `p=`), not any TXT.~~ done 2026-12-05 in the working tree (`classify.isDKIMKeyRecord`; firebaseapp.com no longer scores Workspace likely)
 7. ~~Add a regression test for that fix (`v=spf1 redirect=...` must not score Workspace).~~ done 2026-12-05 (`internal/classify/dkim_test.go` `TestClassifyDKIM`, "spf redirect" case)
-8. ~~Decide `/24` vs `/32` for the Firebase ingress block; if `/24`, find a published source; if none, pin the observed addresses and document the pin.~~ → routed to ROADMAP Open questions Firebase static block granularity
+8. ~~Decide `/24` vs `/32` for the Firebase ingress block; if `/24`, find a published source; if none, pin the observed addresses and document the pin.~~ decided 2026-12-06 ("do what is real"): pinned to the one address Google publishes, `199.36.158.100/32` (firebase.google.com/docs/hosting/custom-domain); the /24 is unpublished, absent from goog.json and Fastly-announced
 9. ~~Add IPv6 handling/a comment for the Firebase block.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) IPv6 Firebase ingress block
 10. ~~Verify `cname_firebase_db` against a real project that CNAMEs to `*.firebaseio.com` (or record explicitly that no live example exists).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Verify cname_firebase_db against a real project
 11. ~~Same for `firebasestorage.app` and `hosted.app`.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Verify cname_firebase_db against a real project (same row)
