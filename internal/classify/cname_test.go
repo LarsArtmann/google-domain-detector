@@ -96,7 +96,8 @@ func TestClassifyCNAMEGoogleHostedIsAHintNotGCP(t *testing.T) {
 		}
 
 		if got[0].Platform != PlatformGoogle || got[0].Weight != WeightWeak {
-			t.Errorf("ClassifyCNAME(%q) platform/weight = %s/%s, want %s/%s: the ghs frontend proves Google-operated hosting only",
+			t.Errorf("ClassifyCNAME(%q) platform/weight = %s/%s, want %s/%s: "+
+				"the ghs frontend proves Google-operated hosting only",
 				target, got[0].Platform, got[0].Weight, PlatformGoogle, WeightWeak)
 		}
 
