@@ -23,8 +23,6 @@ inventory in [FEATURES](FEATURES.md).
 
 ## Open questions (owner decisions — not tasks)
 
-- **Wave C GO/NO-GO** (and C only vs C + poisonfix-25 vs C + zone-ch
-  batch 1). Everything is staged; single-flight is held until answered.
 - **Census delta policy after ruleset V2** (`v2-2026-12-05`): re-baseline
   under V2 before comparing waves, or accept one round of cross-ruleset
   `--since` warnings against the V1 waves A/B?
@@ -32,12 +30,6 @@ inventory in [FEATURES](FEATURES.md).
   the evidence of one observed address (`199.36.158.100`). Keep the /24
   (broader recall, unproven ownership) or pin to the observed address(es)
   until Google publishes the block?
-- **ghs attribution**: `ghs.google.com` / `ghs.googlehosted.com` now
-  yield **GCP certain**, but that frontend also serves Blogger and Google
-  Sites custom domains. Is Google-operated hosting "GCP" for this
-  product, or generic-Google / weak until proven App Engine or Firebase?
-  (Same question for `web.app` / `firebaseapp.com`: "hosting-only, no GCP
-  account" distinction.)
 - **Fate of the `observation_views` read model**: retire it (no production
   reader; every `Open` pays its catch-up fold) or name its consumer?
 - **LAN security posture**: `serve` / `nix run .#ui` bind all interfaces
@@ -45,6 +37,9 @@ inventory in [FEATURES](FEATURES.md).
   require `--auth` / an explicit allow flag for a non-localhost bind?
 - **www-strip rescan slot in wave C** (8-ask #4): the policy is decided
   (docs/census.md); whether wave C carries a rescan slot is the owner's call.
+- **`web.app` / `firebaseapp.com` hosting-only distinction**: a Firebase
+  Hosting site proves a Firebase project (a GCP account); keep as GCP certain
+  unless evidence says otherwise?
 - **README embed of the demo GIF** (`assets/demo.gif` exists; README is
   the public sales page) and the GIF's move to a release asset.
 
@@ -57,8 +52,6 @@ inventory in [FEATURES](FEATURES.md).
 - **`--explain` output** naming the exclusivity test per evidence kind
   (why this record counts), and an explicit "unobservable" annotation for
   none-class domains behind known CDNs — an annotation, never a verdict.
-- **"Google-operated hosting" vs "GCP customer"** as separate platforms in
-  the evidence model (`ghs`, `web.app` prove the former).
 - **`gstatic` / Google API surfaces** as a separate generic-Google signal
   candidate.
 - **Firebase surface diagram** in `docs/` (Hosting, RTDB, Storage, App

@@ -263,8 +263,8 @@ Priority ordered, cheap-to-expensive within each block.
 9. ~~Add IPv6 handling/a comment for the Firebase block.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) IPv6 Firebase ingress block
 10. ~~Verify `cname_firebase_db` against a real project that CNAMEs to `*.firebaseio.com` (or record explicitly that no live example exists).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Verify cname_firebase_db against a real project
 11. ~~Same for `firebasestorage.app` and `hosted.app`.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Verify cname_firebase_db against a real project (same row)
-12. ~~Review whether `ghs.google.com` should be strong-GCP, generic-Google, or weak; write the chosen rule into DOMAIN_LANGUAGE.~~ → routed to ROADMAP Open questions ghs attribution
-13. ~~Check `ghs.googlehosted.com` and `ghs.google.com` against Blogger/Sites custom domains to size the attribution error.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Size the ghs.google.com attribution error
+12. ~~Review whether `ghs.google.com` should be strong-GCP, generic-Google, or weak; write the chosen rule into DOMAIN_LANGUAGE.~~ decided 2026-12-06 by the owner: report what is actually known — a Google hint (`PlatformGoogle`, weak), never a GCP verdict; `TestClassifyCNAMEGoogleHostedIsAHintNotGCP` pins it
+13. ~~Check `ghs.googlehosted.com` and `ghs.google.com` against Blogger/Sites custom domains to size the attribution error.~~ moot — the owner decision made ghs a hint, so there is no GCP attribution error left to size
 14. ~~Golden test that every `EvidenceKind` has a UI label (kill the silent `string(kind)` fallback drift).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Guard test: every EvidenceKind has a UI label
 15. ~~Consider generating the kind list everywhere (README/FEATURES/DOMAIN_LANGUAGE) from the const block.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Single source of truth for evidence kinds
 16. ~~Add a web-level test that a fake scan carrying `ip_firebase_range` renders the label.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Guard test: every EvidenceKind has a UI label (same row)
@@ -311,7 +311,7 @@ Priority ordered, cheap-to-expensive within each block.
 47. ~~Evaluate Firebase App Hosting region patterns for future tightening.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Verify cname_firebase_db against a real project (same row)
 48. ~~Track Google font/API surfaces (`gstatic`) as a separate generic-Google signal candidate.~~ → routed to ROADMAP Parked ideas gstatic / Google API surfaces
 49. ~~Add fuzz tests for `isSubdomainOf`/`normalizeHost` (cheap, high trust).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Fuzz isSubdomainOf / normalizeHost
-50. ~~Re-audit whether `web.app`/`firebaseapp.com` should also produce a "hosting-only, no GCP account" distinction, mirroring item 12.~~ → routed to ROADMAP Open questions ghs attribution (same question)
+50. ~~Re-audit whether `web.app`/`firebaseapp.com` should also produce a "hosting-only, no GCP account" distinction, mirroring item 12.~~ → routed to ROADMAP Open questions web.app hosting-only distinction
 
 ---
 

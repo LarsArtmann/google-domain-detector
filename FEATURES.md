@@ -38,12 +38,16 @@ There are no BROKEN or DISABLED rows today.
   mail.protection.outlook.com and SPF include of spf.protection.outlook.com
   are recorded as `microsoft`-platform evidence so one scan paints the full
   email-stack picture — Microsoft evidence never upgrades a Google verdict.
+- Google-hosted hint: a CNAME to `*.googlehosted.com` / `ghs.google.com`
+  is recorded as generic Google evidence (`cname_googlehosted`) and never
+  drives a GCP verdict — App Engine, Firebase, Blogger and Google Sites custom
+  domains share that front.
 - GCP verdicts: CNAMEs to run.app / appspot.com / web.app / firebaseapp.com /
   firebaseio.com / firebasestorage.app / firebasestorage.googleapis.com /
-  hosted.app / cloudfunctions.net / googlehosted.com / ghs.google.com /
-  storage.googleapis.com, NS under googledomains.com, and A/AAAA inside the
-  published `cloud.json` GCP ranges or Firebase Hosting's static
-  `199.36.158.0/24` ingress block (netip, v4-in-6 unmapped) — all **certain**.
+  hosted.app / cloudfunctions.net / storage.googleapis.com, NS under
+  googledomains.com, and A/AAAA inside the published `cloud.json` GCP ranges
+  or Firebase Hosting's static `199.36.158.0/24` ingress block (netip,
+  v4-in-6 unmapped) — all **certain**.
 - Documented blind spot: a Firebase Hosting apex behind Fastly is
   indistinguishable from any other Fastly customer, so it lands in
   none-class — "no Google evidence" is never "proven not on Firebase"

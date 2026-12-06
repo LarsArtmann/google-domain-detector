@@ -20,15 +20,12 @@ T15 final → closing report.
   `01M7EZJSEJKXNSPNEQ4401AE3S`; snapshot restore-verified on a copy
   (sha256 OK, integrity ok, replay reproduces the live summary
   byte-identically). C launches after owner GO (row below).
-- [ ] Wave C GO/NO-GO (owner, 2026-11-15 14-37 report §g2/§g3): B gate
-      PASS + snapshot restore-verify are DONE — without an answer the
-      session HOLDS single-flight (verified + recorded). The
-      pause-vs-push-through decision for the chain rides the same
-      answer (ROADMAP "Open questions"): C only, C + poisonfix-25, or
-      C + zone-ch batch 1. Launch mechanics when GO: C3 via
-      census-wave.sh with `GDD_PREFLIGHT_TRANSPORT=tcp`, chained per
-      plan, ~35 h at the calibrated rate; older reports (08-57 item 7,
-      11-12 hardening item 8) point at the same launch.
+- [ ] Wave C chain GO (owner, 2026-12-06): C (500k–1M) + poisonfix-25 +
+      zone-ch batch 1, unattended. Launch: C3 via census-wave.sh with
+      `GDD_PREFLIGHT_TRANSPORT=tcp`, ~35 h at the calibrated rate; pre-flight,
+      PROVENANCE-stamped binary with the `v2-2026-12-05` stamp, watchdog,
+      gate + snapshot between waves; older reports (08-57 item 7, 11-12
+      hardening item 8) point at the same launch.
 - [ ] T11-poisonfix Correction pass for the poisoned supersessions —
       READY (audit-derived **25 domains**: c4 10 + c5 15; pilot/soak3 0):
       input = `reports/census/waves/tranco1m-a-poisonfix.txt`, fresh
@@ -84,7 +81,7 @@ and are not re-rowed; the owner questions are in ROADMAP "Open questions").
       whose observations carry `googlehosted` / `web.app` / `199.36.158.*`
       / `ghs.google.com` CNAME targets to size the new rules' real reach:
       how many rows `cname_firebase_db` and `ip_firebase_range` would add,
-      how many the `ghs.google.com` rule would flip to GCP (win or noise),
+      how many domains carry a `ghs.google.com` hint,
       and whether `firebase.com` is now double-evidenced.
 - [ ] Sample N real Firebase-hosted custom domains and measure the
       detection rate before/after V2 — the "detects Firebase well?" claim
@@ -97,9 +94,6 @@ and are not re-rowed; the owner questions are in ROADMAP "Open questions").
       (no live true positive observed yet — the zones have no wildcard);
       record explicitly if no example exists. Evaluate Firebase App
       Hosting region patterns for future tightening.
-- [ ] Size the `ghs.google.com` / `ghs.googlehosted.com` attribution error:
-      check Blogger and Google Sites custom domains against both fronts
-      (they prove Google-operated hosting, today scored GCP certain).
 - [ ] Guard test: every `EvidenceKind` has a UI label (kill the silent
       `string(kind)` fallback drift in `internal/web/views.templ`), plus a
       web-level test that a fake scan carrying `ip_firebase_range` renders

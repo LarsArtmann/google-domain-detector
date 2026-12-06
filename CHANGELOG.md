@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (`*.firebasestorage.app`, `*.firebasestorage.googleapis.com`),
   `cname_firebase_app_hosting` (`*.hosted.app`), and `ghs.google.com`
   recognised as the shared Google-hosted frontend it is. All strong GCP.
+- A CNAME to `*.googlehosted.com` / `ghs.google.com` is now reported as a
+  Google hint (generic Google evidence), not as GCP: that shared front also
+  serves App Engine, Blogger and Google Sites custom domains, so claiming a
+  GCP account from it would overstate what DNS proves.
 - `ip_firebase_range`: Firebase Hosting's static ingress block
   (`199.36.158.0/24`) is matched alongside cloud.json, so a Firebase
   Hosting site is detected by address instead of only by CNAME. The block

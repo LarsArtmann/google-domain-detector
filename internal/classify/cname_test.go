@@ -81,3 +81,28 @@ func TestClassifyNS(t *testing.T) {
 		t.Errorf("foreign NS must not match: %v", kinds(got))
 	}
 }
+
+func TestClassifyCNAMEGoogleHostedIsAHintNotGCP(t *testing.T) {
+	t.Parallel()
+
+	for _, target := range []string{"ghs.google.com.", "ghs.googlehosted.com."} {
+		got := ClassifyCNAME("www.example.com", target)
+		if len(got) != 1 {
+			t.Fatalf("ClassifyCNAME(%q) = %v, want one evidence item", target, got)
+		}
+
+		if got[0].Platform != PlatformGoogle || got[0].Weight != WeightWeak {
+			t.Errorf("ClassifyCNAME(%q) platform/weight = %s/%s, want %s/%s: the ghs frontend proves Google-operated hosting only",
+				target, got[0].Platform, got[0].Weight, PlatformGoogle, WeightWeak)
+		}
+
+		result := Result{Evidences: got}
+		if result.GCPVerdict().Detected {
+			t.Errorf("ClassifyCNAME(%q) must not yield a GCP verdict", target)
+		}
+
+		if !result.GenericGoogle() {
+			t.Errorf("ClassifyCNAME(%q) must surface as generic Google evidence", target)
+		}
+	}
+}

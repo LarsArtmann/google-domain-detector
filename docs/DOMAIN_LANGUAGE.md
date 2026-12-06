@@ -33,7 +33,7 @@ against what was actually recorded.
 
 | Term                       | Meaning                                                                                                                                                                                                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Exclusive fingerprint      | A record that can exist ONLY when the platform is in use — the admissibility test behind strong evidence. `*.web.app`, `*.firebaseio.com`, `ghs.googlehosted.com` and Firebase's `199.36.158.0/24` ingress pass it; a shared CDN address fails.                                             |
+| Exclusive fingerprint      | A record that can exist ONLY when the platform is in use — the admissibility test behind strong evidence. `*.web.app`, `*.firebaseio.com` and Firebase's `199.36.158.0/24` ingress pass it; `ghs.googlehosted.com` is Google-only but not platform-exclusive (generic Google evidence); a shared CDN address fails.                                             |
 | Fronted hosting            | A domain whose public DNS terminates at a shared CDN instead of the origin. Firebase Hosting apexes are the live case: Fastly `151.101.0.0/16` fronts them — and GitHub Pages, Shopify, Stripe, every other Fastly customer.                                                                |
 | Platform-ambiguous         | An observation compatible with several unrelated platforms (a Fastly address fits any Fastly customer). Never evidence, never a "maybe" verdict, never an `ErrorKind`: the lookup succeeded, so the domain lands in **none-class**.                                                          |
 | Unobservable (blind spot)  | A real platform use DNS cannot show because its only record is non-exclusive. A Firebase Hosting apex on Fastly is unobservable: recorded as none-class, never as "not on Firebase".                                                                                                       |
@@ -85,8 +85,8 @@ against what was actually recorded.
   Firebase apex behind it is an unobservable blind spot, not a "maybe".
 - **Google-hosted (ghs) ≠ Firebase** — `ghs.google.com` and
   `ghs.googlehosted.com` are Google's shared hosting frontend (App Engine,
-  Firebase, Google Sites, Blogger): recorded as `cname_googlehosted`, never
-  as a Firebase-specific kind.
+  Firebase, Google Sites, Blogger): recorded as `cname_googlehosted` on the
+  `google` platform (a hint), never as a Firebase kind and never as GCP.
 
 ## Anti-Language (words this repo deliberately does NOT use)
 

@@ -77,7 +77,8 @@ const (
 	// Cloud Functions.
 	EvidenceCNAMEFunctions EvidenceKind = "cname_cloudfunctions"
 	// EvidenceCNAMEGoogleHosted: canonical name under googlehosted.com, or
-	// ghs.google.com — Google's shared hosting frontend (App Engine, Firebase
+	// ghs.google.com — Google's shared hosting frontend (generic Google
+	// evidence, not GCP: App Engine, Firebase
 	// Hosting custom domains, Google Sites, Blogger). Deliberately NOT
 	// Firebase-specific: the frontend is shared across Google products.
 	EvidenceCNAMEGoogleHosted EvidenceKind = "cname_googlehosted"
@@ -322,8 +323,16 @@ func ClassifyCNAME(host, target string) []Evidence {
 		return nil
 	}
 
+	platform, weight := PlatformGCP, WeightStrong
+	if kind == EvidenceCNAMEGoogleHosted {
+		// The ghs frontend proves Google-operated hosting only: App Engine,
+		// Firebase, Blogger and Google Sites custom domains all point here,
+		// so it cannot claim a GCP account. A hint, never a verdict.
+		platform, weight = PlatformGoogle, WeightWeak
+	}
+
 	return []Evidence{{
-		Kind: kind, Platform: PlatformGCP, Weight: WeightStrong,
+		Kind: kind, Platform: platform, Weight: weight,
 		Host: host, Record: target,
 	}}
 }
