@@ -25,19 +25,45 @@ echo "artmann.tech" | google-domain-detector scan --format json | jq '.[] | sele
 | ------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ |
 | MX hosts under `google.com` / `googlemail.com` (`smtp.google.com`, `aspmx.l.google.com`, …) | **Workspace** | certain — mail is delivered to Google            |
 | SPF `include:_spf.google.com`                                                               | **Workspace** | likely — free Gmail "send as" also produces this |
-| TXT at `google._domainkey.<domain>` (probed only when MX+SPF are silent)                    | **Workspace** | likely                                           |
+| A DKIM-key-shaped TXT (`v=DKIM1` / `p=`) at `google._domainkey.<domain>` (probed only when MX+SPF are silent) | **Workspace** | likely — any other TXT at that name is not evidence      |
 | CNAME to `*.run.app` (Cloud Run), `*.appspot.com` (App Engine)                              | **GCP**       | certain                                          |
 | CNAME to `*.web.app` / `*.firebaseapp.com` (Firebase Hosting)                               | **GCP**       | certain                                          |
-| CNAME to `*.cloudfunctions.net`, `*.googlehosted.com`, `*.storage.googleapis.com`           | **GCP**       | certain                                          |
+| CNAME to `*.firebaseio.com` (Realtime Database), `*.firebasestorage.app` / `*.firebasestorage.googleapis.com` (Firebase Storage), `*.hosted.app` (App Hosting) | **GCP**       | certain                                          |
+| CNAME to `*.cloudfunctions.net`, `*.googlehosted.com` / `ghs.google.com`, `*.storage.googleapis.com` | **GCP**       | certain                                          |
 | NS under `*.googledomains.com` (Cloud DNS)                                                  | **GCP**       | certain                                          |
-| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`)             | **GCP**       | certain                                          |
+| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`), or inside Firebase Hosting's static ingress block (`199.36.158.0/24`) | **GCP**       | certain                                          |
 
 `google-site-verification=` TXT records are reported as generic Google usage
 but never drive a platform verdict.
 
 Apex and `www` are both probed; ranges are fetched once per run and cached
 for 24 h (`~/.cache/google-domain-detector/cloud.json`, stale cache is the
-fallback when the feed is unreachable).
+fallback when the feed is unreachable). `--no-ranges` disables address
+evidence entirely, including the static Firebase block.
+
+### What it cannot see (deliberately)
+
+A record becomes evidence only if it can belong to no other provider — the
+**exclusivity test**. Shared CDNs fail it: Fastly (`151.101.0.0/16`) fronts
+Firebase Hosting *and* GitHub Pages, Shopify, Stripe and every other Fastly
+customer, so a Fastly address is platform-ambiguous. It is never recorded and
+never upgraded into a "maybe Firebase" guess — guessing there would manufacture
+false positives at CDN scale.
+
+Consequence: a Firebase Hosting site whose apex A/AAAA records point at Fastly
+is indistinguishable from a non-Google site over DNS and lands in the
+none-class. "No Google evidence found" is not "proven not on Firebase".
+Visible Firebase shapes are the ones with an exclusive fingerprint: a subdomain
+CNAME'd at `*.web.app`, `*.firebaseapp.com`, `*.firebaseio.com`,
+`*.firebasestorage.app`, `*.hosted.app`, `ghs.googlehosted.com` / `ghs.google.com`,
+or a host on Firebase's own `199.36.158.0/24` ingress.
+
+**FAQ — "My site is on Firebase Hosting but shows nothing":** its custom
+domain resolves to a shared CDN (Fastly) instead of an exclusive Google
+name or address. Check `dig CNAME www.yourdomain` — a target outside the
+list above is the blind spot at work, not a bug and not a "no". Rulesets
+matter too: a scan made before 2026-12-05 (ruleset `v1-2026-11-10`) could
+not record the Firebase kinds at all.
 
 ## Input & output
 

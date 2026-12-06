@@ -38,6 +38,20 @@ RulesetV2 before it does, or run wave C under V1?
    moves a Google verdict; pure-M365 domains detect nothing). Verdict
    weights and logic are untouched.
 
+## Resolution note (2026-12-05, docs-health ANNOTATE)
+
+~~Option A was executed as written with the stamp `v2-2026-11-14`.~~
+Executed 2026-12-05 with the stamp **`v2-2026-12-05`**, not
+`v2-2026-11-14`: the bump waited for the owner decision and then landed
+together with the Firebase rules (`cname_firebase_db`,
+`cname_firebase_storage`, `cname_firebase_app_hosting`, `ghs.google.com`,
+`ip_firebase_range`) and the DKIM key-shape check, so ONE stamp separates
+V1-era observations from everything the detector learned afterwards. The
+ledger split is therefore A/B = `v1-2026-11-10`, everything from
+2026-12-05 on = `v2-2026-12-05`. Items 1–3 of the plan below are done;
+item 4 is half done (REPORT.md carries the inventory note; the
+PROVENANCE.md note still rides with the wave-C launch).
+
 ## Options
 
 ### A. Stamp RulesetV2 before wave C (recommendation)
@@ -99,12 +113,13 @@ Separate from provenance, and NOT blocking wave C:
 
 ## Execution plan once approved (≈10 minutes)
 
-1. `ruleset.go`: add `RulesetV2` with the doc comment above; flip
-   `CurrentRuleset`.
-2. `ruleset_test.go`: update the pin to V2 (the test's failure message
-   already scripts this review).
-3. `go test ./internal/classify/ ./internal/scanstore/` (provenance
-   round-trip pins stamp the new const automatically).
+1. ~~`ruleset.go`: add `RulesetV2` with the doc comment above; flip
+   `CurrentRuleset`.~~ done 2026-12-05 (stamp `v2-2026-12-05`)
+2. ~~`ruleset_test.go`: update the pin to V2 (the test's failure message
+   already scripts this review).~~ done 2026-12-05
+3. ~~`go test ./internal/classify/ ./internal/scanstore/` (provenance
+   round-trip pins stamp the new const automatically).~~ done 2026-12-05
 4. Commit message states the contract clause (new evidence kinds) per
    the bump policy; `PROVENANCE.md`/`REPORT.md` notes ride with the
-   wave-C launch steps (C3), not this commit.
+   wave-C launch steps (C3), not this commit. ← REPORT.md done 2026-12-05;
+   the commit and the PROVENANCE.md note are still open (wave C not launched)

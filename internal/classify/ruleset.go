@@ -13,5 +13,15 @@ type Ruleset string
 // detection exactly as shipped for the 2026-11-09 Tranco .de/.ch/.uk run.
 const RulesetV1 Ruleset = "v1-2026-11-10"
 
+// RulesetV2 is V1 plus capability the detector learned while V1 runs were
+// already in the journal: the Microsoft 365 fingerprints (mx_microsoft,
+// spf_microsoft) and the Firebase surfaces (cname_firebase_db,
+// cname_firebase_storage, cname_firebase_app_hosting, ghs.google.com, and the
+// static Firebase Hosting ingress block matched as ip_firebase_range).
+//
+// A V1-era observation therefore cannot mean "no Firebase": the detector had
+// no such rule. Cross-ruleset deltas warn for exactly that reason.
+const RulesetV2 Ruleset = "v2-2026-12-05"
+
 // CurrentRuleset is stamped into every observation the scanner records.
-const CurrentRuleset = RulesetV1
+const CurrentRuleset = RulesetV2

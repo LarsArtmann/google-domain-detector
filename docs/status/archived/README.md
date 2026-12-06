@@ -4,6 +4,37 @@ Closed history — every item carried a resolution marker when the file
 moved here. Do not reopen archived work; the living docs
 (TODO_LIST.md, ROADMAP.md, docs/census.md, AGENTS.md) own open work.
 
+## 2026-12-05 archive pass (docs-health AUDIT, 16 files)
+
+Every numbered item in these 16 reports carries an inline verdict (done-at
+hash / verified / Won't-implement / NOT-DO / superseded / routed); gates
+before the move: `docs-gates annotate` CLEAN, `rows --strict` and
+`rows --bare` clean per file, `freshness --dump-items` 0 open per file.
+Each file (except the four that already carried one) has a
+`> **Live remainder:**` banner naming the owning living-doc sections.
+
+| Report | Classification | Deciding reason |
+| --- | --- | --- |
+| 2026-11-10_19-27 gcloud-expertise-sales-loop | ARCHIVE | owner's sales lane: 37 Won't-implement, 5 routed to ROADMAP Parked ideas |
+| 2026-11-13_17-20 hostile-TXT poison + relaunch | ARCHIVE | fixes done at `bb46ddb`/`b3e1ab2`/`41777d0`; wave state superseded by the wave-B close; census rows routed |
+| 2026-11-13_21-15 wave-B watch + git reconciliation | ARCHIVE | pushed (`4598464`), M365/runs-format landed (`5fab996`, `86e0400`); open census/ops rows routed |
+| 2026-11-14_01-38 runs --format, staleness fix, M365 | ARCHIVE | fixes landed; old hand-routes normalized to the current row titles |
+| 2026-11-14_01-45 full status a–g | ARCHIVE | 14 done-at, 25 verified, 17 routed, 6 NOT-DO |
+| 2026-11-14_02-05 SUPERB round 1 | ARCHIVE | file-size debt zero, `--audit-excluded` wave names landed; remaining routed |
+| 2026-11-14_02-46 docs-health audit pass | ARCHIVE | CI green restored and pushed; GPG row routed |
+| 2026-11-14_03-18 CI-green verification wall | ARCHIVE | 11 done-at, 43 verified; snapshot retention row routed |
+| 2026-11-14_09-58 host-reboot recovery, json v2 | ARCHIVE | json-v2 migration landed; host-ops repairs routed |
+| 2026-11-15_07-30 third-reboot supervision | ARCHIVE | wave-B launch prep landed; ops rows routed |
+| 2026-11-15_14-37 attempt-5 halfway audit | ARCHIVE | wave B closed 20:05 the same day (state table struck as snapshot); ops rows routed |
+| 2026-11-22_14-08 wave B closed, post-B audit | ARCHIVE | B-exit evidence verified (`55715e0`, `4598464`); 65 next items routed |
+| 2026-11-28_16-51 web UI green + store split | ARCHIVE | shipped at `2fe0259`; "nothing pushed" corrected inline (now on origin) |
+| 2026-11-29_05-24 nix run .#ui + gate green | ARCHIVE | shipped at `0385eda`; follow-ups routed |
+| 2026-11-29_15-05 boot-first decisions closed | ARCHIVE | decisions stand; Boot-first `show`/`enrich` design SUPERSEDED by the point read (`21dc13c`) |
+| 2026-11-29_20-32 self-review, point read, boot cost | ARCHIVE | shipped at `21dc13c`; upstream #163/#164 filed; remainder routed |
+
+Excluded: the 2026-12-05_19-58 Firebase report stays live (its commit,
+push and CI confirmation are still open rows).
+
 ## 2026-11-29 archive pass (census read-path cadence run)
 
 One report moved by the cadence gate after the census read-path session

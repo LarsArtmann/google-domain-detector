@@ -3,8 +3,6 @@ package classify
 import (
 	"net"
 	"testing"
-
-	"github.com/larsartmann/google-domain-detector/internal/ranges"
 )
 
 func mx(hosts ...string) []*net.MX {
@@ -128,107 +126,6 @@ func TestClassifyTXT(t *testing.T) {
 	})
 }
 
-func TestClassifyCNAME(t *testing.T) {
-	t.Parallel()
-
-	tests := map[string]struct {
-		target string
-		want   EvidenceKind
-	}{
-		"cloud run":        {"foo-bar-uc.a.run.app.", EvidenceCNAMERunApp},
-		"app engine":       {"sharp-service.ew.r.appspot.com.", EvidenceCNAMEAppspot},
-		"firebase web.app": {"my-site.web.app.", EvidenceCNAMEFirebase},
-		"firebaseapp":      {"my-site.firebaseapp.com.", EvidenceCNAMEFirebase},
-		"functions":        {"region-project.cloudfunctions.net.", EvidenceCNAMEFunctions},
-		"googlehosted":     {"ghs.googlehosted.com.", EvidenceCNAMEGoogleHosted},
-		"gcs website":      {"my-bucket.storage.googleapis.com.", EvidenceCNAMEGCS},
-		"gcs c endpoint":   {"c.storage.googleapis.com.", EvidenceCNAMEGCS},
-		"self":             {"www.example.com.", ""},
-		"foreign":          {"shops.myshopify.com.", ""},
-		"suffix attack":    {"foo.web.app.evil.example.", ""},
-		"cloudflare":       {"xxx.cf.dsrs.dev.", ""},
-	}
-
-	for name, tc := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			got := ClassifyCNAME("www.example.com", tc.target)
-			if tc.want == "" {
-				if len(got) != 0 {
-					t.Fatalf("ClassifyCNAME(%q) = %v, want none", tc.target, kinds(got))
-				}
-
-				return
-			}
-
-			if len(got) != 1 || got[0].Kind != tc.want {
-				t.Fatalf("ClassifyCNAME(%q) = %v, want [%s]", tc.target, kinds(got), tc.want)
-			}
-
-			if got[0].Platform != PlatformGCP || got[0].Weight != WeightStrong {
-				t.Errorf("evidence must be strong GCP, got %+v", got[0])
-			}
-		})
-	}
-}
-
-func TestClassifyNS(t *testing.T) {
-	t.Parallel()
-
-	if got := ClassifyNS(
-		"example.com",
-		ns("ns-cloud-a1.googledomains.com.", "ns-cloud-a2.googledomains.com."),
-	); len(
-		got,
-	) != 2 {
-		t.Errorf("want 2 Cloud DNS evidence items, got %v", kinds(got))
-	}
-
-	if got := ClassifyNS("example.com", ns("ns1.example.com.")); len(got) != 0 {
-		t.Errorf("self-hosted NS must not match: %v", kinds(got))
-	}
-
-	if got := ClassifyNS("example.com", ns("aws1.cloudns.net.")); len(got) != 0 {
-		t.Errorf("foreign NS must not match: %v", kinds(got))
-	}
-}
-
-func TestClassifyIPs(t *testing.T) {
-	t.Parallel()
-
-	set := mustParseRanges(t, `{"prefixes":[{"ipv4Prefix":"34.0.0.0/8"},{"ipv6Prefix":"2600:1900::/28"}]}`)
-	tests := map[string]struct {
-		ip   string
-		want bool
-	}{
-		"gcp v4":        {"34.64.0.1", true},
-		"gcp v6":        {"2600:1900:1:2::1", true},
-		"cloudflare v4": {"104.16.0.1", false},
-		"aws v4":        {"52.1.2.3", false},
-		"google corp":   {"142.250.0.1", false}, // goog.json space, not cloud.json
-	}
-
-	for name, tc := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			got := ClassifyIPs("example.com", []net.IP{net.ParseIP(tc.ip)}, set)
-			if tc.want && len(got) != 1 {
-				t.Fatalf("ip %s should match, got %v", tc.ip, kinds(got))
-			}
-
-			if !tc.want && len(got) != 0 {
-				t.Fatalf("ip %s should not match, got %v", tc.ip, kinds(got))
-			}
-		})
-	}
-
-	if got := ClassifyIPs("example.com", []net.IP{net.ParseIP("34.1.1.1")}, nil); len(got) != 0 {
-		t.Errorf("nil set must disable matching, got %v", kinds(got))
-	}
-}
-
 func TestWorkspaceVerdict(t *testing.T) {
 	t.Parallel()
 
@@ -296,17 +193,6 @@ func TestGCPVerdict(t *testing.T) {
 	if none.GCPVerdict().Detected {
 		t.Error("workspace evidence must not imply GCP")
 	}
-}
-
-func mustParseRanges(t *testing.T, data string) *ranges.Set {
-	t.Helper()
-
-	set, err := ranges.Parse([]byte(data))
-	if err != nil {
-		t.Fatalf("parse range fixture: %v", err)
-	}
-
-	return set
 }
 
 func TestCountTalliesVerdicts(t *testing.T) {

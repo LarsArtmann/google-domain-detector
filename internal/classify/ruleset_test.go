@@ -8,7 +8,7 @@ import "testing"
 func TestCurrentRulesetPinned(t *testing.T) {
 	t.Parallel()
 
-	const want Ruleset = "v1-2026-11-10"
+	const want Ruleset = "v2-2026-12-05"
 	if CurrentRuleset != want {
 		t.Fatalf(
 			"CurrentRuleset = %q, want %q (did detection rules change? bump the ruleset AND update this pin)",

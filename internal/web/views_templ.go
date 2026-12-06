@@ -1549,20 +1549,24 @@ func unknownLabel(kind classify.ErrorKind) string {
 // evidenceLabel humanizes an evidence kind for the evidence list.
 func evidenceLabel(kind classify.EvidenceKind) string {
 	labels := map[classify.EvidenceKind]string{
-		classify.EvidenceMXGoogle:          "MX → Google Workspace",
-		classify.EvidenceSPFGoogle:         "SPF authorizes Google",
-		classify.EvidenceDKIMGoogle:        "Gmail DKIM selector",
-		classify.EvidenceMXMicrosoft:       "MX → Microsoft 365",
-		classify.EvidenceSPFMicrosoft:      "SPF authorizes Microsoft 365",
-		classify.EvidenceCNAMERunApp:       "CNAME → Cloud Run",
-		classify.EvidenceCNAMEAppspot:      "CNAME → App Engine",
-		classify.EvidenceCNAMEFirebase:     "CNAME → Firebase Hosting",
-		classify.EvidenceCNAMEFunctions:    "CNAME → Cloud Functions",
-		classify.EvidenceCNAMEGoogleHosted: "CNAME → Google-hosted",
-		classify.EvidenceCNAMEGCS:          "CNAME → Cloud Storage",
-		classify.EvidenceNSCloudDNS:        "NS → Cloud DNS",
-		classify.EvidenceIPGCPRange:        "Address in Google's cloud ranges",
-		classify.EvidenceSiteVerification:  "Google site verification",
+		classify.EvidenceMXGoogle:                "MX → Google Workspace",
+		classify.EvidenceSPFGoogle:               "SPF authorizes Google",
+		classify.EvidenceDKIMGoogle:              "Gmail DKIM selector",
+		classify.EvidenceMXMicrosoft:             "MX → Microsoft 365",
+		classify.EvidenceSPFMicrosoft:            "SPF authorizes Microsoft 365",
+		classify.EvidenceCNAMERunApp:             "CNAME → Cloud Run",
+		classify.EvidenceCNAMEAppspot:            "CNAME → App Engine",
+		classify.EvidenceCNAMEFirebase:           "CNAME → Firebase Hosting",
+		classify.EvidenceCNAMEFirebaseDB:         "CNAME → Firebase Realtime DB",
+		classify.EvidenceCNAMEFirebaseStorage:    "CNAME → Firebase Storage",
+		classify.EvidenceCNAMEFirebaseAppHosting: "CNAME → Firebase App Hosting",
+		classify.EvidenceCNAMEFunctions:          "CNAME → Cloud Functions",
+		classify.EvidenceCNAMEGoogleHosted:       "CNAME → Google-hosted",
+		classify.EvidenceCNAMEGCS:                "CNAME → Cloud Storage",
+		classify.EvidenceNSCloudDNS:              "NS → Cloud DNS",
+		classify.EvidenceIPGCPRange:              "Address in Google's cloud ranges",
+		classify.EvidenceIPFirebase:              "Address in Firebase Hosting's range",
+		classify.EvidenceSiteVerification:        "Google site verification",
 	}
 
 	if label, ok := labels[kind]; ok {

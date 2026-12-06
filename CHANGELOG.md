@@ -8,6 +8,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Firebase surfaces beyond Hosting's `web.app`/`firebaseapp.com` CNAMEs:
+  `cname_firebase_db` (`*.firebaseio.com`), `cname_firebase_storage`
+  (`*.firebasestorage.app`, `*.firebasestorage.googleapis.com`),
+  `cname_firebase_app_hosting` (`*.hosted.app`), and `ghs.google.com`
+  recognised as the shared Google-hosted frontend it is. All strong GCP.
+- `ip_firebase_range`: Firebase Hosting's static ingress block
+  (`199.36.158.0/24`) is matched alongside cloud.json, so a Firebase
+  Hosting site is detected by address instead of only by CNAME. The block
+  needs no feed and is absent from cloud.json by design.
+- `classify.RulesetV2` (`v2-2026-12-05`): V1 plus the Microsoft 365
+  fingerprints, the DKIM key-shape check and these Firebase rules, so a
+  V1-era observation cannot be
+  read as "no Firebase". Cross-ruleset deltas now warn, as intended.
+- Web UI (`serve`): the detector in a browser on a go-appkit service —
+  scan form, derived verdict tables, run ledgers, dark mode, optional
+  basic auth (`--auth`), LAN-reachable by default on `:8118`
+  (`nix run .#ui`). UI scans journal to their OWN store (`--event-store`,
+  default `web-scans.db`); the census journal is browsed READ-ONLY
+  (`--census-store`, auto-discovered from the working directory;
+  `--no-census` opts out) — the UI never writes it.
+- `enrich`: join an event-sourced journal back onto an input CSV, verdict
+  columns appended, every original column preserved (no DNS in the join).
+- `--max-runtime`: whole-run budget; at the deadline partial results still
+  render, journal, and count, and the summary names the never-scanned gap.
+- `--wave`: census wave ID stamped into the journal per run.
+- Demo recorder (`scripts/demo-record.sh`) and the recorded demo GIF
+  (`assets/demo.gif`: scan → runs → show → replay).
+- Census waves A (ranks 1–100k) and B (100k–500k) of the Tranco top-1M,
+  journaled and gated: false-NXDOMAIN correction wave, supersession
+  audit (25 poisoned domains queued for the correction pass), wave-B
+  pass-1 gate PASS first try (171,573 scanned, unknown 1.43%), snapshots
+  restore-verified. Waves A/B ran under ruleset `v1-2026-11-10`.
+- Zone inputs: `.ch` zone pull via public SWITCH TSIG keys and a daily,
+  plausibility-guarded crt.sh fallback for `.de` (systemd timer).
 - `replay --audit-excluded RUN_ID[,RUN_ID...]`: the supersession audit —
   lists every domain whose last journal observation comes from an
   excluded run, the mechanical proof that correction passes covered the
@@ -40,7 +74,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the full email-stack picture. Microsoft evidence never upgrades a
   Google verdict (pinned by tests); journal payload schema stays v1.
 
+### Changed
+
+- Documented the detection boundary DNS cannot cross: a shared CDN address
+  (Fastly `151.101.0.0/16`) is platform-ambiguous and is never evidence, so
+  a Firebase Hosting apex behind Fastly is an unobservable blind spot
+  recorded as none-class — not a "maybe Firebase" verdict. The exclusivity
+  test that separates the two is named in docs/DOMAIN_LANGUAGE.md
+  ("Evidence boundaries") and pinned by tests (a Fastly address and a
+  CNAME to `google.com` must both yield nothing).
+
 ### Fixed
+
+- The DKIM probe scored **Workspace likely** for ANY TXT record at
+  `google._domainkey.<domain>` — a domain that merely publishes an SPF
+  redirect at that name (seen live on `firebaseapp.com`:
+  `v=spf1 redirect=_spf.google.com`) was misclassified. Only a record
+  shaped like a DKIM key (`v=DKIM1` or a `p=` tag) counts now; the first
+  key-shaped record is the one recorded. Part of ruleset
+  `v2-2026-12-05`.
 
 - Read models could serve a stale — or deterministically EMPTY — ledger
   right after opening a journal whose projections had not caught up

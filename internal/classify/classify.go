@@ -6,8 +6,6 @@ package classify
 import (
 	"net"
 	"strings"
-
-	"github.com/larsartmann/google-domain-detector/internal/ranges"
 )
 
 // Platform is the Google platform an evidence item points at.
@@ -66,11 +64,22 @@ const (
 	// EvidenceCNAMEFirebase: canonical name under web.app/firebaseapp.com —
 	// Firebase Hosting site.
 	EvidenceCNAMEFirebase EvidenceKind = "cname_firebase"
+	// EvidenceCNAMEFirebaseDB: canonical name under firebaseio.com —
+	// Firebase Realtime Database endpoint.
+	EvidenceCNAMEFirebaseDB EvidenceKind = "cname_firebase_db"
+	// EvidenceCNAMEFirebaseStorage: canonical name under firebasestorage.app
+	// or firebasestorage.googleapis.com — a Cloud Storage for Firebase bucket.
+	EvidenceCNAMEFirebaseStorage EvidenceKind = "cname_firebase_storage"
+	// EvidenceCNAMEFirebaseAppHosting: canonical name under hosted.app —
+	// Firebase App Hosting backend.
+	EvidenceCNAMEFirebaseAppHosting EvidenceKind = "cname_firebase_app_hosting"
 	// EvidenceCNAMEFunctions: canonical name under cloudfunctions.net —
 	// Cloud Functions.
 	EvidenceCNAMEFunctions EvidenceKind = "cname_cloudfunctions"
-	// EvidenceCNAMEGoogleHosted: canonical name under googlehosted.com —
-	// App Engine/Firebase custom-domain routing.
+	// EvidenceCNAMEGoogleHosted: canonical name under googlehosted.com, or
+	// ghs.google.com — Google's shared hosting frontend (App Engine, Firebase
+	// Hosting custom domains, Google Sites, Blogger). Deliberately NOT
+	// Firebase-specific: the frontend is shared across Google products.
 	EvidenceCNAMEGoogleHosted EvidenceKind = "cname_googlehosted"
 	// EvidenceCNAMEGCS: canonical name under storage.googleapis.com — GCS
 	// static-website endpoint.
@@ -80,6 +89,10 @@ const (
 	// EvidenceIPGCPRange: A/AAAA address inside Google's published GCP ranges
 	// (cloud.json) — served by a GCP frontend.
 	EvidenceIPGCPRange EvidenceKind = "ip_gcp_range"
+	// EvidenceIPFirebase: A/AAAA address inside Firebase Hosting's static
+	// ingress block — the domain is served by Firebase Hosting. Absent from
+	// cloud.json, hence its own kind instead of an ip_gcp_range match.
+	EvidenceIPFirebase EvidenceKind = "ip_firebase_range"
 	// EvidenceSiteVerification: google-site-verification TXT — the domain
 	// owner verified with SOME Google service (generic, weak).
 	EvidenceSiteVerification EvidenceKind = "google_site_verification"
@@ -227,21 +240,54 @@ func ClassifyTXT(host string, records []string) []Evidence {
 	return out
 }
 
-// ClassifyDKIM flags a present TXT record at the Gmail DKIM selector. The
-// caller only queries that name when stronger Workspace evidence is absent.
+// ClassifyDKIM flags a TXT record shaped like a DKIM key at the Gmail DKIM
+// selector. The caller only queries that name when stronger Workspace
+// evidence is absent.
 func ClassifyDKIM(host string, records []string) []Evidence {
-	if len(records) == 0 {
-		return nil
+	for _, record := range records {
+		if !isDKIMKeyRecord(record) {
+			continue
+		}
+
+		return []Evidence{{
+			Kind: EvidenceDKIMGoogle, Platform: PlatformWorkspace, Weight: WeightWeak,
+			Host: host, Record: record,
+		}}
 	}
 
-	return []Evidence{{
-		Kind: EvidenceDKIMGoogle, Platform: PlatformWorkspace, Weight: WeightWeak,
-		Host: host, Record: records[0],
-	}}
+	return nil
+}
+
+// isDKIMKeyRecord reports whether a TXT record carries a v=DKIM1 or a p=
+// tag. The selector name alone proves nothing: any TXT published there,
+// e.g. an SPF redirect, must not count as Workspace.
+func isDKIMKeyRecord(record string) bool {
+	for _, tag := range strings.Split(record, ";") {
+		name, value, found := strings.Cut(strings.TrimSpace(tag), "=")
+		if !found {
+			continue
+		}
+
+		switch strings.ToLower(strings.TrimSpace(name)) {
+		case "v":
+			if strings.EqualFold(strings.TrimSpace(value), "DKIM1") {
+				return true
+			}
+		case "p":
+			return true
+		}
+	}
+
+	return false
 }
 
 // ClassifyCNAME flags canonical names pointing into Google hosting surfaces.
 // An empty or self-referential target yields nothing.
+//
+// Every target below passes the exclusivity test: the name can belong to no
+// other provider. Shared CDNs are therefore absent — a Fastly front is
+// platform-ambiguous and never evidence (docs/DOMAIN_LANGUAGE.md, "fronted
+// hosting").
 func ClassifyCNAME(host, target string) []Evidence {
 	target = normalizeHost(target)
 	if target == "" || target == normalizeHost(host) {
@@ -257,9 +303,16 @@ func ClassifyCNAME(host, target string) []Evidence {
 		kind = EvidenceCNAMEAppspot
 	case isSubdomainOf(target, "web.app"), isSubdomainOf(target, "firebaseapp.com"):
 		kind = EvidenceCNAMEFirebase
+	case isSubdomainOf(target, "firebaseio.com"):
+		kind = EvidenceCNAMEFirebaseDB
+	case isSubdomainOf(target, "firebasestorage.app"),
+		isSubdomainOf(target, "firebasestorage.googleapis.com"):
+		kind = EvidenceCNAMEFirebaseStorage
+	case isSubdomainOf(target, "hosted.app"):
+		kind = EvidenceCNAMEFirebaseAppHosting
 	case isSubdomainOf(target, "cloudfunctions.net"):
 		kind = EvidenceCNAMEFunctions
-	case isSubdomainOf(target, "googlehosted.com"):
+	case isSubdomainOf(target, "googlehosted.com"), target == "ghs.google.com":
 		kind = EvidenceCNAMEGoogleHosted
 	case isSubdomainOf(target, "storage.googleapis.com"):
 		kind = EvidenceCNAMEGCS
@@ -285,27 +338,6 @@ func ClassifyNS(host string, records []*net.NS) []Evidence {
 			out = append(out, Evidence{
 				Kind: EvidenceNSCloudDNS, Platform: PlatformGCP, Weight: WeightStrong,
 				Host: host, Record: target,
-			})
-		}
-	}
-
-	return out
-}
-
-// ClassifyIPs flags addresses that fall inside Google's published GCP ranges.
-// A nil set yields nothing (range matching disabled).
-func ClassifyIPs(host string, ips []net.IP, gcp *ranges.Set) []Evidence {
-	if gcp == nil {
-		return nil
-	}
-
-	var out []Evidence
-
-	for _, ip := range ips {
-		if gcp.Contains(ip) {
-			out = append(out, Evidence{
-				Kind: EvidenceIPGCPRange, Platform: PlatformGCP, Weight: WeightStrong,
-				Host: host, Record: ip.String(),
 			})
 		}
 	}

@@ -3,7 +3,7 @@
 Short- and mid-term improvement tasks for google-domain-detector. Status
 markers: `[ ]` open, `[~]` in progress, `[x]` done. Done rows are deleted
 on sight — completed work lives in CHANGELOG.md and the status reports,
-never here.
+never here. Owner questions live in ROADMAP.md "Open questions".
 
 ## Census: Tranco top-1M (plan: docs/planning/2026-11-10_06-18_tranco-1m-census-event-sourced.md; execution canon: docs/planning/2026-11-14_00-42_SUPERB-census-closeout-pareto-plan.md)
 
@@ -24,11 +24,11 @@ T15 final → closing report.
       PASS + snapshot restore-verify are DONE — without an answer the
       session HOLDS single-flight (verified + recorded). The
       pause-vs-push-through decision for the chain rides the same
-      answer: C only, C + poisonfix-25, or C + zone-ch batch 1. Launch
-      mechanics when GO: C3 via census-wave.sh with
-      `GDD_PREFLIGHT_TRANSPORT=tcp`.
-      chained per plan; ~35 h at the calibrated rate; older reports
-      (08-57 item 7, 11-12 hardening item 8) point at the same launch.
+      answer (ROADMAP "Open questions"): C only, C + poisonfix-25, or
+      C + zone-ch batch 1. Launch mechanics when GO: C3 via
+      census-wave.sh with `GDD_PREFLIGHT_TRANSPORT=tcp`, chained per
+      plan, ~35 h at the calibrated rate; older reports (08-57 item 7,
+      11-12 hardening item 8) point at the same launch.
 - [ ] T11-poisonfix Correction pass for the poisoned supersessions —
       READY (audit-derived **25 domains**: c4 10 + c5 15; pilot/soak3 0):
       input = `reports/census/waves/tranco1m-a-poisonfix.txt`, fresh
@@ -40,6 +40,17 @@ T15 final → closing report.
   reports/census/REPORT.md (17-run inventory, excluded runs pinned,
   supersession accounting, wave tallies). Final whole-census
   distribution section lands after wave C + poisonfix close.
+- [ ] Ruleset transition into the wave-C binary: `classify.CurrentRuleset`
+      is `v2-2026-12-05` (M365 + Firebase kinds + DKIM key-shape check);
+      stamp the V2 id into the wave-C `reports/census/unbound/PROVENANCE.md`
+      entry and the run inventory of REPORT.md (ruleset inventory note is
+      in place since 2026-12-05). `--since` against V1 waves warns —
+      expected, see docs/census.md "Waves".
+- [ ] Skip-union design prework + the §g1 multi-run skip-union
+      authorization ask (2026-11-22 14-08 report §f13/§f14): IF the
+      owner GO is likely — journal-side union of N runs'
+      observed streams + resume CLI shape, designed BEFORE wave C so a
+      mid-C death resumes cheap.
 
 ## Whole-TLD coverage (the "all active .de/.ch/.uk" goal)
 
@@ -55,10 +66,72 @@ T15 final → closing report.
 
 ## Code & library
 
+### Detection & evidence (ruleset v2)
+
+Harvested from docs/status/2026-12-05_19-58_firebase-detection-and-evidence-boundaries.md §f
+(2026-12-05, docs-health HARVEST; items 1–5, 7, 18, 33–35, 39, 43, 45 landed
+and are not re-rowed; the owner questions are in ROADMAP "Open questions").
+
+- [ ] Commit the Firebase/ruleset-V2 work and push HEAD to `origin` AND
+      `github`; watch CI green on the exact pushed commit (release law —
+      local gates do not substitute).
+- [ ] Fix the DKIM false positive: require the TXT at `google._domainkey`
+      to look like a DKIM key (`v=DKIM1`, `p=`), not any TXT — DONE in the
+      working tree 2026-12-05 (`classify.isDKIMKeyRecord`, regression test
+      `TestClassifyDKIM`: `v=spf1 redirect=...` no longer scores Workspace);
+      delete this row with the commit above.
+- [ ] Query the census journal (`reports/census/census.db`) for domains
+      whose observations carry `googlehosted` / `web.app` / `199.36.158.*`
+      / `ghs.google.com` CNAME targets to size the new rules' real reach:
+      how many rows `cname_firebase_db` and `ip_firebase_range` would add,
+      how many the `ghs.google.com` rule would flip to GCP (win or noise),
+      and whether `firebase.com` is now double-evidenced.
+- [ ] Sample N real Firebase-hosted custom domains and measure the
+      detection rate before/after V2 — the "detects Firebase well?" claim
+      rests on 8 hand-picked probes; quantify it.
+- [ ] Measure the `--no-ranges` blind-spot size on a small sample (a
+      `*.web.app` host is invisible with `--no-ranges` because the static
+      Firebase block is gated by the same nil-set as the feed).
+- [ ] Verify `cname_firebase_db` against a real project that CNAMEs to
+      `*.firebaseio.com`; same for `firebasestorage.app` and `hosted.app`
+      (no live true positive observed yet — the zones have no wildcard);
+      record explicitly if no example exists. Evaluate Firebase App
+      Hosting region patterns for future tightening.
+- [ ] Size the `ghs.google.com` / `ghs.googlehosted.com` attribution error:
+      check Blogger and Google Sites custom domains against both fronts
+      (they prove Google-operated hosting, today scored GCP certain).
+- [ ] Guard test: every `EvidenceKind` has a UI label (kill the silent
+      `string(kind)` fallback drift in `internal/web/views.templ`), plus a
+      web-level test that a fake scan carrying `ip_firebase_range` renders
+      the label, and an e2e/journal test that a firebase-only domain
+      round-trips through `replay` unchanged.
+- [ ] Fuzz `isSubdomainOf` / `normalizeHost` (cheap, high trust) next to
+      the `RunByID` fuzz row below.
+- [ ] IPv6: no Firebase ingress block is considered — add handling or a
+      comment stating why the static block is IPv4-only.
+- [ ] Single source of truth for evidence kinds + human labels: today the
+      const block, the DOMAIN_LANGUAGE row, the README table, the FEATURES
+      bullet and the UI label map are five hand-kept copies; consider
+      generating the kind list everywhere from the const block (and a
+      `classify/README.md` mapping kind → surface → verdict weight).
+- [ ] Review the `firebase.go` / `ip.go` split: `inFirebaseHosting` is
+      address matching (a `ranges` concern) living in `classify`; check
+      against go-structure-linter and decide whether the static block
+      belongs in a versioned data file rather than a Go literal.
+- [ ] `--no-ranges` semantics: decide "no feed" vs "no address evidence"
+      (a `--no-firebase-block` flag split, or document the coupling as
+      deliberate in the flag help text).
+- [ ] Reserve evidence-kind stability explicitly: kinds are journal
+      payload values, so renaming one is a schema event — state it in
+      DOMAIN_LANGUAGE "Schema version" (the ruleset-bump rule is already
+      in docs/census.md "Waves").
+
 ### Web UI (`serve`) follow-ups
 
 Harvested from docs/status/2026-11-28_16-51_web-ui-green-store-split.md §f
-(2026-11-28, docs-health HARVEST). Bounded rows stay here; speculative UI
+and docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.md §f
+(2026-11-28/29, docs-health HARVEST; deduped 2026-12-05 — the 10-48 list
+re-rowed ~14 of these verbatim). Bounded rows stay here; speculative UI
 ideas went to ROADMAP.
 
 - [ ] `scanstore.OpenReadOnly` for the census store: today the read-only
@@ -78,7 +151,8 @@ ideas went to ROADMAP.
       browser; localhost-only so far).
 - [ ] Scripted-browser test: HTMX fragment swap, spinner, theme toggle,
       `<details>` evidence expansion in one end-to-end pass.
-- [ ] Dark-mode + keyboard/a11y pass (skip link exists; check focus order).
+- [ ] Dark-mode + keyboard/a11y pass on the ledger columns (skip link
+      exists; check focus order).
 - [ ] 1000-domain scan end-to-end against a real resolver (timing + UX).
 - [ ] Deltas view: pick two runs → `--since` flip table in the browser
       (census T16's delta logic retires into this).
@@ -94,105 +168,87 @@ ideas went to ROADMAP.
 - [ ] Decide the `nix run .#ui` journal location: state dir
       (`~/.local/state/google-domain-detector/web-scans.db`) vs the
       cwd-relative default, then document the chosen behavior. (Census
-      auto-discovery is cwd-relative by the same rule.)
+      auto-discovery is cwd-relative by the same rule; add
+      `--census-store` to the `nix run .#ui` docs for non-repo working
+      directories.)
 - [ ] systemd unit / supervision for `serve` on the LAN host (owner
       decision: run persistently vs on-demand).
 - [ ] Add a worktree-diff step to the session close-out ritual so
       generated artifacts (the buildflow tailwind `styles.css` class)
       are caught before they reach git.
+- [ ] Pagination or a cap for the UI ledger once `web-scans.db` has
+      hundreds of runs (today it renders all rows); a `Journal` filter on
+      `/runs` (`?journal=census`) instead of two pages.
+- [ ] A "copy CLI command" affordance next to the census CLI hint; show
+      `Counts.GenericGoogle` per run in the ledger (today:
+      certain/likely/GCP/unknowns only).
+- [ ] Golden-file test for the ledger HTML (column order, Journal labels);
+      a unit test that `--no-census` never touches the journal file (mtime
+      unchanged); a test asserting the UI's single-flight guard still holds
+      with the census boot in a goroutine.
+- [ ] Census boot UX: `--census-auto-refresh` / a "Check again" button on
+      the boot notice; log the census boot duration + outcome at INFO;
+      fail `serve` fast (or warn loudly) when `--census-store` names a path
+      that does not exist (today a typo degrades to "no journal"); alert
+      (WARN) when auto-discovery picks a store other than the runbook
+      home; surface the read-model checkpoint age on `/census` when it
+      lags the journal head (needs a cheap head probe).
+- [ ] Add `RunLedger`-style Boot reads to `audit` / `--audit-excluded` if
+      it settles today; add a "journal" column to the CSV/JSON run output
+      for parity with the UI; make `replayErrorMessage` cover `ErrNoRuns`
+      for the merged route.
+- [ ] Consider retiring `.buildflow-baseline.json`'s single entry once
+      the demo GIF moves to a release asset (the baseline is a
+      single-step artifact, not staleness).
 
-Harvested from docs/status/2026-11-29_10-48_runs-empty-census-ledger-read-path.md §f
-(2026-11-29, docs-health HARVEST of the census read-path session: the whole
-list is one-to-one with the report, numbered in report order).
+### Journal read path (go-cqrs-lite)
 
-- [ ] `scanstore.OpenReadOnly(dsn)` capability wrapper; make the census read path compile only against it.
-      Harvested from docs/status/2026-11-29_20-32_self-review-point-read-made-exact-boot-cost-root-caused.md §f
-      (2026-11-29, after the self-review; rows already covered above are not repeated).
-
-- [ ] Decide the fate of the `observation_views` read model (`internal/scanstore/views.go`, `CollectionObservations` + its two folds): since `show`/`enrich` point-read the journal, no production code reads it, yet every `Open` still pays its catch-up fold — retire it (and the `foldByEvent` gotcha in AGENTS.md) or name its consumer (owner question, report §g2).
-- [ ] `LatestObservation`: take the last `scan.domain_observed` event by type, not the stream's last event (the decider emits only that type today; the guard keeps the point read correct if domain streams ever carry another type).
-- [ ] `runs` can list a finished run as not completed — observed, not just suspected: `TestRunLedgerReadsReadModelThenJournal` fails about 2 in 40 runs (`go test ./internal/scanstore -run 'TestRunLedgerReadsReadModelThenJournal$' -count=40`, 2026-11-29 21:03) with `Completed:false` right after `GracefulClose`, the close path `scan` uses: the `scan_completed` fold had not landed in the run ledger read model. It also failed `buildflow` test-coverage at 21:01. Fix direction: `RunLedger.Runs` confirms every run the model reports as open with a `RunByID` point read (about 200 µs each) instead of trusting the fold; keep the test as the regression. Upstream half (close leaves the tail unfolded): go-cqrs-lite#164, filed 2026-11-29.
-- [ ] Guard test: `event.DecodePayloadAuto[DomainObservedPayload]` may appear only inside `decodeObserved` (`internal/scanstore/cborsanitize.go`) — a package-source assertion so no new read site bypasses the poison repair again.
-- [ ] Bench `enrich` on a ≥10k-row CSV against the census journal: it now issues one `EventStore().Load` per row (was one read-model `Get`); unmeasured.
-- [ ] Retire `showAfterScan` in `internal/cli/cli_show_test.go` and its "projection catch-up" comment: `show` no longer races a fold.
-- [ ] De-precondition `TestShowAndEnrichReadUnfoldedTail`: drop the `metaengine.NewReader` reach-in asserting that an unhosted write never folds (a library detail; a go-cqrs-lite that folds on dispatch would fail the test for doing the right thing) and keep only the contract.
-- [ ] Slow-boot feedback for `show`/`enrich`/`runs`: one "opening journal…" line once Boot exceeds ~5 s (cold census boot measured at 2 m 16 s with no output).
-- [ ] Dedupe this file: the 10-48 harvest re-rowed ~14 web-UI items that already exist under "Web UI (`serve`) follow-ups" (body-size cap, HTMX error fragment, web-assets check, preflights, LAN smoke, scripted browser, dark mode, 1000-domain scan, deltas view, supersession page, backup note, systemd unit, release tag, journal location); twelve `[x]` rows also remain although done rows are deleted on sight.
-- [ ] CHANGELOG `[Unreleased]`: no entry for the `serve` web UI, the store split, or `nix run .#ui` (2026-11-28).
-- [ ] Auto-commit daemon: the worktree has been dirty since ~16:00 with HEAD `113ad52` (15:10) still current at 20:34 — confirm the daemon is alive and why its heuristic skipped. (repo: pma)
-- [ ] Add `scripts/census-read-smoke.sh`: wall-time-budgeted Boot, `runs`, `show`, `RunByID` against the real census journal; never during a wave.
-- [ ] Track go-cqrs-lite#163 — sqliteengine `ensureTypedStreamLog` backfill scans `meta_stream_log` on every open (filed 2026-11-29 with the partial-index fix, repro at v4.8.0 / v4.9.2 / master): when a release ships, bump the sqliteengine pin, re-measure Boot on the census journal, and drop the cold-boot cost from the read-path docs.
-- [ ] Condense AGENTS.md with real headroom (it sits at the 220-line cap; every new gotcha forces a condense first).
-- [ ] Move the "kill is a no-op / pgrep is not liveness / check `/proc`" note to the top of Gotchas in AGENTS.md.
-- [ ] Push the current HEAD to `origin` and `github`; watch CI green on the exact commit (release law).
-- [ ] Add `--census-auto-refresh` / a `<meta http-equiv="refresh">` on the boot notice, or a "Check again" button.
-- [ ] Log the census boot duration + outcome at INFO so "why was it slow" is answerable from the log.
-- [ ] Fail `serve` fast (or warn loudly) when `--census-store` names a path that does not exist; today a typo degrades to "no journal".
-- [ ] Surface the read-model checkpoint age on `/census` when it lags the journal head (needs a cheap head probe).
-- [ ] Body-size cap + rate limit on `POST /scan`.
-- [ ] HTMX 401/5xx shared error fragment.
-- [ ] `web-assets.sh --check` + flake gate for `internal/web/static/app.css`.
-- [ ] serve startup preflights (resolver reachable, ranges feed fetchable), warn-only.
-- [ ] Second-device LAN smoke with `--auth`.
-- [ ] Scripted-browser test for the HTMX scan flow.
-- [ ] Dark-mode + keyboard/a11y pass on the new ledger columns.
-- [ ] 1000-domain scan end-to-end against a real resolver.
-- [ ] Pagination or a cap for the UI ledger once `web-scans.db` has hundreds of runs (today it renders all rows).
-- [ ] A `Journal` filter on `/runs` (`?journal=census`) instead of two pages.
-- [ ] A "copy CLI command" affordance next to the census CLI hint.
-- [ ] Show `Counts.GenericGoogle` per run in the ledger (today: certain/likely/ GCP/unknowns only).
-- [ ] `web-scans.db` backup/rotation note mirroring the census snapshot ritual.
-- [ ] systemd unit for a persistent `serve` on the LAN host.
-- [ ] Cut the release tag including the web UI (push first, watch CI on the exact commit).
-- [ ] Decide the `nix run .#ui` journal location (state dir vs cwd) — same question for census auto-discovery.
-- [ ] Add an `--event-store` auto-discovery mirror? (Probably no: UI scans should be explicit.)
-- [ ] Census delta view: pick two runs → `--since` flip table.
-- [ ] Supersession audit page.
-- [ ] Add `RunLedger`-style Boot reads to `audit`/`--audit-excluded` if it settles today.
-- [ ] `scanstore` tests for a store whose checkpoint is AHEAD of the journal (corrupt/restored snapshot).
-- [ ] Golden-file test for the ledger HTML (column order, Journal labels).
-- [ ] A unit test that `--no-census` never touches the journal file (mtime unchanged).
-- [ ] Consider a short TTL cache for the census ledger so repeated reloads during a wave do not re-query the read model (currently ~10 ms; fine).
-- [ ] Report the `tagalign`/golines contradiction upstream to BuildFlow#56 (one canonical must win).
-- [ ] Reduce `AGENTS.md` pressure: move the census read-path detail into `docs/census.md` with a pointer, freeing lines under the cap.
-- [ ] Update the 2026-11-28 report's "census full replay" claims (innocuous staleness, but the verdict is now wrong).
-- [ ] Add `docs/DOMAIN_LANGUAGE.md` terms: "run ledger", "census ledger", "read model", "boot" vs "settle".
-- [ ] Fuzz `RunByID` with hostile stream payloads (invalid UTF-8) to confirm the CBOR sanitizer covers the point-read path too.
-- [ ] `bench` `RunLedger.Runs` on a cold cache so the 12–122 s spread is documented rather than anecdotal.
-- [ ] Add `--census-store` to `nix run .#ui` docs for non-repo working directories.
-- [ ] Alert (log WARN) when auto-discovery picks a store other than the runbook home.
-- [ ] Verify the UI's single-flight guard still holds with the census boot in a goroutine (no shared scan state — should be true; assert it in a test).
-- [ ] Add a "journal" column to the CSV/JSON run output for parity with the UI.
-- [ ] Make `replayErrorMessage` cover `ErrNoRuns` for the merged route.
-- [ ] Clean up `/tmp/gdd-head` worktree (`git worktree remove`).
-- [ ] Consider retiring `.buildflow-baseline.json`'s single entry once the demo GIF moves to a release asset.
-- [ ] Re-run `docs-gates` cadence after this report's harvest lands.
-- [ ] Add a tiny `docs/status` index row for this report (the generator does it — verify).
-- [ ] Document the `zzy` scratch-test hazard in AGENTS (never leave `zz_*_test.go` in the tree; the daemon will commit it).
-- [ ] Re-read `docs/census.md` for statements invalidated by the read-path change (it documents `runs`/`replay` usage against census.db).
-
-- [ ] M365 ruleset provenance + surface (owner decisions): DECISION
-      PACKAGE READY — analysis + execution plan in
-      docs/review/2026-11-14_02-18-ruleset-v2-m365-provenance-decision.md
-      (recommendation: stamp RulesetV2 before wave C; surface + DKIM
-      probe post-census); ask folded into the owner-decision package.
-      Owner go pending; the stamp MUST land before wave C's binary is
-      built.
-- [x] U2/U1 live smoke on a census.db SNAPSHOT (2026-11-14 02:31, the
-      tranco1m-b-complete-20261113-1647 snapshot, sha256-verified +
-      integrity ok): `replay --audit-excluded wave:tranco1m-a` expanded
-      5 runs (bare form byte-identical), 75,255/202,443 findings exit 0,
-      unknown token exits 2 naming the token, `runs --format jsonl`
-      full 26-char IDs + wave/resumed_from/counts on all 17 runs;
-      ULID-vs-lowercase edge pinned in the resolveAuditExcluded doc
-      comment.
-- [x] File-size headroom pre-splits DONE (2026-11-14 02:47):
-      scanstore_test.go 346→239 (stream family → stream_test.go, 194),
-      cli_scan_test.go 336→153 (JSONL-stream family → NEW
-      cli_scan_stream_test.go, 193); vet + package tests + gofmt green;
-      the zeroed file-size debt stays zero with real headroom everywhere.
+- [ ] Decide the fate of the `observation_views` read model
+      (`internal/scanstore/views.go`, `CollectionObservations` + its two
+      folds): since `show`/`enrich` point-read the journal, no production
+      code reads it, yet every `Open` still pays its catch-up fold —
+      retire it (and the `foldByEvent` gotcha in AGENTS.md) or name its
+      consumer (ROADMAP, open questions).
+- [ ] `LatestObservation`: take the last `scan.domain_observed` event by
+      type, not the stream's last event.
+- [ ] `runs` can list a finished run as not completed — observed, not
+      just suspected: `TestRunLedgerReadsReadModelThenJournal` fails about
+      2 in 40 runs with `Completed:false` right after `GracefulClose`: the
+      `scan_completed` fold had not landed in the run ledger read model.
+      Fix direction: `RunLedger.Runs` confirms every run the model reports
+      as open with a `RunByID` point read (about 200 µs each) instead of
+      trusting the fold; keep the test as the regression. Upstream half:
+      go-cqrs-lite#164.
+- [ ] Guard test: `event.DecodePayloadAuto[DomainObservedPayload]` may
+      appear only inside `decodeObserved` (`internal/scanstore/cborsanitize.go`)
+      — a package-source assertion so no new read site bypasses the poison
+      repair again.
+- [ ] Bench `enrich` on a ≥10k-row CSV against the census journal (one
+      `EventStore().Load` per row now; unmeasured); `bench` `RunLedger.Runs`
+      on a cold cache so the 12–122 s spread is documented; both on a
+      snapshot, never during a wave.
+- [ ] Retire `showAfterScan` in `internal/cli/cli_show_test.go` and its
+      "projection catch-up" comment: `show` no longer races a fold.
+- [ ] De-precondition `TestShowAndEnrichReadUnfoldedTail`: drop the
+      `metaengine.NewReader` reach-in asserting that an unhosted write
+      never folds and keep only the contract.
+- [ ] Slow-boot feedback for `show`/`enrich`/`runs`: one "opening
+      journal…" line once Boot exceeds ~5 s (cold census boot measured at
+      2 m 16 s with no output).
+- [ ] `scanstore` tests for a store whose checkpoint is AHEAD of the
+      journal (corrupt/restored snapshot); fuzz `RunByID` with hostile
+      stream payloads (invalid UTF-8) to confirm the CBOR sanitizer covers
+      the point-read path too.
+- [ ] Add `scripts/census-read-smoke.sh`: wall-time-budgeted Boot, `runs`,
+      `show`, `RunByID` against the real census journal; never during a
+      wave.
+- [ ] Track go-cqrs-lite#163 — sqliteengine `ensureTypedStreamLog`
+      backfill scans `meta_stream_log` on every open (filed 2026-11-29
+      with the partial-index fix, repro at v4.8.0 / v4.9.2 / master): when
+      a release ships, bump the sqliteengine pin, re-measure Boot on the
+      census journal, and drop the cold-boot cost from the read-path docs.
 - [ ] go-cqrs-lite projectionhost: ship a settled/catch-up API (e.g.
-      `Host.WaitUntilSettled`) so consumers don't hand-roll poll loops —
+      `Host.WaitUntilSettled`) so consumers do not hand-roll poll loops —
       this repo's interim is `scanstore.WaitProjectionsSettled`
       (projections.go), pinned by
       `TestWaitProjectionsSettledMakesUnfoldedJournalVisible`. ISSUE
@@ -201,117 +257,42 @@ list is one-to-one with the report, numbered in report order).
       the `runs` symptom): draft at
       docs/review/2026-11-29_21-45_close-leaves-journal-tail-unfolded-issue-draft.md.
       When releases ship, bump the pins and replace `WaitProjectionsSettled`
-      with the upstream API.
-      Library work; post-census (the journal is live mid-wave).
-      (repo: go-cqrs-lite)
-- [x] scanstore audit tails CLOSED (2026-11-14 03:02, source-read
-      evidence): MapUpdate nil-prev upsert confirmed directly in
-      sqliteengine v4.8.0 (planned.go runTxReadModifyWrite: ErrNoRows
-      → prev nil → update(nil), single immediate tx); fold dispatch is
-      engine-agnostic core (metaengine planner.go foldByEvent:168 +
-      assignPlan:339 — memory and sqlite consume the same plan);
-      Recorder journal-order contract pinned by
-      TestRecorderDispatchesInJournalOrder (ok/failed/ok sequence must
-      survive last-wins; RunSummaries first-started order must match
-      dispatch order). scanstore lint 0, suite green, file 328/350.
-- [x] go-cqrs-lite patch sweep READ-ONLY CHECK 2026-11-14 ~09:00:
-      system v4.18.0 and metaengine v4.23.0 are both the LATEST
-      published versions — no bugfix releases to sweep; pins already
-      at latest. The foldByEvent last-fold-wins re-verify obligation on
-      any future bump stays in AGENTS.md (go-ecosystem-upgrade owns it;
-      the journal-touching bump itself waits for post-census).
-- [x] asciinema demo / GIF for the README (plan v3 E20) — DONE
-      2026-11-17: scripts/demo-record.sh runs end-to-end (single-flight
-      guard, 60-domain slice, asciinema cast + vhs GIF); assets/demo.gif
-      (1.1 MB, 1600x900, ~35 s: live scan with verdict colors → runs →
-      show → replay from a self-contained demo-gif.db). Gotchas fixed
-      en route: asciinema's stdin relay hangs on heredoc-fed non-tty
-      parents (session rides --command + --noprofile --norc), vhs
-      `Set Shell` takes no arguments, `Output` needs a relative path.
-      README embed held on owner question §g3.
-- [x] io-history-ratchet `--profile-io` investigation (2026-11-14
-      ~09:00): full-gate profile on a CLEAN tree = 27 spawns, 3 files
-      hashed, 49 writes — normal. The 56-file measurement was dirty-tree
-      cache-key hashing (the sibling session's uncommitted test splits
-      at measurement time), not a memo-layer regression. Expected
-      behavior, no fix.
-- [x] `incoming/outgoing-num-tcp` contention measurement (2026-11-15,
-      live wave B w4 samples + NOTES.md write-up): 150 never contended
-      at w8 — upstream TCP conn population fluctuates 17-44 at w4
-      (linear w8 scaling ≈ 34-88, ≥ 40% headroom under the 150 cap);
-      `incoming-num-tcp` is unused in this topology (scanner hops UDP,
-      0 client-side TCP conns in every sample); fd pressure 134/65536.
-      Caveat flagged in NOTES.md: per-thread cap semantics unverified
-      (would raise effective caps further). Measurement gotcha
-      recorded: anchor port regexes — unanchored `:53` matches counted
-      local ephemeral ports 53xxx as peers (phantom 192.168.1.150:53
-      conns).
-- [x] Poller rank-band expectations CALIBRATED on live wave-B pass-1
-      (2026-11-14 02:42, 133k rows joined to input ranks): unknown
-      rates 1.09% (50k-100k resumed tail) → 2.28% (100k-150k) → 2.44%
-      (150k-200k) → 2.82% (200k-250k, in progress) — the ~2.8%
-      hypothesis confirmed, ~1.5-1.8× wave A's 1.53%; "none" share
-      bounded at 47-53% per band; error mix per band ≈ nx 0.7-0.9%,
-      timeout 0.6-1.1%, servfail 0.05-0.5%, zero cancels. Poller bar
-      (GDD_WARN_PCT) sits above these — no alarms expected at this
-      rate.
-- [x] Stale LSP diagnostics quieted (2026-11-14 02:55): the 5 gopls
-      `infertypeargs` infos resolved — 3 were REAL (scanstore.go
-      RegisterCommand explicit type args inferable from the handler
-      literal; removed, build+tests green), 2 in cli.go were phantom
-      positions from a pre-refactor layout (gone after LSP restart).
-      CORRECTION 2026-11-14 ~09:00: the 2 cli.go infos re-surfaced and
-      proved REAL (WithMiddleware + DoctorCommand explicit type args,
-      both inferable) — dropped, build + cli/scanstore tests green,
-      LSP clean after restart; not phantom after all. Remaining panel
-      warns are golangci-LSP integration artifacts
-      contradicted by the gate (`golangci-lint run` = 0 issues);
-      projections.go warns are sibling lane, advisory-only per
-      AGENTS.md.
+      with the upstream API. (repo: go-cqrs-lite)
+- [ ] Report the `tagalign`/golines contradiction upstream to BuildFlow#56
+      (one canonical must win). (repo: buildflow)
+- [ ] Auto-commit daemon: confirm it is alive when the worktree stays
+      dirty for hours with HEAD unchanged (observed 2026-11-29 16:00–20:34
+      and again on 2026-12-05). (repo: pma)
+- [ ] M365 user-facing surface, post-census (decision record
+      docs/review/2026-11-14_02-18-ruleset-v2-m365-provenance-decision.md,
+      "Adjacent question"): a render-side tally or a `Counts` v2
+      extension (journal payload schema change — never mid-census), and
+      the parked Microsoft DKIM selector probe. The provenance stamp
+      itself is DONE (`v2-2026-12-05`).
 
 ## Operational
 
 - [ ] Drain the docs `audit-all` ratchet: `.docs-gates.json` pins
-      `audit_max` at 328 unharvested historical items (seeded 2026-11-29;
-      the first drain — the superseded 2026-11-28_13-50 report's 28 §f
-      rows — is already in). Every docs pass must land inline verdicts or
-      TODO_LIST/ROADMAP rows for a slice and then RATCHET THE PIN DOWN;
-      never raise it. `docs-gates freshness . --audit-all --explain-item
-      <needle>` shows the token math per item.
-- [x] Verify the crt.sh timer run (2026-11-14 ~04:37 + jitter) lands
-      in-repo — VERIFIED 2026-11-14 04:51: fired on schedule in-repo
-      (correct path, first run since the wrong-root fix); the
-      plausibility guard correctly REJECTED a truncated crt.sh harvest
-      (2,060 .de rows < 100,000 floor, artifact removed). Mechanism
-      proven; the ≥100k artifact awaits crt.sh upstream recovery
-      (auto-retries daily). Recorded in docs/census.md zone-inputs.
-- [ ] Post-B verification bundle (00-42 plan Q4): VERIFIED 2026-11-14
-      03:05 on the pre-B-exit state — restore-verify PASSED (snapshot
-      tranco1m-b-complete-20261113-1647: sha256 ok, integrity_check ok,
-      17 runs + 245k streams read back via runs/replay); census.db
-      headroom 961 MB vs 215 G free; single-flight held all session; one
-      full `-race ./...` GREEN (scanstore 297 s, all packages ok); CI
-      green on every pushed HEAD (4 consecutive runs). REMAINING post-B:
-      confirm auto-snapshots flow after B's exit and repeat the checks
-      on B's own snapshot.
+      `audit_max` at 221 unharvested historical items (re-pinned 2026-12-05).
+      Every docs pass must land inline verdicts or TODO_LIST/ROADMAP rows
+      for a slice and then RATCHET THE PIN DOWN; never raise it.
+      `docs-gates freshness . --audit-all --explain-item <needle>` shows
+      the token math per item.
 - [ ] BuildFlow#56 fleet fix (owner approval gate): the installed
-      buildflow binary still fails valid commits (2026-11-14: its
-      embedded older toolchain demands a `go mod tidy` that the repo's
-      toolchain proves is a no-op) — the pre-commit hook stays
-      bypassed (--no-verify + direct gate runs) until rebuilt. Verify
-      via direct gates.
+      buildflow binary still fails valid commits (its embedded older
+      toolchain demands a `go mod tidy` that the repo's toolchain proves
+      is a no-op) — the pre-commit hook stays bypassed (`--no-verify` +
+      direct gate runs) until rebuilt. Verify via direct gates.
 - [ ] PSI launch gate formalization (2026-11-15 14-37 report §e2):
       census-wave.sh reads /proc/pressure/memory avg10 before preflight
       and refuses to launch above `GDD_MIN_PSI` (default 10) — today it
       is operator discipline only; it worked because this session chose
       to enforce it.
-- [ ] scripts/census-relaunch.sh ritual encoder (2026-11-15 14-37
-      report §e1): the 07:48 env-less launch (preflight correctly
-      refused it) showed the operator-error class — encode the whole
-      relaunch ritual (archive forensics, restart forwarder, probe,
-      launch with the FULL env prefix, verify the six monitor lines,
-      attach watchdog) into one reviewed script. Implement post-B;
-      never touch live census scripts mid-wave.
+- [ ] scripts/census-relaunch.sh ritual encoder (2026-11-15 14-37 report
+      §e1): encode the whole relaunch ritual (archive forensics, restart
+      forwarder, probe, launch with the FULL env prefix, verify the six
+      monitor lines, attach watchdog) into one reviewed script. Implement
+      post-B; never touch live census scripts mid-wave.
 - [ ] NOTES.md backup ritual (2026-11-15 14-37 report §e5): reports/ is
       gitignored — at census close, sha256-sidecar
       reports/census/unbound/NOTES.md (the PROVENANCE.md pattern) or
@@ -331,7 +312,7 @@ list is one-to-one with the report, numbered in report order).
       demo-record.sh's vhs tape hardcodes `Sleep 25s` for the scan —
       replace with a poll on the scan progress footer so GIF timing
       survives resolver slowness; also note the GIF tail-frame eyeball
-      check into the script comments (verified at frame 840 this time).
+      check into the script comments.
 - [ ] Manifest hygiene: 11 unparseable tranco1m-b entries (2026-11-22
       14-08 report §e7, first `_wildcard_.net.ph`) are permanently
       unscanned and gate-accepted — decide sanitize-for-future-waves
@@ -349,48 +330,151 @@ list is one-to-one with the report, numbered in report order).
       compute wave-B TLD distribution (.de/.ch/.uk/.co …) and the
       M365-class count from the rank-ordered run1.jsonl for the final
       census report (fingerprints are evidence-only today).
-- [ ] crt.sh daily timer in-repo landing verification (2026-11-22
-      14-08 report §f20): the provenance-fix verification was "the next
-      04:37 timer" (2026-11-13) — many fires have passed since; confirm
-      zone-data lands INSIDE the repo with the plausibility guard.
-- [ ] Status-README archive pass (2026-11-22 14-08 report §f38): 14
-      unarchived reports (cadence threshold 15) — reports whose items
-      are all resolved (2026-11-10/11-11 era) move to archived/ with
-      fresh:skip/harvest annotations.
-- [ ] DOMAIN_LANGUAGE.md "unparseable input" term (2026-11-22 14-08
-      report §f39): distinct from unknown — a manifest row that never
-      entered any denominator; add to the census-ops table.
-- [ ] AGENTS.md two-line additions (2026-11-22 14-08 report §f29/§f42):
-      tmp-staging law (staged fixes live in the worktree, never /tmp —
-      eaten twice by the tmp cleaner) and the single-flight law naming
-      the demo recorder as a scan (it has its own pgrep guard).
-- [ ] Skip-union design prework + the §g1 multi-run skip-union
-      authorization ask (2026-11-22 14-08 report §f13/§f14): IF the
-      owner GO is likely — journal-side union of N runs'
-      observed streams + resume CLI shape, designed BEFORE wave C so a
-      mid-C death resumes cheap.
-- [ ] ROADMAP.md refresh (2026-11-22 14-08 report §f40): wave-B-complete
-      reality, wave C / zone-ch / .uk slots, skip-union and demo-GIF
-      outcomes folded into the raw-ideas vs committed structure.
+- [ ] gdd-crtsh.service failing nightly since 2026-11-13 — upstream
+      crt.sh degradation, in-repo scripts NOT defective (diagnosed
+      2026-12-04): ROOT CAUSE is crt.sh itself — the unit exits 1 every
+      morning, alternating two modes: (a) curl HTTP errors (2026-12-03
+      04:48:43 CET: `curl: (22) The requested URL returned error: 502`,
+      same-second exit → `status=1/FAILURE`; also 11-16/20/23/24/25/28)
+      and (b) HTTP-200-but-truncated harvests the plausibility floor
+      correctly rejects — 13 of the last 20 nights log exactly
+      "PLAUSIBILITY FAIL — 2060 rows < floor 100000" (deterministic
+      2,060 unique .de apexes = crt.sh answering from a shrunken result
+      set). EVIDENCE: journalctl --user -u gdd-crtsh.service + 
+      reports/census/zone-data/monitor.log; no stale path/flag, floor and
+      partial-artifact removal behaved as designed. PROPOSED FIX: primary =
+      wait out upstream recovery (the next timer run is the probe — never
+      pull by hand); optional hardening on owner GO: curl
+      `--retry 5 --retry-delay 60 --retry-all-errors` in
+      scripts/crtsh-extract.sh for the mode-(a) nights and/or source the
+      ≥100k .de CT artifact from an alternative channel. Keep the 100,000
+      floor — it is doing its job.
 - [ ] GPG signing setup (8-ask #5, owner): commit/tag signing for the
       fleet.
-- [x] Audit upkeep (2026-11-10 library audit): citation verification
-      green (2026-11-13); libs index render proof RE-SHOT 2026-11-14 02:40
-      (balanced tags, 22/22 .md links resolve, 43 KB self-contained);
-      go-cqrs-lite verdict re-audited — the do-not-adopt verdict's own
-      revisit trigger FIRED on the census directive, doc updated
-      (ADOPTED, pins all latest, nothing to sweep); cqrs-htmx exclusion
-      re-verified as still-correct (no HTTP/HTMX surface in a CLI).
-- [ ] Owner-decision package (00-42 plan R5): WRITTEN —
-      docs/planning/2026-11-14_02-18-owner-decision-package.md (8 asks,
-      table + options + recommendation each: attended-vs-auto-chain,
-      RulesetV2, poisonfix go, www-strip, GPG, BuildFlow#56 rebuild,
-      Nominet email, M365 surface). Owner answers pending.
-- [x] Kith CRM delta rescans: CONFIRMED from this side 2026-11-14
-      ~09:10 — `replay --since` is shipped and pinned by tests
-      (cli_replay_test.go: exact-delta json/jsonl, unknown run ID must
-      fail), so the CRM plan's own delta logic can retire in favor of
-      replay --since per the AGENTS.md downstream pointer. The crm-side
-      edit is deferred: that repo has a live session (dirty status
-      files, 08:42 report) — write fence; hand the confirm to the crm
-      session/owner instead of trampling.
+
+## Documentation & process
+
+- [ ] Condense AGENTS.md with real headroom (it sits at the 218-line cap (219 allowed);
+      every new gotcha forces a condense first); move the census
+      read-path detail into `docs/census.md` with a pointer, freeing lines
+      under the cap.
+
+## Archive pass 2026-12-05 (rows routed from annotated status reports)
+
+Rows below were routed here by the docs-health ANNOTATE pass over the
+2026-11-10 … 2026-11-29 status reports; each names its source report.
+- [ ] Host-ops repairs after the 2026-11-14 reboot storms — verify the
+      node_exporter `system_health.prom` parse failure, swap posture, PMA
+      MemoryMax budget, GPU GTT alert threshold (smartd verified active
+      2026-12-05). Out of repo scope; host ops + owner.
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §f29-34)
+- [ ] Exit-code and ritual gotchas for AGENTS.md — never pipe a gating
+      command through `tail` (recorded in three reports, done anyway twice);
+      execute the wave launch ritual verbatim from its written spec (the
+      07:48 env-less launch). Both still absent from AGENTS.md (2026-12-05);
+      needs the AGENTS condense first.
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §e3)
+- [ ] Supervision liveness timer (second clock) — a user timer appending a
+      liveness line to monitor.log every 30 min so a dead operator session is
+      machine-detected; session beats die with the session (02:21→07:18
+      blackout on 2026-11-15). Not needed while no wave runs.
+      (from docs/status/2026-11-15_07-30_wave-b-third-reboot-supervision-recovery.md §e3)
+- [ ] Census store headroom re-check — census.db is 1.9 GiB, 430 G free
+      (2026-12-05); re-check disk + store-size headroom before wave C and
+      zone-ch (~10.5 GiB estimate).
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §f11)
+- [ ] `--resume latest` hard-warning polish — `latest` resolves to the most
+      recently STARTED run and bit wave A (2,731 domains); docs/census.md
+      forbids it for waves, the wrapper works around it. Consider a hard
+      warning or alias removal in the scan CLI (owner decision, CLI
+      semantics).
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §f12)
+- [ ] go-cqrs-lite patch sweep re-check — re-run the read-only sweep of the
+      go-cqrs-lite module pins (last verified latest 2026-11-14; pins moved
+      since via daemon commits) once the census closes.
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §f14)
+- [ ] go-auto-upgrade lo-hint drift check — re-run `buildflow -s
+      go-auto-upgrade` once post-census to confirm the 21 documented
+      `suggest-lo-*` hints did not grow (samber/lo is deliberately not a
+      dependency).
+      (from docs/status/2026-11-14_09-58_wave-b-host-reboot-recovery-json-v2-migration.md §f28)
+- [ ] CRM / sales artifact refresh with wave-B numbers — hand the CRM
+      delta-retirement confirm to the crm session/owner, refresh the Kith tier
+      CSVs from wave B and the sales artifacts (crm/docs/research + sales
+      html) with the final B numbers.
+      (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §f12)
+- [ ] Poller note in scripts/census-wave.sh: record the calibrated bounds next
+      to `GDD_WARN_PCT` (unknowns flat ~1.5%, the 2% warning is
+      degradation-only; R2 block in docs/census.md).
+      (from docs/status/2026-11-15_07-30_wave-b-third-reboot-supervision-recovery.md §f45)
+- [ ] Wrapper env-coupling guard — if the TCP unbound variant conf is in use
+      (port 5354), census-wave.sh should WARN/require
+      `GDD_PREFLIGHT_TRANSPORT=tcp` so an env-less launch cannot land on a
+      live default resolver (the 07:48 near-miss).
+      (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §e3)
+- [ ] Mid-run-death resume-target upgrade documentation — census-wave.sh
+      writes run-id only at scan completion; after a mid-run death the manual
+      step (query the journal for the dead run id, write run-id, relaunch) is
+      undocumented in docs/census.md. Moot once the skip union lands.
+      (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §e6)
+- [ ] census-watchdog PSI alarm line — add a memory-storm early warning
+      (PSI avg10 ≥ 20% → ALARM) next to the stall watch, so a reboot becomes a
+      10-minute evacuation instead of a surprise.
+      (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §e8)
+- [ ] Library audit re-audit trigger check — the 2026-11-14 trigger was "only
+      if the dep set changed"; go.mod HAS changed since (go-cqrs-lite pin
+      bumps), so re-run the library audit (cmdguard/go-output drift).
+      (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §f40)
+- [ ] Annotate tool tilde guard — refuse struck spans that contain a
+  literal `~` at spec time (upstream docs-gates `annotate.go` candidate;
+  a hand-repaired mangle on 2026-11-14 is the evidence). (repo:
+  docs-gates) (from docs/status/2026-11-14_02-46_docs-health-audit-pass.md
+  §e3 and docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f50)
+- [ ] Snapshot keep-N retention policy — `reports/census/snapshots/`
+  grows ~0.6–1 GB per wave tar (3 tars ≈ 1.9 GB on 2026-11-14); decide
+  with the owner how many restore-verified tars to keep. (from
+  docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f48)
+- [ ] GIF churn policy for `assets/demo.gif`: re-record only on meaningful
+      CLI changes; consider squashing assets/ history at release tags (each
+      re-record adds ~1.1 MB). (from
+      docs/status/2026-11-22_14-08_wave-b-closed-post-b-audit-and-next-50.md §e5)
+- [ ] Next go-cqrs-lite bump: re-verify the `foldByEvent` last-fold-wins
+      behavior that AGENTS.md pins at the current version (v4.23.0). (from
+      docs/status/2026-11-22_14-08_wave-b-closed-post-b-audit-and-next-50.md §f35)
+- [ ] census.md: link the "Rank-band recalibration (R2)" block from the
+      worker-pressure ladder section (one pointer line, no duplication).
+      (from
+      docs/status/2026-11-22_14-08_wave-b-closed-post-b-audit-and-next-50.md §f41)
+- [ ] Census provenance page: extend the wave-B PROVENANCE.md binary-stamp
+      ritual to every wave (wave C inherits it). (from
+      docs/status/2026-11-22_14-08_wave-b-closed-post-b-audit-and-next-50.md §f49)
+- [ ] Post-census sales handoff package: tier CSVs + TLD breakdowns +
+      workspace/GCP/M365 classes as the CRM consumer's final input. (from
+      docs/status/2026-11-22_14-08_wave-b-closed-post-b-audit-and-next-50.md §f50)
+- [ ] Explicit no-JS end-to-end assertion for the web UI beyond the
+      full-page-post test. (from
+      docs/status/2026-11-28_16-51_web-ui-green-store-split.md §f16)
+- [ ] Adopt `nix build .#checks.x86_64-linux.<name>` (or `--rebuild`) in the
+      session close-out so `nix flake check` "running 0 flake checks" can
+      never read as green. (from
+      docs/status/2026-11-29_05-24_nix-run-ui-lan-and-gate-green.md §f39)
+- [ ] Fix buildflow's `tailwind-build` output path so it stops writing the
+      duplicate `internal/web/styles/styles.css` next to its input (now
+      ignored, but regenerated on every buildflow run). (repo: buildflow)
+      (from docs/status/2026-11-29_05-24_nix-run-ui-lan-and-gate-green.md §f17)
+- [ ] Untrack the committed 152 KB `internal/web/styles/styles.css` from git
+      history when convenient (filter-repo or accept the junk blob). (from
+      docs/status/2026-11-29_05-24_nix-run-ui-lan-and-gate-green.md §f18)
+- [ ] File-level `superseded-by` marker in docs-gates so a whole superseded
+      report needs one marker instead of ~50 inline verdicts. (repo:
+      docs-gates) (from
+      docs/status/2026-11-29_05-24_nix-run-ui-lan-and-gate-green.md §f21)
+- [ ] Process rule (AGENTS.md candidate): a read-path change is done only
+      when a red-then-green test on the hard case, a grep for every reader
+      of what it stops using, and a grep for every claim about it in
+      AGENTS/FEATURES/CHANGELOG/docs all pass. (from
+      docs/status/2026-11-29_20-32_self-review-point-read-made-exact-boot-cost-root-caused.md §e1)
+- [ ] Env-gated `scanstore` benchmark (`GDD_BENCH_DB=<journal>`) replacing
+      throwaway profiling `_test.go` files in the daemon-swept worktree.
+      (from
+      docs/status/2026-11-29_20-32_self-review-point-read-made-exact-boot-cost-root-caused.md §e3)

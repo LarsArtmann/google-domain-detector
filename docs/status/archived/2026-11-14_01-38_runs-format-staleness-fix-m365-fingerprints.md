@@ -1,3 +1,5 @@
+> **Live remainder:** every numbered item carries an inline verdict (2026-12-05 docs-health ANNOTATE pass: done-at / verified / Won't-implement / NOT-DO / routed); the routed remainders live in TODO_LIST "Census: Tranco top-1M", "Journal read path (go-cqrs-lite)"; ROADMAP "Parked ideas". Wave B closed 2026-11-15 20:05; ruleset is `v2-2026-12-05` since 2026-12-05. Archived 2026-12-05.
+
 # Code window: runs --format landed, read-model staleness root-caused, M365 fingerprints, lane handoffs
 
 **Session:** 2026-11-13 21:20 → 2026-11-14 01:38 CET (continuation of the
@@ -110,7 +112,7 @@ rank-band calibration (post-B), zone-ch scan (single-flight), owner rows
    ~~have deferred my push until the sibling's snapshot was clean. Tradeoff~~
    ~~accepted: land-per-unit beats green-per-push when the red is provably~~
    ~~another lane's WIP.~~
-3. **The projection-staleness class is library-shaped** — the repo-local **→ TODO_LIST (repo go-cqrs-lite) projectionhost WaitUntilSettled row**
+3. ~~**The projection-staleness class is library-shaped** — the repo-local~~ **→ routed to TODO_LIST Journal read path (go-cqrs-lite) projectionhost settled/catch-up API row**
    wait is correct but every future go-cqrs-lite consumer rediscovers
    this; the TODO row (post-census) should land a `WaitUntilSettled` upstream.
 4. ~~**Poller lines lagging under load** is benign but confusing in the~~ done — documented — docs/census.md names run1.jsonl growth as the primary liveness signal
@@ -121,18 +123,18 @@ rank-band calibration (post-B), zone-ch scan (single-flight), owner rows
 
 1. ~~Wave B completion ~15:00-16:00 → automatic gate (`--expect-skip~~ **Superseded — docs/status/2026-11-21_20-28_wave-b-complete-post-b-bundle-closing.md (wave B gate PASSED on the first try).**
    ~~96215`) → wave C launch + fresh watchdog (single-flight chain).~~
-2. T11-poisonfix-25 → closure audit (0 poisoned) → T15 final **→ TODO_LIST T11-poisonfix row — still open, owner-gated**
+2. ~~T11-poisonfix-25 → closure audit (0 poisoned) → T15 final~~ **→ routed to TODO_LIST Census: Tranco top-1M T11-poisonfix Correction pass row — still open, owner-gated**
    distribution → closing status report.
 3. ~~Verify crt.sh timer run ~04:37-05:00 lands in-repo (plausibility~~ done — verified 2026-11-14 04:51 in-repo; the plausibility guard rejected a truncated pull
    ~~guard must accept ≥100k .de rows).~~
 4. ~~Sibling's landing: their wave-names + file-split work → branch green.~~ done — landed — the sibling's wave names and file-split work are both in the tree
-5. Library: projectionhost settled-API (post-census). **→ TODO_LIST (repo go-cqrs-lite) projectionhost settled-API row**
+5. ~~Library: projectionhost settled-API (post-census).~~ **→ routed to TODO_LIST Journal read path (go-cqrs-lite) projectionhost settled/catch-up API row**
 6. ~~Post-B measurements: rank-band calibration, TCP contention.~~ done — answered — rank-band calibration and TCP contention both reported in later reports
-7. Then the parked/post-census rows (enrichment join, dedup, **→ ROADMAP parked rows (enrichment join, dedup, zone-ch, owner decisions)**
+7. ~~Then the parked/post-census rows (enrichment join, dedup,~~ **→ routed to ROADMAP Parked ideas Enrichment join + Dedup by registrant/organization rows; zone-ch → TODO_LIST Whole-TLD coverage Scan zone-ch.txt row; owner decisions → Wave C GO/NO-GO + GPG rows**
    zone-ch scan, owner decisions).
 
 ## g) OPEN QUESTIONS
 
-1. Same as 21-15 §g1 (attended vs auto-chained C launch overnight) — **→ TODO_LIST Wave C GO/NO-GO row (owner-gated)**
+1. ~~Same as 21-15 §g1 (attended vs auto-chained C launch overnight) —~~ **→ routed to TODO_LIST Census: Tranco top-1M Wave C GO/NO-GO (owner) row**
    defaulting to attended.
 2. ~~Same as 21-15 §g3 (www-strip policy) — row stays owner-blocked.~~ **Superseded — docs/census.md www-strip policy (decided 2026-11-12).**

@@ -82,6 +82,27 @@ func TestScanDomainGCPViaIPRange(t *testing.T) {
 	}
 }
 
+// TestScanDomainFirebaseHostingIP pins the static Firebase ingress block: a
+// host answered on 199.36.158.0/24 is Firebase Hosting even though cloud.json
+// does not carry the block.
+func TestScanDomainFirebaseHostingIP(t *testing.T) {
+	t.Parallel()
+
+	f := newFake()
+	f.ips = map[string][]net.IP{"acme.web.app": {net.ParseIP("199.36.158.100")}}
+
+	r := ScanDomain(
+		context.Background(),
+		f,
+		mustDomains(t, "acme.web.app")[0],
+		Options{GCP: fixtureRanges(t)},
+	)
+
+	if v := r.GCPVerdict(); !v.Detected {
+		t.Errorf("gcp verdict = %+v, want detected from the Firebase ingress block", v)
+	}
+}
+
 func TestScanDomainCloudDNS(t *testing.T) {
 	t.Parallel()
 

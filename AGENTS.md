@@ -56,17 +56,15 @@ Rule changes go in `classify` (pure, table-tested). Probe orchestration
 changes go in `scan`. Never put record-interpretation logic in `scan`.
 Event-store schema changes go in `scanstore` (payloads are append-only
 events — evolve, never rewrite).
-
-## Library audit (2026-11-09, point-in-time — re-verify vs go.mod)
-
-All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
-`scripts/audit-freshness.sh` + CI lib-freshness flag drift). Then: cmdguard
-56/100, go-output 31/100 — most gaps since closed; re-audit before acting.
+- Library audit 2026-11-09 (point-in-time, re-verify vs go.mod): 22 LarsArtmann
+  libs in `docs/review/libs/` (+ `index.html`, `scripts/audit-freshness.sh`, CI
+  flag-drift check); cmdguard 56/100, go-output 31/100 then — re-audit before acting.
 
 ## Invariants (deliberate, do not "fix")
 
-- Workspace verdict: MX (strong) → certain; SPF/DKIM (weak) → likely. Free
-  Gmail "send as" produces SPF/DKIM without Workspace — never upgrade them.
+- Workspace verdict: MX (strong) → certain; SPF/DKIM (weak) → likely; DKIM counts
+  only a key-shaped TXT (`classify.isDKIMKeyRecord`). Free Gmail "send as"
+  produces SPF/DKIM without Workspace — never upgrade them.
 - **UI/census store split (2026-11-28, owner decision):** UI scans journal
   into their OWN store (serve `--event-store`, default `web-scans.db`); the
   census journal is browsable READ-ONLY via `--census-store` (auto-discovered
@@ -80,8 +78,10 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   ("projections=running(processed=0)", 60 s budget, ~3 min wall) — settle-
   first reads hang then FAIL there while the model is complete. One boot per
   process (`RunLedger`); Boot costs ~12-27 s.
-- GCP IP matching uses **cloud.json only**, never goog.json: google.com
-  itself must NOT flag as GCP by address.
+- GCP IP matching uses **cloud.json only**, never goog.json (google.com must
+  NOT flag as GCP by address); sole static block: Firebase 199.36.158.0/24.
+- Evidence passes the **exclusivity test** — a shared CDN (Fastly) is never
+  evidence, so no "maybe Firebase"; see DOMAIN_LANGUAGE "evidence boundaries".
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`
   must never match. CNAME self-targets (LookupCNAME returning the host) are
   not evidence; CNAME lookup errors are never domain errors.
@@ -90,6 +90,14 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   are skipped + counted, never run-fatal.
 
 ## Gotchas
+
+- Scan/wave drain: use `pkill` — `kill` is a no-op builtin here; `pgrep` is
+  not liveness, check `/proc`. The demo recorder counts as a scan.
+- **The flake source is git-tracked-only:** `git add` every new file BEFORE
+  `nix build`/`buildflow` (an untracked file shows as a compile error, and
+  `nix-hash-fix` cascades into a false "hash mismatch"). Staged fixes live in
+  the worktree, never `/tmp` (tmp cleaner); never leave `zz_*_test.go` behind
+  (the daemon commits it).
 
 - **Go's resolver conflates NXDOMAIN and NODATA into one `IsNotFound` error**
   ("no such host" for both; Go 1.27 constructs `errNoSuchHost` for each) —
@@ -101,9 +109,8 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   reads by byte offset, so an in-place edit shifts the running instance's
   pending read into garbage (2026-11-13 nxfix wedge; edit/write rewrite the
   SAME inode). Replace via a NEW inode (`install -m 755 /tmp/new old`).
-  Wedge recovery: drain via `pkill` (`kill` is a no-op builtin here), read
-  run1.stderr for the run id, write `run-id`, re-run the gate with
-  `--manifest`, snapshot, log in monitor.log.
+  Wedge recovery: `pkill` drain (`kill` is a no-op builtin here), run id from
+  run1.stderr → `run-id`, re-run the gate with `--manifest`, snapshot, log.
 - **Resolver lib lies**: DNS-over-TCP cannot be forced through Go's Dial
   callback (udp→tcp sends unprefixed data — TCP needs the hand-rolled wire
   client or `scripts/unbound-tcp.conf`), and DNSError.Server shows the
@@ -125,9 +132,8 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
   `~/projects/reports/census/zone-data` (a REAL sibling project — never
   delete it); test the LITERAL embedded path, not a canonicalized one.
 - cmdguard's flag-binding layer returns `fmt.Errorf`-wrapped SENTINELS, not
-  `*v5.EnumError`/`*ExitError` structs — `errors.As` finds nothing.
-  `internal/cli.Run` maps that family to usageError (exit 2) via
-  `isFlagValueError`; new flag-level usage classes join it.
+  `*v5.EnumError`/`*ExitError` structs — `errors.As` finds nothing;
+  `internal/cli.Run` maps that family to usageError (exit 2) via `isFlagValueError`.
 - **templ-generated Go must NOT import `github.com/a-h/templ` in the .templ
   import block** (the generator's header provides it; duplicate = `templ
   redeclared`). The PATH `templ` CLI can be NEWER than the go.mod pin (1123 vs
@@ -158,15 +164,8 @@ All 22 LarsArtmann libs audited in `docs/review/libs/` (+ index.html dashboard;
 - cqrs-lint: findings dispositioned inline at their site; F005/F007 anchor to
   the alphabetically FIRST scanstore file.
 - **Read models lag the journal — folds live in projection workers, not
-  dispatch** (2026-11-14, proven): a tail recorded without a running host is
-  invisible to read-model queries until the next `Open` drains it (`Open` +
-  immediate `ListRuns` saw ZERO runs). Census-scale reads NEVER settle:
-  run ledgers go through `scanstore.RunLedger` (Boot + persisted read model,
-  journal-walk fallback when the model is EMPTY — it never folds); `show`/
-  `enrich` Boot + POINT-READ the domain stream (`LatestObservation`; Boot
-  alone never folds a tail), so they stay exact on an unfolded store.
-  `WaitProjectionsSettled` stays ONLY on the small UI store
-  (`web/runs_page.go`); recording paths must NOT settle; `--resume` is immune.
+  dispatch** (proven 2026-11-14): a tail journaled without a host is invisible
+  until the next `Open` drains it; `--resume` walks the journal and is immune.
 - Event payloads use `event.Instant` (CBOR drops timezones, C013); every
   `event.New` stamps `event.WithSchemaVersion(1)` (D013). New events follow both.
 - Binary flag names: `--ranges-cache` (not `--cache-path`), `--event-store`

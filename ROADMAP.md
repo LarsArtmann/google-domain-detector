@@ -15,10 +15,54 @@ inventory in [FEATURES](FEATURES.md).
    .de via Tranco + the daily crt.sh fallback (DENIC refuses zone
    access outright — resolved-impossible 2026-11-10).
 3. **Daily-driver UX**: doctor preflights (done), live progress (done),
-   scoped exit codes (done), delta query (done); next: daily delta
-   timer, lead scoring.
+   scoped exit codes (done), delta query (done), web UI `serve` (done);
+   next: daily delta timer, lead scoring.
+4. **Honest detection boundaries**: every evidence kind must pass the
+   exclusivity test (docs/DOMAIN_LANGUAGE.md "Evidence boundaries");
+   shared-CDN fronts are an accepted blind spot, never a guess.
+
+## Open questions (owner decisions — not tasks)
+
+- **Wave C GO/NO-GO** (and C only vs C + poisonfix-25 vs C + zone-ch
+  batch 1). Everything is staged; single-flight is held until answered.
+- **Census delta policy after ruleset V2** (`v2-2026-12-05`): re-baseline
+  under V2 before comparing waves, or accept one round of cross-ruleset
+  `--since` warnings against the V1 waves A/B?
+- **Firebase static block granularity**: `199.36.158.0/24` is matched on
+  the evidence of one observed address (`199.36.158.100`). Keep the /24
+  (broader recall, unproven ownership) or pin to the observed address(es)
+  until Google publishes the block?
+- **ghs attribution**: `ghs.google.com` / `ghs.googlehosted.com` now
+  yield **GCP certain**, but that frontend also serves Blogger and Google
+  Sites custom domains. Is Google-operated hosting "GCP" for this
+  product, or generic-Google / weak until proven App Engine or Firebase?
+  (Same question for `web.app` / `firebaseapp.com`: "hosting-only, no GCP
+  account" distinction.)
+- **Fate of the `observation_views` read model**: retire it (no production
+  reader; every `Open` pays its catch-up fold) or name its consumer?
+- **LAN security posture**: `serve` / `nix run .#ui` bind all interfaces
+  with auth OFF unless `--auth` is given — trust-the-LAN default, or
+  require `--auth` / an explicit allow flag for a non-localhost bind?
+- **www-strip rescan slot in wave C** (8-ask #4): the policy is decided
+  (docs/census.md); whether wave C carries a rescan slot is the owner's call.
+- **README embed of the demo GIF** (`assets/demo.gif` exists; README is
+  the public sales page) and the GIF's move to a release asset.
 
 ## Parked ideas (not refined — do not treat as commitments)
+
+- **HTTP second pass for fronted hosts** — an HTTP HEAD on a none-class
+  domain behind a known CDN (Fastly) could read `x-goog-*`/`server`
+  headers. Explicitly out of scope for a DNS-only tool; recorded here so
+  the decision is not re-derived per surface (2026-12-05).
+- **`--explain` output** naming the exclusivity test per evidence kind
+  (why this record counts), and an explicit "unobservable" annotation for
+  none-class domains behind known CDNs — an annotation, never a verdict.
+- **"Google-operated hosting" vs "GCP customer"** as separate platforms in
+  the evidence model (`ghs`, `web.app` prove the former).
+- **`gstatic` / Google API surfaces** as a separate generic-Google signal
+  candidate.
+- **Firebase surface diagram** in `docs/` (Hosting, RTDB, Storage, App
+  Hosting, ghs, static block, the Fastly blind spot).
 
 - **CAA records as a Workspace fingerprint** — only if real-world evidence
   emerges (e.g. `caa record 0 issue "pki.goog"` correlates); no speculative
@@ -98,12 +142,12 @@ ideas, no commitment; bounded work lives in TODO_LIST.
 - (repo: go-appkit) Doc note that core has no route registry or
   `/endpoints` (preset feature) — assumed otherwise initially.
 - (repo: go-cqrs-lite) Projection host never settles on a census-scale
-  journal: `Open` + `WaitProjectionsSettled` on the 1.95 GB / 866k-event
-  census store reports `projections=running(processed=0)` after the whole
-  60 s budget while the persisted read model is complete (`ListRuns` 10 ms).
-  Reproduce with `show example.com --event-store reports/census/census.db`
-  (still settle-first) on this host; verify before filing, then report
-  upstream. `runs` and the web UI work around it via `scanstore.RunLedger`
-  (Boot, no host).
+  journal; both halves are FILED with repros: #163 (2026-11-29,
+  sqliteengine `ensureTypedStreamLog` backfill scans `meta_stream_log` on
+  every open — Boot 12–122 s) and #164 (2026-11-29, `Stop`/`GracefulClose`
+  return with the tail unfolded). Drafts in docs/review/2026-11-29_21-45_*.
+  `runs`, `show`, `enrich` and the web UI work around it via
+  `scanstore.RunLedger` / `LatestObservation` (Boot or point reads, no
+  host). Track the releases in TODO_LIST.
 - STACK.md: revisit the go-appkit row if preset legs (otel/realtime) ever
   become needed; core-only is what keeps the go 1.27.2 floor intact.
