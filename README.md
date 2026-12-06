@@ -32,7 +32,7 @@ echo "artmann.tech" | google-domain-detector scan --format json | jq '.[] | sele
 | CNAME to `*.cloudfunctions.net`, `*.storage.googleapis.com`                                | **GCP**       | certain                                          |
 | CNAME to `*.googlehosted.com` / `ghs.google.com`                                            | Google (other)| hint only — Google-operated hosting (App Engine, Firebase, Blogger and Google Sites custom domains all use this front); never a GCP verdict |
 | NS under `*.googledomains.com` (Cloud DNS)                                                  | **GCP**       | certain                                          |
-| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`), or inside Firebase Hosting's static ingress block (`199.36.158.0/24`) | **GCP**       | certain                                          |
+| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`), or inside Firebase Hosting's static ingress block (`199.36.158.100/32`) | **GCP**       | certain                                          |
 
 `google-site-verification=` TXT records are reported as generic Google usage
 but never drive a platform verdict.
@@ -56,8 +56,9 @@ is indistinguishable from a non-Google site over DNS and lands in the
 none-class. "No Google evidence found" is not "proven not on Firebase".
 Visible Firebase shapes are the ones with an exclusive fingerprint: a subdomain
 CNAME'd at `*.web.app`, `*.firebaseapp.com`, `*.firebaseio.com`,
-`*.firebasestorage.app`, `*.hosted.app`, or a host on Firebase's own
-`199.36.158.0/24` ingress. A CNAME to `ghs.googlehosted.com` / `ghs.google.com`
+`*.firebasestorage.app`, `*.hosted.app`, or a host on Firebase's published ingress address
+`199.36.158.100` (the only address Google documents for it; the rest of
+that block is announced by Fastly and is not claimed). A CNAME to `ghs.googlehosted.com` / `ghs.google.com`
 is reported as a Google hint, not as Firebase or GCP: that front also serves
 App Engine, Blogger and Google Sites, so DNS cannot tell them apart.
 

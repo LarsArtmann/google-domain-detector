@@ -79,7 +79,7 @@ events — evolve, never rewrite).
   first reads hang then FAIL there while the model is complete. One boot per
   process (`RunLedger`); Boot costs ~12-27 s.
 - GCP IP matching uses **cloud.json only**, never goog.json (google.com must
-  NOT flag as GCP by address); sole static block: Firebase 199.36.158.0/24.
+  NOT flag as GCP by address); sole static block: Firebase 199.36.158.100/32.
 - Evidence passes the **exclusivity test** — a shared CDN (Fastly) is never
   evidence, so no "maybe Firebase"; see DOMAIN_LANGUAGE "evidence boundaries".
 - `isSubdomainOf` requires a label boundary — `evil.google.com.evil.example`

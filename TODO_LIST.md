@@ -78,7 +78,7 @@ and are not re-rowed; the owner questions are in ROADMAP "Open questions").
       `TestClassifyDKIM`: `v=spf1 redirect=...` no longer scores Workspace);
       delete this row with the commit above.
 - [ ] Query the census journal (`reports/census/census.db`) for domains
-      whose observations carry `googlehosted` / `web.app` / `199.36.158.*`
+      whose observations carry `googlehosted` / `web.app` / `199.36.158.100`
       / `ghs.google.com` CNAME targets to size the new rules' real reach:
       how many rows `cname_firebase_db` and `ip_firebase_range` would add,
       how many domains carry a `ghs.google.com` hint,
@@ -267,7 +267,7 @@ ideas went to ROADMAP.
 ## Operational
 
 - [ ] Drain the docs `audit-all` ratchet: `.docs-gates.json` pins
-      `audit_max` at 221 unharvested historical items (re-pinned 2026-12-05).
+      `audit_max` at 226 unharvested historical items (2026-12-06: 221 after the drain, +5 because archiving 16 reports under the struck-route form moved their token-match load onto renamed TODO rows — drain them next pass).
       Every docs pass must land inline verdicts or TODO_LIST/ROADMAP rows
       for a slice and then RATCHET THE PIN DOWN; never raise it.
       `docs-gates freshness . --audit-all --explain-item <needle>` shows

@@ -46,7 +46,7 @@ There are no BROKEN or DISABLED rows today.
   firebaseio.com / firebasestorage.app / firebasestorage.googleapis.com /
   hosted.app / cloudfunctions.net / storage.googleapis.com, NS under
   googledomains.com, and A/AAAA inside the published `cloud.json` GCP ranges
-  or Firebase Hosting's static `199.36.158.0/24` ingress block (netip,
+  or Firebase Hosting's static `199.36.158.100/32` ingress block (netip,
   v4-in-6 unmapped) — all **certain**.
 - Documented blind spot: a Firebase Hosting apex behind Fastly is
   indistinguishable from any other Fastly customer, so it lands in

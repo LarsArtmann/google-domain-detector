@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   serves App Engine, Blogger and Google Sites custom domains, so claiming a
   GCP account from it would overstate what DNS proves.
 - `ip_firebase_range`: Firebase Hosting's static ingress block
-  (`199.36.158.0/24`) is matched alongside cloud.json, so a Firebase
+  (`199.36.158.100/32`) is matched alongside cloud.json, so a Firebase
   Hosting site is detected by address instead of only by CNAME. The block
   needs no feed and is absent from cloud.json by design.
 - `classify.RulesetV2` (`v2-2026-12-05`): V1 plus the Microsoft 365

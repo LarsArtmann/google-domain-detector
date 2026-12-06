@@ -26,10 +26,6 @@ inventory in [FEATURES](FEATURES.md).
 - **Census delta policy after ruleset V2** (`v2-2026-12-05`): re-baseline
   under V2 before comparing waves, or accept one round of cross-ruleset
   `--since` warnings against the V1 waves A/B?
-- **Firebase static block granularity**: `199.36.158.0/24` is matched on
-  the evidence of one observed address (`199.36.158.100`). Keep the /24
-  (broader recall, unproven ownership) or pin to the observed address(es)
-  until Google publishes the block?
 - **Fate of the `observation_views` read model**: retire it (no production
   reader; every `Open` pays its catch-up fold) or name its consumer?
 - **LAN security posture**: `serve` / `nix run .#ui` bind all interfaces

@@ -249,7 +249,7 @@ operator decision, not an accounting default.
   B ran under `v1-2026-11-10`. V2 adds the Microsoft 365 fingerprints, the
   Firebase CNAME kinds (`cname_firebase_db`, `cname_firebase_storage`,
   `cname_firebase_app_hosting`), `ghs.google.com` (as a Google hint, not GCP), the static Firebase
-  Hosting block (`ip_firebase_range`, `199.36.158.0/24`), and the DKIM key
+  Hosting block (`ip_firebase_range`, `199.36.158.100/32`), and the DKIM key
   shape check (only a TXT shaped like a DKIM key at `google._domainkey`
   counts). Three consequences for census work:
   1. **A V1 observation cannot mean "no Firebase" / "no M365"** — those
