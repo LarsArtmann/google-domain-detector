@@ -55,10 +55,10 @@ func TestClassifyCNAME(t *testing.T) {
 			}
 
 			if tc.want == EvidenceCNAMEGoogleHosted {
-			return // pinned by TestClassifyCNAMEGoogleHostedIsAHintNotGCP
-		}
+				return // pinned by TestClassifyCNAMEGoogleHostedIsAHintNotGCP
+			}
 
-		if got[0].Platform != PlatformGCP || got[0].Weight != WeightStrong {
+			if got[0].Platform != PlatformGCP || got[0].Weight != WeightStrong {
 				t.Errorf("evidence must be strong GCP, got %+v", got[0])
 			}
 		})

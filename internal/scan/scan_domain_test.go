@@ -83,7 +83,7 @@ func TestScanDomainGCPViaIPRange(t *testing.T) {
 }
 
 // TestScanDomainFirebaseHostingIP pins the static Firebase ingress block: a
-// host answered on 199.36.158.0/24 is Firebase Hosting even though cloud.json
+// host answered on 199.36.158.100 is Firebase Hosting even though cloud.json
 // does not carry the block.
 func TestScanDomainFirebaseHostingIP(t *testing.T) {
 	t.Parallel()

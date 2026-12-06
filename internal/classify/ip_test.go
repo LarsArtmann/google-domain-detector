@@ -73,3 +73,15 @@ func mustParseRanges(t *testing.T, data string) *ranges.Set {
 
 	return set
 }
+
+func TestClassifyIPsUnpublishedNeighbourIsNotFirebase(t *testing.T) {
+	t.Parallel()
+
+	set := mustParseRanges(t, `{"prefixes":[{"ipv4Prefix":"34.0.0.0/8"}]}`)
+
+	for _, ip := range []string{"199.36.158.101", "199.36.158.1", "199.36.159.100"} {
+		if got := ClassifyIPs("acme.example", []net.IP{net.ParseIP(ip)}, set); got != nil {
+			t.Errorf("ClassifyIPs(%s) = %v, want nil: only the published 199.36.158.100 is Firebase Hosting", ip, got)
+		}
+	}
+}
