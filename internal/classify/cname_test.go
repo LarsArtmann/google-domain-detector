@@ -54,7 +54,11 @@ func TestClassifyCNAME(t *testing.T) {
 				t.Fatalf("ClassifyCNAME(%q) = %v, want [%s]", tc.target, kinds(got), tc.want)
 			}
 
-			if got[0].Platform != PlatformGCP || got[0].Weight != WeightStrong {
+			if tc.want == EvidenceCNAMEGoogleHosted {
+			return // pinned by TestClassifyCNAMEGoogleHostedIsAHintNotGCP
+		}
+
+		if got[0].Platform != PlatformGCP || got[0].Weight != WeightStrong {
 				t.Errorf("evidence must be strong GCP, got %+v", got[0])
 			}
 		})
