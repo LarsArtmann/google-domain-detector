@@ -23,8 +23,9 @@ import (
 // customers have nothing to do with Google, so a Fastly address is
 // platform-ambiguous, never evidence (see docs/DOMAIN_LANGUAGE.md, "fronted
 // hosting" and the exclusivity test).
-var firebaseHostingPrefixes = []netip.Prefix{
-	netip.MustParsePrefix("199.36.158.100/32"),
+// firebaseHostingIngress is the one published Firebase Hosting address.
+func firebaseHostingIngress() netip.Prefix {
+	return netip.MustParsePrefix("199.36.158.100/32")
 }
 
 // inFirebaseHosting reports whether the address is inside the Firebase
@@ -40,11 +41,5 @@ func inFirebaseHosting(ip net.IP) bool {
 		addr = addr.Unmap()
 	}
 
-	for _, prefix := range firebaseHostingPrefixes {
-		if prefix.Contains(addr) {
-			return true
-		}
-	}
-
-	return false
+	return firebaseHostingIngress().Contains(addr)
 }

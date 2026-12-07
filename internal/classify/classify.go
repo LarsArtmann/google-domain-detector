@@ -263,7 +263,7 @@ func ClassifyDKIM(host string, records []string) []Evidence {
 // tag. The selector name alone proves nothing: any TXT published there,
 // e.g. an SPF redirect, must not count as Workspace.
 func isDKIMKeyRecord(record string) bool {
-	for _, tag := range strings.Split(record, ";") {
+	for tag := range strings.SplitSeq(record, ";") {
 		name, value, found := strings.Cut(strings.TrimSpace(tag), "=")
 		if !found {
 			continue
@@ -295,28 +295,9 @@ func ClassifyCNAME(host, target string) []Evidence {
 		return nil
 	}
 
-	kind := EvidenceKind("")
-
-	switch {
-	case isSubdomainOf(target, "run.app"):
-		kind = EvidenceCNAMERunApp
-	case isSubdomainOf(target, "appspot.com"):
-		kind = EvidenceCNAMEAppspot
-	case isSubdomainOf(target, "web.app"), isSubdomainOf(target, "firebaseapp.com"):
-		kind = EvidenceCNAMEFirebase
-	case isSubdomainOf(target, "firebaseio.com"):
-		kind = EvidenceCNAMEFirebaseDB
-	case isSubdomainOf(target, "firebasestorage.app"),
-		isSubdomainOf(target, "firebasestorage.googleapis.com"):
-		kind = EvidenceCNAMEFirebaseStorage
-	case isSubdomainOf(target, "hosted.app"):
-		kind = EvidenceCNAMEFirebaseAppHosting
-	case isSubdomainOf(target, "cloudfunctions.net"):
-		kind = EvidenceCNAMEFunctions
-	case isSubdomainOf(target, "googlehosted.com"), target == "ghs.google.com":
-		kind = EvidenceCNAMEGoogleHosted
-	case isSubdomainOf(target, "storage.googleapis.com"):
-		kind = EvidenceCNAMEGCS
+	kind, ok := cnameKind(target)
+	if !ok {
+		return nil
 	}
 
 	if kind == "" {
@@ -335,6 +316,41 @@ func ClassifyCNAME(host, target string) []Evidence {
 		Kind: kind, Platform: platform, Weight: weight,
 		Host: host, Record: target,
 	}}
+}
+
+// cnameTargets maps each exclusive Google hosting zone to its evidence
+// kind, checked in order with a label-boundary suffix match.
+var cnameTargets = []struct { //nolint:gochecknoglobals // read-only package-level lookup table
+	zone string
+	kind EvidenceKind
+}{
+	{"run.app", EvidenceCNAMERunApp},
+	{"appspot.com", EvidenceCNAMEAppspot},
+	{"web.app", EvidenceCNAMEFirebase},
+	{"firebaseapp.com", EvidenceCNAMEFirebase},
+	{"firebaseio.com", EvidenceCNAMEFirebaseDB},
+	{"firebasestorage.app", EvidenceCNAMEFirebaseStorage},
+	{"firebasestorage.googleapis.com", EvidenceCNAMEFirebaseStorage},
+	{"hosted.app", EvidenceCNAMEFirebaseAppHosting},
+	{"cloudfunctions.net", EvidenceCNAMEFunctions},
+	{"googlehosted.com", EvidenceCNAMEGoogleHosted},
+	{"storage.googleapis.com", EvidenceCNAMEGCS},
+}
+
+// cnameKind names the evidence kind a canonical target proves. The ghs
+// frontend is reachable under two names; every other target is a zone.
+func cnameKind(target string) (EvidenceKind, bool) {
+	if target == "ghs.google.com" {
+		return EvidenceCNAMEGoogleHosted, true
+	}
+
+	for _, entry := range cnameTargets {
+		if isSubdomainOf(target, entry.zone) {
+			return entry.kind, true
+		}
+	}
+
+	return "", false
 }
 
 // ClassifyNS flags nameservers operated by Google Cloud DNS.
