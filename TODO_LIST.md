@@ -20,7 +20,13 @@ T15 final → closing report.
   `01M7EZJSEJKXNSPNEQ4401AE3S`; snapshot restore-verified on a copy
   (sha256 OK, integrity ok, replay reproduces the live summary
   byte-identically). C launches after owner GO (row below).
-- [ ] Wave C chain GO (owner, 2026-12-06): C (500k–1M) + poisonfix-25 +
+- [~] Wave C chain GO (owner, 2026-12-06) — **C LIVE since 2026-12-07 02:44**
+      (binary gdd-20261206 = `f83667d`, ruleset v2, w4/10s via the TCP
+      forwarder :5354, out-dir reports/census/waves/tranco1m-c, watchdog
+      attached; ~35 h, poll monitor.log, never edit the running scripts).
+      Note: the wrapper scans with `--no-ranges`, so C records CNAME/NS
+      Firebase kinds but no `ip_firebase_range` (comparable with A/B).
+      Then: C (500k–1M) + poisonfix-25 +
       zone-ch batch 1, unattended. Launch: C3 via census-wave.sh with
       `GDD_PREFLIGHT_TRANSPORT=tcp`, ~35 h at the calibrated rate; pre-flight,
       PROVENANCE-stamped binary with the `v2-2026-12-05` stamp, watchdog,
