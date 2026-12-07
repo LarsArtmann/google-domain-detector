@@ -72,3 +72,16 @@ Verification recipe for any future session:
   wedging tranco1m-b pass 1 for 4h21m (stdout frozen 11:52:49, journal
   writes stalled ~16:13, SIGINT drained cleanly 16:46 — run
   01M79XW7SF918E61NYVM000001, 96,215 domains journaled).
+
+## gdd-20261206 (2026-12-07 02:44)
+
+- vcs.revision f83667de48f331b307a107d5e5e5208531b047cb (clean tree,
+  `vcs.modified=false`), sha256
+  c9b9998ac518d5fd3c335f796f4ee681a4dc49f102fd0d93c7e06c8c2297166b.
+- CI green on that exact commit (run 47726033555).
+- Ruleset `v2-2026-12-05`: Microsoft 365 fingerprints, Firebase CNAME kinds,
+  `ip_firebase_range` (published ingress `199.36.158.100` only), ghs CNAMEs
+  as a Google hint (not GCP), DKIM key-shape check.
+- First wave under V2: tranco1m-c. Waves A/B ran under `v1-2026-11-10`;
+  `--since` against them warns by design.
+- Supersedes gdd-20261113b for all future waves.
