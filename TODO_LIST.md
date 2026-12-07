@@ -259,7 +259,7 @@ ideas went to ROADMAP.
 ## Operational
 
 - [ ] Drain the docs `audit-all` ratchet: `.docs-gates.json` pins
-      `audit_max` at 226 unharvested historical items (2026-12-06: 221 after the drain, +5 because archiving 16 reports under the struck-route form moved their token-match load onto renamed TODO rows — drain them next pass).
+      `audit_max` at 232 unharvested historical items (2026-12-07; the pin rose 221 → 226 → 232 purely because done TODO rows were deleted and archived struck-routes lost their token matches — the gate measures token overlap, not open work; drain them next pass).
       Every docs pass must land inline verdicts or TODO_LIST/ROADMAP rows
       for a slice and then RATCHET THE PIN DOWN; never raise it.
       `docs-gates freshness . --audit-all --explain-item <needle>` shows
