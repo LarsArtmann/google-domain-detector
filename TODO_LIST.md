@@ -43,12 +43,6 @@ T15 final → closing report.
   reports/census/REPORT.md (17-run inventory, excluded runs pinned,
   supersession accounting, wave tallies). Final whole-census
   distribution section lands after wave C + poisonfix close.
-- [ ] Ruleset transition into the wave-C binary: `classify.CurrentRuleset`
-      is `v2-2026-12-05` (M365 + Firebase kinds + DKIM key-shape check);
-      stamp the V2 id into the wave-C `reports/census/unbound/PROVENANCE.md`
-      entry and the run inventory of REPORT.md (ruleset inventory note is
-      in place since 2026-12-05). `--since` against V1 waves warns —
-      expected, see docs/census.md "Waves".
 - [ ] Skip-union design prework + the §g1 multi-run skip-union
       authorization ask (2026-11-22 14-08 report §f13/§f14): IF the
       owner GO is likely — journal-side union of N runs'
@@ -75,14 +69,6 @@ Harvested from docs/status/2026-12-05_19-58_firebase-detection-and-evidence-boun
 (2026-12-05, docs-health HARVEST; items 1–5, 7, 18, 33–35, 39, 43, 45 landed
 and are not re-rowed; the owner questions are in ROADMAP "Open questions").
 
-- [ ] Commit the Firebase/ruleset-V2 work and push HEAD to `origin` AND
-      `github`; watch CI green on the exact pushed commit (release law —
-      local gates do not substitute).
-- [ ] Fix the DKIM false positive: require the TXT at `google._domainkey`
-      to look like a DKIM key (`v=DKIM1`, `p=`), not any TXT — DONE in the
-      working tree 2026-12-05 (`classify.isDKIMKeyRecord`, regression test
-      `TestClassifyDKIM`: `v=spf1 redirect=...` no longer scores Workspace);
-      delete this row with the commit above.
 - [ ] Query the census journal (`reports/census/census.db`) for domains
       whose observations carry `googlehosted` / `web.app` / `199.36.158.100`
       / `ghs.google.com` CNAME targets to size the new rules' real reach:
