@@ -91,6 +91,9 @@ and are not re-rowed; the owner questions are in ROADMAP "Open questions").
       web-level test that a fake scan carrying `ip_firebase_range` renders
       the label, and an e2e/journal test that a firebase-only domain
       round-trips through `replay` unchanged.
+- [ ] Render the web UI once and eyeball the four new labels
+      (`ip_firebase_range`, `cname_firebase_db`, `cname_firebase_storage`,
+      `cname_firebase_app_hosting`) plus the googlehosted hint.
 - [ ] Fuzz `isSubdomainOf` / `normalizeHost` (cheap, high trust) next to
       the `RunByID` fuzz row below.
 - [ ] IPv6: no Firebase ingress block is considered — add handling or a
@@ -259,7 +262,7 @@ ideas went to ROADMAP.
 ## Operational
 
 - [ ] Drain the docs `audit-all` ratchet: `.docs-gates.json` pins
-      `audit_max` at 232 unharvested historical items (2026-12-07; the pin rose 221 → 226 → 232 purely because done TODO rows were deleted and archived struck-routes lost their token matches — the gate measures token overlap, not open work; drain them next pass).
+      `audit_max` at 231 unharvested historical items (2026-12-07; the pin rose 221 → 226 → 232 → 231 purely because done TODO rows were deleted and archived struck-routes lost their token matches — the gate measures token overlap, not open work; drain them next pass).
       Every docs pass must land inline verdicts or TODO_LIST/ROADMAP rows
       for a slice and then RATCHET THE PIN DOWN; never raise it.
       `docs-gates freshness . --audit-all --explain-item <needle>` shows

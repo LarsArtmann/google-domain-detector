@@ -278,7 +278,7 @@ daemon-swept bundles re-committed with real messages via
 13. IPv6 note for the Firebase address (none published).
 14. Re-run the full `buildflow` gate on `f83667d`+ (file-size, docs steps
     never saw the final refactor).
-15. Render the web UI once and eyeball the four new labels.
+15. ~~Render the web UI once and eyeball the four new labels.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Render the web UI once row
 
 **Docs / tooling debt from this session**
 16. Skim the 83 re-inserted verdicts in the four 2026-11-14 archived
@@ -286,10 +286,10 @@ daemon-swept bundles re-committed with real messages via
 17. File the `docs-gates archive` verb bug upstream (verify on a minimal
     corpus first).
 18. Drain the audit-all ratchet for real (232) or redefine the metric.
-19. `docs/status/README.md`: keep the 2026-12-05 row current (it now says
-    committed + the two 2026-12-06 decisions).
-20. CHANGELOG: add the `/24 → /32` pin and the `cnameTargets` refactor if
-    the entry wording still implies a block.
+19. ~~`docs/status/README.md`: keep the 2026-12-05 row current (it now says
+    committed + the two 2026-12-06 decisions).~~ done 2026-12-07
+20. ~~CHANGELOG: add the `/24 → /32` pin and the `cnameTargets` refactor if
+    the entry wording still implies a block.~~ done 2026-12-07 (entry rewritten to the published address)
 
 **Owner questions still open (ROADMAP "Open questions")**
 21. Census delta policy across V1↔V2.

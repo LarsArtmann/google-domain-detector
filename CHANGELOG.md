@@ -17,10 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Google hint (generic Google evidence), not as GCP: that shared front also
   serves App Engine, Blogger and Google Sites custom domains, so claiming a
   GCP account from it would overstate what DNS proves.
-- `ip_firebase_range`: Firebase Hosting's static ingress block
-  (`199.36.158.100/32`) is matched alongside cloud.json, so a Firebase
-  Hosting site is detected by address instead of only by CNAME. The block
-  needs no feed and is absent from cloud.json by design.
+- `ip_firebase_range`: Firebase Hosting's published ingress address
+  (`199.36.158.100`, the only one Google documents for it) is matched
+  alongside cloud.json, so a Firebase Hosting site is detected by address
+  instead of only by CNAME. It needs no feed and is absent from cloud.json
+  by design; the rest of that block is unpublished and not claimed.
 - `classify.RulesetV2` (`v2-2026-12-05`): V1 plus the Microsoft 365
   fingerprints, the DKIM key-shape check and these Firebase rules, so a
   V1-era observation cannot be
