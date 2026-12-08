@@ -70,7 +70,7 @@
         ];
         src = packageSrc;
         subPackages = [ "cmd/google-domain-detector" ];
-        vendorHash = "sha256-ui4Gl1i0D+zujLT7ESDcWeJJSSnGP/mhDpP3/Ho1caU=";
+        vendorHash = "sha256-YAd3aptShVfw7d9HmRPEotg+b2QMa8s2ZyW3dxj7wys=";
         enableTempl = true;
         # Committed *_templ.go (default policy) + regenerate-and-diff gate.
         # Generated with the go.mod-pinned CLI (a-h/templ v0.3.1118), pinned
