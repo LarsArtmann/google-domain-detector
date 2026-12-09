@@ -2,9 +2,17 @@
 # only — the fleet defaults cover everything else (AGENTS.md documents the
 # split).
 #
-# No skips, no env overrides: stdlib + public deps only, no code generation.
+# One skip: go-mod-normalize strips deliberate `toolchain` directives
+# (StripToolchain: true in BuildFlow tools/gomod/module_2.go:180; proven by
+# repro 2026-12-09 in go-sqlitestore) — our pin is load-bearing. No env
+# overrides: stdlib + public deps only, no code generation.
 #
 # Baseline: one reviewed entry, `assets/demo.gif` (the 1.1 MB UI demo that
 # FEATURES.md references; its README embed is pending an owner decision).
 # Everything else must stay clean rather than be baselined away.
+skip_steps:
+  - go-mod-normalize
+check_scripts:
+  - name: toolchain-pin
+    command: scripts/check-toolchain-pin.sh
 baseline: .buildflow-baseline.json
