@@ -21,17 +21,17 @@ T15 final → closing report.
   (sha256 OK, integrity ok, replay reproduces the live summary
   byte-identically). C launches after owner GO (row below).
 - [~] Wave C chain GO (owner, 2026-12-06) — **C LIVE since 2026-12-07 02:44**
-      (binary gdd-20261206 = `f83667d`, ruleset v2, w4/10s via the TCP
-      forwarder :5354, out-dir reports/census/waves/tranco1m-c, watchdog
-      attached; ~35 h, poll monitor.log, never edit the running scripts).
-      Note: the wrapper scans with `--no-ranges`, so C records CNAME/NS
-      Firebase kinds but no `ip_firebase_range` (comparable with A/B).
-      Then: C (500k–1M) + poisonfix-25 +
-      zone-ch batch 1, unattended. Launch: C3 via census-wave.sh with
-      `GDD_PREFLIGHT_TRANSPORT=tcp`, ~35 h at the calibrated rate; pre-flight,
-      PROVENANCE-stamped binary with the `v2-2026-12-05` stamp, watchdog,
-      gate + snapshot between waves; older reports (08-57 item 7, 11-12
-      hardening item 8) point at the same launch.
+  (binary gdd-20261206 = `f83667d`, ruleset v2, w4/10s via the TCP
+  forwarder :5354, out-dir reports/census/waves/tranco1m-c, watchdog
+  attached; ~35 h, poll monitor.log, never edit the running scripts).
+  Note: the wrapper scans with `--no-ranges`, so C records CNAME/NS
+  Firebase kinds but no `ip_firebase_range` (comparable with A/B).
+  Then: C (500k–1M) + poisonfix-25 +
+  zone-ch batch 1, unattended. Launch: C3 via census-wave.sh with
+  `GDD_PREFLIGHT_TRANSPORT=tcp`, ~35 h at the calibrated rate; pre-flight,
+  PROVENANCE-stamped binary with the `v2-2026-12-05` stamp, watchdog,
+  gate + snapshot between waves; older reports (08-57 item 7, 11-12
+  hardening item 8) point at the same launch.
 - [ ] T11-poisonfix Correction pass for the poisoned supersessions —
       READY (audit-derived **25 domains**: c4 10 + c5 15; pilot/soak3 0):
       input = `reports/census/waves/tranco1m-a-poisonfix.txt`, fresh
@@ -329,7 +329,7 @@ ideas went to ROADMAP.
       correctly rejects — 13 of the last 20 nights log exactly
       "PLAUSIBILITY FAIL — 2060 rows < floor 100000" (deterministic
       2,060 unique .de apexes = crt.sh answering from a shrunken result
-      set). EVIDENCE: journalctl --user -u gdd-crtsh.service + 
+      set). EVIDENCE: journalctl --user -u gdd-crtsh.service +
       reports/census/zone-data/monitor.log; no stale path/flag, floor and
       partial-artifact removal behaved as designed. PROPOSED FIX: primary =
       wait out upstream recovery (the next timer run is the probe — never
@@ -352,6 +352,7 @@ ideas went to ROADMAP.
 
 Rows below were routed here by the docs-health ANNOTATE pass over the
 2026-11-10 … 2026-11-29 status reports; each names its source report.
+
 - [ ] Host-ops repairs after the 2026-11-14 reboot storms — verify the
       node_exporter `system_health.prom` parse failure, swap posture, PMA
       MemoryMax budget, GPU GTT alert threshold (smartd verified active
@@ -415,14 +416,14 @@ Rows below were routed here by the docs-health ANNOTATE pass over the
       bumps), so re-run the library audit (cmdguard/go-output drift).
       (from docs/status/2026-11-15_14-37_wave-b-attempt5-halfway-supervision-honesty-audit.md §f40)
 - [ ] Annotate tool tilde guard — refuse struck spans that contain a
-  literal `~` at spec time (upstream docs-gates `annotate.go` candidate;
-  a hand-repaired mangle on 2026-11-14 is the evidence). (repo:
-  docs-gates) (from docs/status/2026-11-14_02-46_docs-health-audit-pass.md
-  §e3 and docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f50)
+      literal `~` at spec time (upstream docs-gates `annotate.go` candidate;
+      a hand-repaired mangle on 2026-11-14 is the evidence). (repo:
+      docs-gates) (from docs/status/2026-11-14_02-46_docs-health-audit-pass.md
+      §e3 and docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f50)
 - [ ] Snapshot keep-N retention policy — `reports/census/snapshots/`
-  grows ~0.6–1 GB per wave tar (3 tars ≈ 1.9 GB on 2026-11-14); decide
-  with the owner how many restore-verified tars to keep. (from
-  docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f48)
+      grows ~0.6–1 GB per wave tar (3 tars ≈ 1.9 GB on 2026-11-14); decide
+      with the owner how many restore-verified tars to keep. (from
+      docs/status/2026-11-14_03-18_ci-green-restored-verification-wall-audit-tails.md §f48)
 - [ ] GIF churn policy for `assets/demo.gif`: re-record only on meaningful
       CLI changes; consider squashing assets/ history at release tags (each
       re-record adds ~1.1 MB). (from

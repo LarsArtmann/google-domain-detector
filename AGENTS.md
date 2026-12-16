@@ -56,6 +56,7 @@ Rule changes go in `classify` (pure, table-tested). Probe orchestration
 changes go in `scan`. Never put record-interpretation logic in `scan`.
 Event-store schema changes go in `scanstore` (payloads are append-only
 events — evolve, never rewrite).
+
 - Library audit 2026-11-09 (point-in-time, re-verify vs go.mod): 22 LarsArtmann
   libs in `docs/review/libs/` (+ `index.html`, `scripts/audit-freshness.sh`, CI
   flag-drift check); cmdguard 56/100, go-output 31/100 then — re-audit before acting.

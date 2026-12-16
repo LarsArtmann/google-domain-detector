@@ -21,18 +21,18 @@ echo "artmann.tech" | google-domain-detector scan --format json | jq '.[] | sele
 
 ## What it detects
 
-| Signal (DNS)                                                                                | Verdict       | Confidence                                       |
-| ------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ |
-| MX hosts under `google.com` / `googlemail.com` (`smtp.google.com`, `aspmx.l.google.com`, …) | **Workspace** | certain — mail is delivered to Google            |
-| SPF `include:_spf.google.com`                                                               | **Workspace** | likely — free Gmail "send as" also produces this |
-| A DKIM-key-shaped TXT (`v=DKIM1` / `p=`) at `google._domainkey.<domain>` (probed only when MX+SPF are silent) | **Workspace** | likely — any other TXT at that name is not evidence      |
-| CNAME to `*.run.app` (Cloud Run), `*.appspot.com` (App Engine)                              | **GCP**       | certain                                          |
-| CNAME to `*.web.app` / `*.firebaseapp.com` (Firebase Hosting)                               | **GCP**       | certain                                          |
-| CNAME to `*.firebaseio.com` (Realtime Database), `*.firebasestorage.app` / `*.firebasestorage.googleapis.com` (Firebase Storage), `*.hosted.app` (App Hosting) | **GCP**       | certain                                          |
-| CNAME to `*.cloudfunctions.net`, `*.storage.googleapis.com`                                | **GCP**       | certain                                          |
-| CNAME to `*.googlehosted.com` / `ghs.google.com`                                            | Google (other)| hint only — Google-operated hosting (App Engine, Firebase, Blogger and Google Sites custom domains all use this front); never a GCP verdict |
-| NS under `*.googledomains.com` (Cloud DNS)                                                  | **GCP**       | certain                                          |
-| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`), or inside Firebase Hosting's static ingress block (`199.36.158.100/32`) | **GCP**       | certain                                          |
+| Signal (DNS)                                                                                                                                                   | Verdict        | Confidence                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| MX hosts under `google.com` / `googlemail.com` (`smtp.google.com`, `aspmx.l.google.com`, …)                                                                    | **Workspace**  | certain — mail is delivered to Google                                                                                                       |
+| SPF `include:_spf.google.com`                                                                                                                                  | **Workspace**  | likely — free Gmail "send as" also produces this                                                                                            |
+| A DKIM-key-shaped TXT (`v=DKIM1` / `p=`) at `google._domainkey.<domain>` (probed only when MX+SPF are silent)                                                  | **Workspace**  | likely — any other TXT at that name is not evidence                                                                                         |
+| CNAME to `*.run.app` (Cloud Run), `*.appspot.com` (App Engine)                                                                                                 | **GCP**        | certain                                                                                                                                     |
+| CNAME to `*.web.app` / `*.firebaseapp.com` (Firebase Hosting)                                                                                                  | **GCP**        | certain                                                                                                                                     |
+| CNAME to `*.firebaseio.com` (Realtime Database), `*.firebasestorage.app` / `*.firebasestorage.googleapis.com` (Firebase Storage), `*.hosted.app` (App Hosting) | **GCP**        | certain                                                                                                                                     |
+| CNAME to `*.cloudfunctions.net`, `*.storage.googleapis.com`                                                                                                    | **GCP**        | certain                                                                                                                                     |
+| CNAME to `*.googlehosted.com` / `ghs.google.com`                                                                                                               | Google (other) | hint only — Google-operated hosting (App Engine, Firebase, Blogger and Google Sites custom domains all use this front); never a GCP verdict |
+| NS under `*.googledomains.com` (Cloud DNS)                                                                                                                     | **GCP**        | certain                                                                                                                                     |
+| A/AAAA inside Google's published GCP ranges (`gstatic.com/ipranges/cloud.json`), or inside Firebase Hosting's static ingress block (`199.36.158.100/32`)       | **GCP**        | certain                                                                                                                                     |
 
 `google-site-verification=` TXT records are reported as generic Google usage
 but never drive a platform verdict.
@@ -46,7 +46,7 @@ evidence entirely, including the static Firebase block.
 
 A record becomes evidence only if it can belong to no other provider — the
 **exclusivity test**. Shared CDNs fail it: Fastly (`151.101.0.0/16`) fronts
-Firebase Hosting *and* GitHub Pages, Shopify, Stripe and every other Fastly
+Firebase Hosting _and_ GitHub Pages, Shopify, Stripe and every other Fastly
 customer, so a Fastly address is platform-ambiguous. It is never recorded and
 never upgraded into a "maybe Firebase" guess — guessing there would manufacture
 false positives at CDN scale.
