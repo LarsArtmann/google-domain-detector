@@ -84,8 +84,7 @@ auto-commit daemon keeps moving it — the ~~two uncommitted edits at write time
    one pointer bullet and their detail verified present in `docs/census.md`.
    `go-structure-linter` agrees (no `agent-config` finding).
 
-10. ~~**The 2026-11-28 16-51 report's §f is fully harvested** — `docs-gates~~ done at `0385eda`
-    freshness .` went from 22 unharvested to `0 unharvested … FRESH`. 16
+10. ~~**The 2026-11-28 16-51 report's §f is fully harvested** — `docs-gates~~ done at`0385eda`freshness .` went from 22 unharvested to `0 unharvested … FRESH`. 16
     bounded rows landed in `TODO_LIST.md` (web UI follow-ups), 23 raw UI ideas
     and 4 cross-project follow-ups in `ROADMAP.md`, one item annotated resolved.
 

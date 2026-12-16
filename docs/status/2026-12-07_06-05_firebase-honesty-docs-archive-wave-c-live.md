@@ -48,13 +48,13 @@ on `f83667d` (run 47726033555; the two later commits are docs-only).
 
 ### 2. Owner decisions, applied (2026-12-06, question tool)
 
-| Question | Decision | What changed |
-| --- | --- | --- |
-| Commit + push | one push to both remotes, watch CI | 4 code/doc commits + 2 docs commits, CI green |
-| Ruleset stamp | keep combined `v2-2026-12-05` | nothing |
-| Firebase block | "do what is real" | `/24` → `199.36.158.100/32`, the only address Google publishes; neighbours rejected by test |
-| ghs attribution | "state what we actually find and know; hints may be stated, never lie" | `cname_googlehosted` → platform `google`, weak; no GCP verdict |
-| Wave C | GO for the full chain | wave C launched (§a4) |
+| Question        | Decision                                                               | What changed                                                                                |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Commit + push   | one push to both remotes, watch CI                                     | 4 code/doc commits + 2 docs commits, CI green                                               |
+| Ruleset stamp   | keep combined `v2-2026-12-05`                                          | nothing                                                                                     |
+| Firebase block  | "do what is real"                                                      | `/24` → `199.36.158.100/32`, the only address Google publishes; neighbours rejected by test |
+| ghs attribution | "state what we actually find and know; hints may be stated, never lie" | `cname_googlehosted` → platform `google`, weak; no GCP verdict                              |
+| Wave C          | GO for the full chain                                                  | wave C launched (§a4)                                                                       |
 
 Research behind the block decision (web, 2026-12-06): Firebase's
 custom-domain doc publishes exactly `199.36.158.100` (since ≤2021); the
@@ -137,7 +137,7 @@ daemon-swept bundles re-committed with real messages via
 6. **Web UI labels for the new kinds**: wired and compiled; never rendered
    in a browser this session.
 7. **`buildflow` full gate / `nix build`** were NOT re-run after the final
-  refactor (`cnameTargets`, `firebaseHostingIngress`); CI (lint + tests)
+   refactor (`cnameTargets`, `firebaseHostingIngress`); CI (lint + tests)
    is green, `golangci-lint run ./...` locally 0 issues, but the file-size
    and docs steps of the full gate did not see `f83667d`+.
 8. **Wave ledger row for `tranco1m-c`** in `docs/census.md`: not added yet.
@@ -179,7 +179,7 @@ daemon-swept bundles re-committed with real messages via
    provider had no credits. I also used the default model against the
    owner's "glm-5.3-flash for subagents" directive.
 3. **Annotation verdict shapes were wrong twice.** Two agents wrote bare
-   kind letters (`h \`abc\``, `r routed to …`) that the annotate gate
+   kind letters (`h \`abc\``,`r routed to …`) that the annotate gate
    rejects; I normalized 266 lines mechanically afterwards. Routed items
    had to be STRUCK for the archive tool to count them closed — against
    the skill's "routed stays unstruck" canon.
@@ -251,6 +251,7 @@ daemon-swept bundles re-committed with real messages via
 ## f) UP TO 50 THINGS TO DO NEXT
 
 **Wave C in flight — do these while it runs**
+
 1. Add the `tranco1m-c` row to the wave ledger in `docs/census.md`
    (binary `gdd-20261206`, run id once printed, ETA ≈ 2026-12-08 19:00).
 2. Decide `--no-ranges` for the census: keep C as is (comparable to A/B) or
@@ -267,29 +268,29 @@ daemon-swept bundles re-committed with real messages via
 
 **Correctness of what shipped**
 8. Measurement: query `census.db` (snapshot) for `googlehosted` / `web.app`
-   / `199.36.158.100` to size the new rules' reach (row exists).
+/ `199.36.158.100` to size the new rules' reach (row exists).
 9. Sample real Firebase-hosted custom domains; detection rate before/after
-   V2 (row exists).
+V2 (row exists).
 10. Verify `cname_firebase_db` / `firebasestorage.app` / `hosted.app`
-    against one live example each, or record that none exists.
+against one live example each, or record that none exists.
 11. EvidenceKind → UI-label golden test + web-level render test + journal
-    round-trip test (one row).
+round-trip test (one row).
 12. Fuzz `isSubdomainOf` / `normalizeHost`.
 13. IPv6 note for the Firebase address (none published).
 14. Re-run the full `buildflow` gate on `f83667d`+ (file-size, docs steps
-    never saw the final refactor).
+never saw the final refactor).
 15. ~~Render the web UI once and eyeball the four new labels.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Render the web UI once row
 
 **Docs / tooling debt from this session**
 16. Skim the 83 re-inserted verdicts in the four 2026-11-14 archived
-    reports (`01-45`, `02-05`, `02-46`, `03-18`); fix wrong routes.
+reports (`01-45`, `02-05`, `02-46`, `03-18`); fix wrong routes.
 17. File the `docs-gates archive` verb bug upstream (verify on a minimal
-    corpus first).
+corpus first).
 18. Drain the audit-all ratchet for real (232) or redefine the metric.
 19. ~~`docs/status/README.md`: keep the 2026-12-05 row current (it now says
-    committed + the two 2026-12-06 decisions).~~ done 2026-12-07
+committed + the two 2026-12-06 decisions).~~ done 2026-12-07
 20. ~~CHANGELOG: add the `/24 → /32` pin and the `cnameTargets` refactor if
-    the entry wording still implies a block.~~ done 2026-12-07 (entry rewritten to the published address)
+the entry wording still implies a block.~~ done 2026-12-07 (entry rewritten to the published address)
 
 **Owner questions still open (ROADMAP "Open questions")**
 21. Census delta policy across V1↔V2.
@@ -311,7 +312,7 @@ daemon-swept bundles re-committed with real messages via
 34. `scripts/census-relaunch.sh` ritual encoder.
 35. `census-gate.sh` arg-parser hardening.
 36. Wrapper env-coupling guard (`GDD_PREFLIGHT_TRANSPORT=tcp` required on
-    the TCP forwarder).
+the TCP forwarder).
 37. Census watchdog PSI alarm line.
 38. Supervision liveness timer.
 39. Demo tape poll-for-completion.

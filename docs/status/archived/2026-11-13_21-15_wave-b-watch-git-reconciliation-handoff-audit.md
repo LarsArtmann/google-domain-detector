@@ -215,7 +215,7 @@ single-flight-blocked zone-ch scan. None touched; nothing half-edited.
 36. ~~Harvest pass over TODO_LIST: 90+ rows are [x]; consider another~~ done — TODO_LIST rebuilt 2026-12-05 (zero [x] rows)
     docs-health VERIFY/HARVEST cycle so the file stays scannable.
 37. ~~Quiet or reconfigure the stale LSP golangci diagnostics (see §e5).~~ done — LSP row corrected at `3a76e78`; the residual tagalign/golines contradiction is the BuildFlow#56 TODO row
-38. ~~Second-check the two `docs/status` reports still unarchived~~ done — both archived (docs/status/archived/2026-11-13_10-23_*, 2026-11-13_08-57_*)
+38. ~~Second-check the two `docs/status` reports still unarchived~~ done — both archived (docs/status/archived/2026-11-13_10-23__, 2026-11-13_08-57__)
     (10-23, 08-57-class open remainders) once their last rows close.
 39. ~~Keep wave-B/C snapshots flowing into reports/census/snapshots/ per~~ done — tranco1m-b-complete-20261115-2005.tar.gz + sha256 sidecar in reports/census/snapshots/
     the wrapper's auto-snapshot (verify at least one exists post-B).

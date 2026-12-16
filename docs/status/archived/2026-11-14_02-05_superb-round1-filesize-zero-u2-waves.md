@@ -28,15 +28,15 @@ landed by sibling sessions and were integrated, not duplicated.
    ~~expand to their run IDs; unknown tokens are usage errors (exit 2);~~
    ~~expansion is chronological and dedup'd; mixed ID+name works.~~
    ~~- New scanstore API `RunSummaries(ctx, sys)` — journal-only run~~
-     ~~summaries (first-started order); the audit stays Boot-composed and~~
-     ~~read-model-independent per the replay law.~~
+   ~~summaries (first-started order); the audit stays Boot-composed and~~
+   ~~read-model-independent per the replay law.~~
    ~~- cli/replay.go audit section extracted to cli/audit.go (218 lines);~~
-     ~~delta family to cli/delta.go (93).~~
+   ~~delta family to cli/delta.go (93).~~
    ~~- Tests: `TestReplayAuditExcludedAcceptsWaveNames` (4 invocation~~
-     ~~shapes × attribution + dedup), `TestReplayAuditExcludedRejectsUnknownTokens`~~
-     ~~(exit 2 both forms), `auditWaveTestStore` fixture.~~
+   ~~shapes × attribution + dedup), `TestReplayAuditExcludedRejectsUnknownTokens`~~
+   ~~(exit 2 both forms), `auditWaveTestStore` fixture.~~
    ~~- Docs: README audit section + cheat-sheet line, CHANGELOG Unreleased,~~
-     ~~docs/census.md usage, TODO_LIST row struck.~~
+   ~~docs/census.md usage, TODO_LIST row struck.~~
 3. ~~**Q1a scanstore split** — scanstore.go 378→262 (`sink.go` 126: Sink,~~ done — scanstore.go is 262 lines today; split landed
    ~~runRecorder, retry constants); scanstore_test.go 586→346 (`sink_test.go`~~
    ~~90, `soak_test.go` 102: G4 benchmark, `stream_test.go` 76: T8.9 gate).~~
@@ -184,6 +184,7 @@ landed by sibling sessions and were integrated, not duplicated.
 47. ~~Closing status report + index after C5 (the census closeout ritual).~~ done — wave-B closing report written 2026-11-21 20:28 (archived); the final census closeout rides wave C
 
 48. ~~Park: projectionhost settled-API library fix (TODO row exists, post-census).~~ → routed to TODO_LIST Journal read path (go-cqrs-lite) projectionhost settled/catch-up API row
+
 ## g) QUESTIONS FOR THE OWNER (cannot self-answer)
 
 1. ~~**Ruleset provenance for the M365 fingerprints:** the sibling landed~~ done — answered — ruleset stamped v2-2026-12-05 (classify.RulesetV2), not before wave C; wave C has not launched
@@ -195,6 +196,7 @@ landed by sibling sessions and were integrated, not duplicated.
 
 2. ~~**Microsoft evidence surface:** evidence-only (current) vs user-facing~~ → routed to TODO_LIST Journal read path (go-cqrs-lite) M365 user-facing surface post-census row
 3. ~~**B→C chain authorization:** when B exits and its gate passes, do you~~ → routed to TODO_LIST Census: Tranco top-1M T11-poisonfix Correction pass row
+
 ## Cross-references
 
 - Plan: `docs/planning/2026-11-14_00-42_SUPERB-census-closeout-pareto-plan.md`

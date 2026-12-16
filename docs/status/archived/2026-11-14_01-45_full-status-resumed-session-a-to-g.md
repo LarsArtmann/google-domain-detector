@@ -143,7 +143,7 @@ re-audit); enrichment join / dedup-by-registrant (post-census ideas).
 ~~pass-1 (~2.8% band vs A's 1.53%) + bound the "none" share per band.~~
 18. ~~Audit upkeep: docs/review/libs index render proof.~~ done — 2026-11-14 (03-18 report §a13): libs index render proof re-shot, 22/22 links resolve
 19. ~~Audit upkeep: go-cqrs-lite/cqrs-htmx verdict re-audit (event-store~~ done — 2026-11-14 (03-18 report §a13): go-cqrs-lite re-audited, pins latest; cqrs-htmx exclusion still correct
-   ~~work may have flipped premises).~~
+~~work may have flipped premises).~~
 ~~20. STACK.md row for go-codec as a declared direct dependency.~~ done — the STACK.md go-codec row landed (stack table + the 2026-11-13 declared-direct-dependency decision line; swept commit 1dbf7ce)
 21. ~~CHANGELOG Unreleased coherence check before the next tag.~~ → routed to TODO_LIST Web UI (`serve`) follow-ups Decide + cut the next release tag row (CHANGELOG re-checked 2026-12-05: entries for serve, enrich, max-runtime, wave, demo, census waves A/B added)
 22. ~~Full `-race` suite once on the settled HEAD (one lane at a time).~~ done — full -race ./... green on the settled HEAD 2026-11-14 (03-18 report §a7)

@@ -13,15 +13,15 @@ gate PASS first try, snapshot restore-verified); wave B is CLOSED.
 
 ## Machine state at 14:37
 
-| Thing            | Value                                                                                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-~~| HEAD             | `dd72b05` (daemon table-padding sweep) on top of `ba21f99`; origin in sync, github mirror 1 behind (pushing with this report)                                                                                          |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| CI               | green on every commit this session (77e3065, 72e9d3c, ba8017b, ba21f99)                                                                                                                                                |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| Wave B attempt 5 | **LIVE since 07:50:52**, 91,579/171,584 scanned = **53.4%**, avg 3.75/s → **ETA ~20:33 CET**                                                                                                                           |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| Resume target    | attempt-2 run `01M7ASTM63TVRJ6RXCGR00EYVQ`, gate expect-skip **228,416** (journal-derived at launch)                                                                                                                   |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| Health           | single-flight=1 in every beat; memory PSI avg10 0.08-3.03 (quiet); watchdog alarms **0**; poller warnings stuck at 2 (both early, 2.42%/2.01% — declining since); unknown rate now **1.52%** (band-calibrated decline) |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| Forwarder        | unbound-tcp pid 1281316 alive the whole session; upstream TCP conns sampled 16-53 (cap 150 — never contended)                                                                                                          |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
-~~| Reboots          | ZERO since 02:25. The doom loop did not fire today                                                                                                                                                                     |~~ snapshot at 14:37 on 2026-11-15 — superseded: attempt 5 completed 20:05 and wave B is CLOSED
+| Thing | Value            |
+| ----- | ---------------- |
+| ~~    | HEAD             |
+| ~~    | CI               |
+| ~~    | Wave B attempt 5 |
+| ~~    | Resume target    |
+| ~~    | Health           |
+| ~~    | Forwarder        |
+| ~~    | Reboots          |
 
 ## Timeline of this session
 

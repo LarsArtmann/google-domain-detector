@@ -318,7 +318,6 @@ as `replay`) — exact even when the read model lags a tail. `runs` reads
 the persisted run ledger with a journal-walk fallback. Boot costs 12–27 s
 warm, minutes cold; budget for it in scripts.
 
-
 "Replay last-wins supersedes the false verdicts" is a per-domain claim.
 The audit makes it mechanical: name the run IDs you distrust and it
 lists every domain whose LAST journal observation comes from one of

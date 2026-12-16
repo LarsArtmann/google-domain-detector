@@ -24,10 +24,10 @@ single-flight held (exactly one `gdd scan` at every check).
    ~~remotes, CI green since.~~
 2. ~~**FULL buildflow gate end-to-end: PASS (exit 0), twice** (fresh run~~ done — full gate PASS exit 0, re-confirmed c75dd1d
    ~~- cached re-run for exit-code confirmation). Remaining gate findings~~
-     ~~are all advisory warns in documented non-fix territory~~
-     ~~(go-version-auto-configure vs the cqrs floor, vulnix nixpkgs-level~~
-     ~~CVEs, lychee 403 on an external site, shellcheck on the FROZEN~~
-     ~~census scripts, inline-vendorHash style suggestion).~~
+   ~~are all advisory warns in documented non-fix territory~~
+   ~~(go-version-auto-configure vs the cqrs floor, vulnix nixpkgs-level~~
+   ~~CVEs, lychee 403 on an external site, shellcheck on the FROZEN~~
+   ~~census scripts, inline-vendorHash style suggestion).~~
 3. ~~**`buildflow format`: no-op** — formatter fingerprint drift already~~ done — no-op, tree byte-identical
    ~~resolved; tree byte-identical after the run.~~
 4. ~~**vendorHash verified TRUE by `nix build`** (not just the gate): the~~ done — verified by nix build; no action needed
@@ -131,10 +131,12 @@ single-flight held (exactly one `gdd scan` at every check).
 ## b) PARTIALLY DONE
 
 1. ~~**C1 census watch** — heartbeats at 02:24/02:54 (135,980 scanned,~~ done — wave B closed 2026-11-15 20:05 (attempt 5, after three host reboots)
-   ~~~3.8/s, 0 alarms), single-flight `pgrep` = exactly 1 at every~~
+   ```3.8/s, 0 alarms), single-flight `pgrep` = exactly 1 at every~~
    ~~check; jsonl growth is the live signal per the documented~~
    ~~hierarchy. The watch CONTINUES (it is wall-clock, not work) until~~
    ~~B's ~14:45-16:00 exit.~~
+   ```
+   ```
 2. ~~**crt.sh 04:37 timer verification** — the FIRST legit post-fix run;~~ done at `3a76e78`
    ~~time-gated, fires in ~80 min at report time. Everything it needs is~~
    ~~in place (wrapper plausibility guard branch-tested, wrong-root fix~~
@@ -272,7 +274,6 @@ single-flight held (exactly one `gdd scan` at every check).
 
 **Owner-gated (package asks, executable on answer):**
 
-
 **Post-census / parked (per the round-2 plan):**
 
 22. ~~Ask #1: attended vs auto-chained wave-C launch.~~ → routed to TODO_LIST Census: Tranco top-1M Wave C GO/NO-GO row
@@ -313,6 +314,7 @@ single-flight held (exactly one `gdd scan` at every check).
 48. ~~Snapshot retention: 3 snapshot tars ≈ 1.9 GB — decide a keep-N~~ → routed to TODO_LIST Archive pass 2026-12-05 Snapshot keep-N retention policy row
 49. ~~crons: confirm the SWITCH .ch 24 h pull and crt.sh timer stay~~ → routed to TODO_LIST Whole-TLD coverage Scan zone-ch.txt row
 50. ~~Park: annotate-tool tilde guard (02-46 §e3) — upstream docs-gates~~ → routed to TODO_LIST Archive pass 2026-12-05 Annotate tool tilde guard row
+
 ## g) QUESTIONS FOR THE OWNER (cannot self-answer)
 
 1. ~~**RulesetV2 + chain pre-authorization:** the decision note and the~~ done — stamped 2026-12-05 as `v2-2026-12-05` (docs/review/2026-11-14_02-18-ruleset-v2-m365-provenance-decision.md resolution note)

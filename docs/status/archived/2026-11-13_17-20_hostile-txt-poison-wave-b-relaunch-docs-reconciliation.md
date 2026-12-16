@@ -120,8 +120,8 @@ polish lane after the owner's "execute the whole list" directive).
 ## e) Machine state at report time
 
 - ~~Wave B attempt 2: RUNNING (pid family intact, watchdog pid 2338028),~~ superseded (2026-12-05:
-attempt 2 was killed by a host reboot ~09:30 2026-11-14; wave B closed 2026-11-15 20:05 on
-attempt 5 — see docs/census.md wave ledger. The RUNNING facts below are point-in-time.)
+  attempt 2 was killed by a host reboot ~09:30 2026-11-14; wave B closed 2026-11-15 20:05 on
+  attempt 5 — see docs/census.md wave ledger. The RUNNING facts below are point-in-time.)
   Wave B attempt 2 at report time:
   ~8k fresh observations in the resumed pass, unknown rate normal.
 - HEAD `bb46ddb` pushed to both remotes, CI green (the docs-health and

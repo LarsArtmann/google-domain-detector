@@ -17,8 +17,8 @@ App Engine custom domains) matched nothing.
 This session closed those gaps (3 new CNAME kinds, `ghs.google.com`, a static
 Firebase ingress IP block, ruleset bump to `v2-2026-12-05`) and turned the
 unfixable part — Fastly-fronted origins — into named domain language
-(*exclusive fingerprint*, *fronted hosting*, *platform-ambiguous*,
-*unobservable*) instead of an undocumented blind spot.
+(_exclusive fingerprint_, _fronted hosting_, _platform-ambiguous_,
+_unobservable_) instead of an undocumented blind spot.
 
 Gate status: `go test ./...` green, `buildflow` green except one **pre-existing**
 red (`docs-gates` cadence: 16 unarchived `docs/status` reports, oldest 25 days).
@@ -31,16 +31,16 @@ red (`docs-gates` cadence: 16 unarchived `docs/status` reports, oldest 25 days).
 
 Measured every Firebase surface before writing a line of code:
 
-| Probe | Observed | Conclusion at the time |
-| --- | --- | --- |
-| `fir-demo-app.web.app` | `A 199.36.158.100`, no CNAME | not detectable by the tool |
-| `fir-demo-app.firebaseapp.com` | `A 199.36.158.100` | same |
-| `www.firebase.com` | `A 151.101.1.195`, `151.101.65.195` (Fastly), no CNAME | shared CDN, not evidence |
-| `firebase.com` (apex) | `A 199.36.158.100` | Firebase's own ingress |
-| `www.polymer-project.org` | `CNAME ghs.google.com` | rule missing |
-| `lit.dev` / `www.lit.dev` | `CNAME ghs.googlehosted.com` | already covered |
-| zones `web.app`, `firebaseapp.com`, `firebaseio.com`, `firebasestorage.app`, `hosted.app` | NS under `googledomains.com` | Google-owned surfaces |
-| `199.36.158.100`, `151.101.1.195`, `216.239.32.21` vs cached `cloud.json` | all absent | cloud.json cannot see them |
+| Probe                                                                                     | Observed                                               | Conclusion at the time     |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------- |
+| `fir-demo-app.web.app`                                                                    | `A 199.36.158.100`, no CNAME                           | not detectable by the tool |
+| `fir-demo-app.firebaseapp.com`                                                            | `A 199.36.158.100`                                     | same                       |
+| `www.firebase.com`                                                                        | `A 151.101.1.195`, `151.101.65.195` (Fastly), no CNAME | shared CDN, not evidence   |
+| `firebase.com` (apex)                                                                     | `A 199.36.158.100`                                     | Firebase's own ingress     |
+| `www.polymer-project.org`                                                                 | `CNAME ghs.google.com`                                 | rule missing               |
+| `lit.dev` / `www.lit.dev`                                                                 | `CNAME ghs.googlehosted.com`                           | already covered            |
+| zones `web.app`, `firebaseapp.com`, `firebaseio.com`, `firebasestorage.app`, `hosted.app` | NS under `googledomains.com`                           | Google-owned surfaces      |
+| `199.36.158.100`, `151.101.1.195`, `216.239.32.21` vs cached `cloud.json`                 | all absent                                             | cloud.json cannot see them |
 
 Real tool runs before/after (same binary inputs):
 
@@ -86,8 +86,8 @@ Real tool runs before/after (same binary inputs):
 ### 4. Documentation (the DDD half the user asked for)
 
 - `docs/DOMAIN_LANGUAGE.md`: new section **Evidence boundaries — what DNS can
-  and cannot prove** with four named terms (*exclusive fingerprint*, *fronted
-  hosting*, *platform-ambiguous*, *unobservable (blind spot)*); two new split
+  and cannot prove** with four named terms (_exclusive fingerprint_, _fronted
+  hosting_, _platform-ambiguous_, _unobservable (blind spot)_); two new split
   brains (`"On Fastly" ≠ "Firebase Hosting"`, `Google-hosted (ghs) ≠ Firebase`);
   two anti-language rows (banned: "maybe Firebase" on a Fastly front, "Fastly =
   Firebase"); Evidence/Observation kind list, Verdict and Ruleset rows updated.
@@ -162,7 +162,7 @@ Real tool runs before/after (same binary inputs):
    `v2-2026-12-05`). Original finding: in the diagnosis run,
    `firebaseapp.com` scored **Workspace likely** from a TXT at
    `google._domainkey.firebaseapp.com` whose content is
-   `v=spf1 redirect=_spf.google.com` — `ClassifyDKIM` accepted *any* TXT at
+   `v=spf1 redirect=_spf.google.com` — `ClassifyDKIM` accepted _any_ TXT at
    that selector. A domain that merely publishes an SPF redirect there was
    misclassified.
 3. **Prevalence measurement.** `reports/census/census.db` (if present) could be
@@ -171,7 +171,7 @@ Real tool runs before/after (same binary inputs):
    recall claim rests on 8 hand-picked probes.
 4. **`ghs.google.com` attribution review.** It maps to strong GCP evidence, but
    that frontend also serves Blogger and Google Sites. Consequence measured:
-   `polymer-project.org` flipped from *nothing* to **GCP certain**. Whether that
+   `polymer-project.org` flipped from _nothing_ to **GCP certain**. Whether that
    is correct is a doctrine question, not a code question.
 5. ~~**docs-cadence archive ritual** (16 unarchived status reports, oldest 25
    days) — pre-existing, explicitly deferred.~~ done in the same-day
@@ -221,7 +221,8 @@ push, no history change. What went wrong:
 ## e) WHAT SHOULD WE IMPROVE
 
 **Method**
-- Verify external product claims (domain suffixes, ownership) *before* encoding
+
+- Verify external product claims (domain suffixes, ownership) _before_ encoding
   them; one web lookup is cheaper than a wrong rule plus a docs rewrite.
 - Stage every new file before invoking any nix/BuildFlow gate — the flake cannot
   see untracked files, and the failure presents as a compile error, not a
@@ -232,6 +233,7 @@ push, no history change. What went wrong:
   duplicates; only the UI map has a fallback).
 
 **Product/doctrine**
+
 - Separate "Google-operated hosting" from "GCP customer" in the platform model.
   `ghs.google.com` currently proves the former and claims the latter.
 - Make `--no-ranges` mean "no feed", not "no address evidence", or rename it.
@@ -239,6 +241,7 @@ push, no history change. What went wrong:
   as a rule, instead of per surface.
 
 **Ops**
+
 - Say in `docs/census.md` what a V2 stamp means for cross-wave deltas before the
   next wave runs.
 - Give the evidence kinds a single source of truth so the UI cannot drift.
@@ -250,6 +253,7 @@ push, no history change. What went wrong:
 Priority ordered, cheap-to-expensive within each block.
 
 **Ship this session's work**
+
 1. ~~Commit the 16 files (single logical commit; message names the missing Firebase surfaces and the ruleset bump).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Commit the Firebase/ruleset-V2 work and push HEAD
 2. ~~Push to `origin` and `github` (both remotes, per repo law).~~ → routed to TODO_LIST Detection & evidence (ruleset v2) Commit the Firebase/ruleset-V2 work and push HEAD
 3. ~~Confirm CI green on the pushed commit (`gh run list`), not just locally.~~ → routed to TODO_LIST Detection & evidence (ruleset v2) push HEAD; watch CI green on the exact pushed commit

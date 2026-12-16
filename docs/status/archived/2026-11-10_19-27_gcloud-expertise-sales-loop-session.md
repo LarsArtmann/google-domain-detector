@@ -28,46 +28,46 @@ Parked ideas.)
 
 ## a) FULLY DONE
 
-| #  | Item                                                                                                                 | Evidence                            |
-| -- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-~~| a1 | Answered the channel-targeting question with a concrete 5-row "who buys" table + trigger column                      | Session transcript                  |~~ done — this report is the artifact (session-transcript evidence only)
-~~| a2 | Loaded the governing skill before answering (`first-customers` → `cold-outreach.md`) — mandatory skill flow followed | Tool calls in transcript            |~~ done — session-transcript evidence (not re-verifiable from the repo)
-~~| a3 | Communicated the 0→1 outreach mechanism (cap 50 names, qualify by trigger, 3-touch sequence, no bought lists)        | Session transcript                  |~~ done — session-transcript evidence (not re-verifiable from the repo)
-~~| a4 | Flagged warm-network + community as the first-10-customers channel before cold volume                                | Session transcript                  |~~ done — session-transcript evidence (not re-verifiable from the repo)
-~~| a5 | Status report written, committed by daemon (this file)                                                               | `docs/status/2026-11-10_19-27_*.md` |~~ done — committed; this file has been in the repo since 2026-11-10 (HEAD e1f5160)
+| #  | Item | Evidence                                                                                                             |
+| -- | ---- | -------------------------------------------------------------------------------------------------------------------- |
+| ~~ | a1   | Answered the channel-targeting question with a concrete 5-row "who buys" table + trigger column                      |
+| ~~ | a2   | Loaded the governing skill before answering (`first-customers` → `cold-outreach.md`) — mandatory skill flow followed |
+| ~~ | a3   | Communicated the 0→1 outreach mechanism (cap 50 names, qualify by trigger, 3-touch sequence, no bought lists)        |
+| ~~ | a4   | Flagged warm-network + community as the first-10-customers channel before cold volume                                |
+| ~~ | a5   | Status report written, committed by daemon (this file)                                                               |
 
 ## b) PARTIALLY DONE
 
-| #  | Item                                                                | What exists                                           | What's missing                                                                                                                                                                                   |
-| -- | ------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-~~| b1 | Sales-loop strategy for selling GCP expertise                       | Category-level targets + triggers named               | No positioning statement (skill Step 2 skipped), no phrase bank (Step 1 skipped), no offer/pricing (Step 3 skipped) — channels were answered before the upstream steps the skill sequences first |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| b2 | Proof-asset identification                                          | google-domain-detector cited as build-in-public proof | Full proof inventory (repos, posts, certs, past clients) never assembled into a ladder                                                                                                           |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| b3 | The offered follow-up ("draft the 50-name list + 3-touch sequence") | Offer made                                            | Blocked on §g intake answers; nothing drafted                                                                                                                                                    |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
+| #  | Item | What exists                                                         | What's missing                                        |
+| -- | ---- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| ~~ | b1   | Sales-loop strategy for selling GCP expertise                       | Category-level targets + triggers named               |
+| ~~ | b2   | Proof-asset identification                                          | google-domain-detector cited as build-in-public proof |
+| ~~ | b3   | The offered follow-up ("draft the 50-name list + 3-touch sequence") | Offer made                                            |
 
 ## c) NOT STARTED
 
-| #   | Item                                                                                                          |
-| --- | ------------------------------------------------------------------------------------------------------------- |
-~~| c1  | 50-name researched target list (job-post-triggered)                                                           |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c2  | Draft outreach emails (first touch + day-4 bump + day-10 breakup)                                             |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c3  | Market research / phrase bank (review-mining GCP consulting marketplaces)                                     |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c4  | Positioning statement (Dunford 5 steps) and ICP narrowing to one sentence                                     |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c5  | Wedge offer design + pricing (cost audit / migration / fixed-scope productized service)                       |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c6  | Community selection & participation (local GDG Cloud chapter, GCP forums)                                     |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c7  | Partner-directory / subcontractor application work                                                            |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c8  | Any landing/offer page, booking link, or CRM-lite tracking sheet                                              |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c9  | Verification of every URL claimed in the session's answer                                                     |~~ won't implement — the owner's sales lane (crm/docs/sales/ playbook), outside this repo's TODO
-~~| c10 | HARVEST of §f into `TODO_LIST.md` / `ROADMAP.md` (docs-health) — deliberately deferred, awaiting instructions |~~ done — HARVESTed by the 2026-12-05 docs-health annotate pass: #15/#42/#43/#44 → ROADMAP Parked ideas, every other §f row won't-implement (sales lane)
+| #  | Item |
+| -- | ---- |
+| ~~ | c1   |
+| ~~ | c2   |
+| ~~ | c3   |
+| ~~ | c4   |
+| ~~ | c5   |
+| ~~ | c6   |
+| ~~ | c7   |
+| ~~ | c8   |
+| ~~ | c9   |
+| ~~ | c10  |
 
 ## d) TOTALLY FUCKED UP
 
 **Nothing qualifies as catastrophic** — no data loss, no broken builds, no repo damage (tree is
 byte-identical to HEAD `e1f5160`). The honest nearest-miss, written down so it counts:
 
-| #  | Nearest miss                                                                                                                                                                                                                                                                                                                     | Severity                                                                                                                            | Why it matters                                                                                  |
-| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-~~| d1 | **Unverified external claims presented as fact.** `partners.cloud.google.com`, `r/googlecloud`, "GCP Discord", marketplace names — all cited from memory without a single fetch. Violates the session's own NO-URL-GUESSING rule and the verify-external-claims principle.                                                       | Medium — a wrong URL in a sales plan wastes the user's first outreach hours, and trust in this report's §a relies on the same habit | The fix is mechanical: one `agentic_fetch` pass before any answer that names external resources |~~ NOT-DO — a nearest-miss record, not an open item; its remedy is §e.4 / #46 (owner's sales lane)
-~~| d2 | **Answered a channels question without flagging the funnel position.** Per the skill's own Step 0, "who to call" at 0→1 with no positioning/offer is the _channel_ stage — but upstream stages were unaddressed, and this was never surfaced in the answer. The user got a map to a destination whose address isn't written yet. | Medium                                                                                                                              | Should have opened with "positioning + offer first, or outreach converts poorly"                |~~ NOT-DO — a nearest-miss record, not an open item; its remedy is §e.5 / #49 (owner's sales lane)
+| #  | Nearest miss | Severity                                                                                                                                                                                                                                                                                                                         | Why it matters                                                                                                                      |
+| -- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ~~ | d1           | **Unverified external claims presented as fact.** `partners.cloud.google.com`, `r/googlecloud`, "GCP Discord", marketplace names — all cited from memory without a single fetch. Violates the session's own NO-URL-GUESSING rule and the verify-external-claims principle.                                                       | Medium — a wrong URL in a sales plan wastes the user's first outreach hours, and trust in this report's §a relies on the same habit |
+| ~~ | d2           | **Answered a channels question without flagging the funnel position.** Per the skill's own Step 0, "who to call" at 0→1 with no positioning/offer is the _channel_ stage — but upstream stages were unaddressed, and this was never surfaced in the answer. The user got a map to a destination whose address isn't written yet. | Medium                                                                                                                              |
 
 ## e) WHAT WE SHOULD IMPROVE (including: forgot / could do better / could still improve)
 
