@@ -21,19 +21,19 @@ require (
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2
 	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1
-	github.com/larsartmann/go-output v0.38.7
-	github.com/larsartmann/go-output/delimited v0.38.7
-	github.com/larsartmann/go-output/markdown v0.38.7
-	github.com/larsartmann/go-output/nom v0.38.7
-	github.com/larsartmann/go-output/serialization v0.38.7
-	github.com/larsartmann/go-output/table v0.38.7
-	github.com/larsartmann/templ-components v1.28.0
-	github.com/larsartmann/templ-components/utils v1.28.0
+	github.com/larsartmann/go-output v0.39.0
+	github.com/larsartmann/go-output/delimited v0.39.0
+	github.com/larsartmann/go-output/markdown v0.39.0
+	github.com/larsartmann/go-output/nom v0.39.0
+	github.com/larsartmann/go-output/serialization v0.39.0
+	github.com/larsartmann/go-output/table v0.39.0
+	github.com/larsartmann/templ-components v1.29.0
+	github.com/larsartmann/templ-components/utils v1.29.0
 )
 
 require (
 	charm.land/fang/v2 v2.0.1 // indirect
-	charm.land/lipgloss/v2 v2.0.6 // indirect
+	charm.land/lipgloss/v2 v2.1.1 // indirect
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
 	github.com/ThreeDotsLabs/watermill v1.5.3 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
@@ -42,8 +42,8 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/lipgloss v1.1.0 // indirect
 	github.com/charmbracelet/log v1.0.0 // indirect
-	github.com/charmbracelet/ultraviolet v0.0.0-20261023060817-a45b7c86333f // indirect
-	github.com/charmbracelet/x/ansi v0.11.9 // indirect
+	github.com/charmbracelet/ultraviolet v0.0.0-20261125122737-8ed499892fb4 // indirect
+	github.com/charmbracelet/x/ansi v0.12.1 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/exp/charmtone v0.1.1 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
@@ -77,7 +77,7 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-branded-id v0.7.1 // indirect
+	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/claiming/v4 v4.0.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/projections/v4 v4.2.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 // indirect
@@ -108,8 +108,8 @@ require (
 	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/samber-do-auditlog v0.12.3 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.29.0 // indirect
+	github.com/larsartmann/templ-components/icons v1.29.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/maruel/natural v1.3.0 // indirect
