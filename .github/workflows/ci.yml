@@ -12,11 +12,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      # No actions/checkout: the forge host runner pre-clones the workspace,
-      # and the checkout action cannot authenticate its own fetch in host
-      # mode (no credentials for the internal server URL; GitHub Actions is
-      # billing-blocked anyway). Re-add only if this workflow runs on an
-      # executor that needs an explicit checkout again.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -46,11 +45,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      # No actions/checkout: the forge host runner pre-clones the workspace,
-      # and the checkout action cannot authenticate its own fetch in host
-      # mode (no credentials for the internal server URL; GitHub Actions is
-      # billing-blocked anyway). Re-add only if this workflow runs on an
-      # executor that needs an explicit checkout again.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # go1.27.4 = the go.mod toolchain pin; govulncheck must scan a
